@@ -12,6 +12,7 @@
 | Git 操作指南 | [docs/git_guide.md](docs/git_guide.md) |
 | 沉淀/查阅通用经验（跨项目可复用） | [docs/lessons.md](docs/lessons.md)（经验库） |
 | AI 助手协作工作流 | [AGENTS.md](AGENTS.md) |
+| 了解夜班自动化状态 / 看昨晚产出 | [docs/night_ops_user_guide.md](docs/night_ops_user_guide.md)（使用说明）+ [tasks/night_reports/](tasks/night_reports/)（夜报） |
 
 ## 目录结构
 
