@@ -1,6 +1,6 @@
 # 夜班自动化 NightOps 使用说明
 
-> **定位**：每晚 23:00–09:00 窗口内每 30 分钟自动醒来一次，无人值守地迭代你的项目（修复 bug、补测试、改文档、补功能）。
+> **定位**：每晚 23:00–09:00 窗口内每 5 分钟自动醒来一次（任务完成后立即触发下一轮），无人值守地迭代你的项目（修复 bug、补测试、改文档、补功能）。
 > **触发方式**：ZCode Cron 自动化（`0,30 23,0-8 * * *`），**错过任何一次下次醒来自动接手**，无需人工干预。
 > **当前状态**：已演练验证（TASK-0028），今晚 23:00 首跑。
 
@@ -11,7 +11,7 @@
 ### 1.1 前置条件
 
 - **电脑整夜不睡眠**：ZCode Desktop 必须保持运行（系统电源设置里把"睡眠"改为"从不"）
-- **git 可用**：本机原生 git 不可用时自动走 WSL git（Ubuntu-22.04，已配置作者身份 `yyhhff <2273508857@qq.com>`，可 `git config --global --unset user.name/user.email` 撤销）
+- **git 可用**：Git Bash 环境原生 git 2.55 可用（2026-11-21 首夜实战升级）；降级路径仍保留 WSL git（Ubuntu-22.04，作者身份 `yyhhff <2273508857@qq.com>` 已配全局，可 `git config --global --unset user.name/user.email` 撤销）
 - **Python 环境可用**：french-learner 等工具的后端依赖
 
 ### 1.2 启用检查
@@ -48,7 +48,7 @@ CronUpdate -id automation-b76f9ced-bf0c-41c1-9281-bef2f5c2557c -enabled true
 
 ### 2.1 醒来模型（关键）
 
-NightOps 不是"23:00 启动一次整晚运行"，而是**窗口内每 30 分钟一醒的波次制**：
+NightOps 不是"23:00 启动一次整晚运行"，而是**窗口内每 5 分钟一醒的波次制**（用户 2026-11-20 指示"一定要触发"后从 30 分钟加密）：
 
 | 触发时间 | 语义 |
 |---------|------|
@@ -61,7 +61,7 @@ NightOps 不是"23:00 启动一次整晚运行"，而是**窗口内每 30 分钟
 **好处**：
 - 错过 23:00（关机/ZCode 未运行）→ 下次醒来（如 23:30）自动接手，不浪费整晚
 - 每轮只做 1-2 个任务，上下文压力小，不易崩溃
-- 任何一轮中断，30 分钟后下一轮自动恢复
+- 任何一轮中断，5 分钟后下一轮自动恢复
 
 ### 2.2 父子 agent 分工
 
@@ -196,7 +196,7 @@ NightOps 只做**文档中你已写明的设计目标**：
 
 ### 5.3 git 在 cmd PATH 中不可用怎么办？
 
-- 夜班自动走 **WSL git**（Ubuntu-22.04，已配置作者身份 `yyhhff <2273508857@qq.com>`）
+- 夜班优先走**原生 git（Git Bash，2.55.0）**；环境回退时自动降级 WSL git（作者身份 `yyhhff <2273508857@qq.com>`）
 - 使用方式：`wsl bash -c "git -C /mnt/d/code/tool_box ..."`
 - 可用 WSL 命令检查：`wsl bash -c "git --version"` / `wsl bash -c "git -C /mnt/d/code/tool_box status"`
 
@@ -251,7 +251,7 @@ tasks/active/TASK-0030-service-manager-tests.md  # 已完成任务
 
 NightOps 运行后，通用经验会沉淀到 `docs/lessons.md`，可跨项目复用。本次演练已沉淀：
 
-- WSL git 兜底方案（本机无原生 git 时可用 WSL）
+- WSL git 兜底方案（无原生 git 环境时可用 WSL；2026-11-21 起 Git Bash 原生 git 已可用，WSL 转降级路径）
 - 并行会话治理（精确暂存、编号占坑、不代提他人）
 - 测试框架约定（夜间一律用标准库 unittest，零环境改动）
 
