@@ -30,3 +30,6 @@ tools/workbuddy-multi-account/credentials/
 
 # 独立 Git 仓库的子项目（自带 .git，独立管理，不嵌套提交）
 tools/french-learner/
+
+# 任务编号原子领号锁文件（TASK-0096 scripts/claim_id.py 运行时产物）
+tasks/.claim_id.lock
