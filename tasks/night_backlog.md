@@ -50,3 +50,4 @@
 - 每晚执行结果见 `tasks/night_reports/YYYY-MM-DD.md`；blocked 项的处理建议也记录在夜报中。
 - 2026-11-19 演练：service_manager 单测 19 例落地（TASK-0030，已归档）。
 | OP-F | french-learner | routers/speaking.py 常量同步：WPM_COMFORT_HIGH 160→260、PAUSE_GAP_SEC 0.35→0.5（对齐 TASK-0085 校准口径；当前流利度降级不出分暂无影响） | TASK-0085 缺陷记录 | 实施 | S | 待排产 |
+| WV-MIC | french-learner | **麦克风与收音自检 Mic Check**（四步流：设备检测+电平条/简单句跟读/复听对比/ASR 转写反馈，三态判定；全现成资产复用，规模 M）——提案见 tasks/active/mic-check-proposal.md，PM 推荐并入 v4.1 | 用户需求（PM 整合） | 提案 | 待用户拍板排期（A 并入 v4.1 / B 独立先行） |
