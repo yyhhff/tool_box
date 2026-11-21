@@ -1,43 +1,41 @@
 # TASK-0086 P1 修复：跟读评分脱敏落库 + 体检流利度接线点亮
 
-- **状态**：进行中
+- **状态**：已完成（自测通过：全量 469/469 绿；待用户真机复测"读几句→体检流利度出分"）
 - **优先级**：高
 - **项目**：french-learner
 - **创建日期**：2026-11-21
-- **完成日期**：
+- **完成日期**：2026-11-21
 
 ## 原始需求
 
-用户真机验收复测报："在发音教练读了几句，没有生成新的报告"——根因：跟读评分即时返回不落库（P1），体检聚合输入（dialogue_turns）不含跟读数据。实施 TASK-0080 遗留的 P1 方案。
+用户真机验收复测报："在发音教练读了几句，没有生成新的报告"——根因：跟读评分即时返回不落库（P1），体检聚合输入（dialogue_turns）不含跟读数据。实施 TASK-0080 遗留 P1 方案。
 
 ## 需求分析
 
-- **目标**：①跟读评分落库（脱敏：只存数值/时间戳对，不存音频与转写文本——隐私红线）；②体检流利度维度接线点亮（用户读几句 → 体检流利度出分 → 报告有变化）
-- **改动点**：backend/routers/pron_coach.py（评分成功时落库）、backend/routers/speaking.py（timing_records 接线）、新表 pron_score_logs（本模块自建）
-- **涉及数据**：pron_score_logs（数值+[{start,end}] 数值对，零文本零音频）
+- **目标**：①跟读评分落库（脱敏：只存数值/时间戳对，不存音频与转写文本——隐私红线）；②体检流利度维度接线点亮（读几句 → 体检流利度出分 → 报告变化）
+- **改动点**：routers/pron_coach.py（落库 +96 行）、routers/speaking.py（接线 +18/−10）、app.py（建表钩子 1 行，跨边界理由：listen/speaking 同款先例）、tests
+- **涉及数据**：新表 pron_score_logs（content/fluency/stability/overall/band/timings_json 纯 [{start,end}] 数值对/target_word_count/created_at）；UNSURE/low_confidence 不落
 
 ## 方案（已确认）
 
-- **实现思路**（夜间章程代行确认，依据 TASK-0080 P1 方案 + 用户现场反馈）：
-  1. 新表 pron_score_logs（pron_coach 模块 init 自建）：user_id/content/fluent?/stability/overall/timings_json(纯 [{start,end}] 数值对)/created_at；low_confidence/UNSURE 不落（无效样本）
-  2. routers/pron_coach.py 评分端点成功路径落库
-  3. speaking.py：timing_records 从 pron_score_logs 读 timings_json → fluency_from_timings 接线点亮（纯函数已单测就绪）
-- **改动点清单**：routers/pron_coach.py、routers/speaking.py、tests 同步
-- **风险与限制**：隐私红线"只存数值不存文本/音频"严格执行（测试断言 timings_json 无词文本）
+- **实现思路**（夜间章程代行确认）：实现者发现 fluency_from_timings **只消费 start/end 不读词文本**——落库结构即 [{start,end}] 数值对，读回直接接线，全程零文本字段（比预设的"word 填占位"更干净）；失败路径不落库（UNSURE/empty_text）；写前幂等建表兜底（消灭静默丢数据）
+- **改动点清单**：4 文件 +368/−10
+- **风险与限制**：无时间戳评分（fluency/stability 中性 60）也落库但 timings_json=[]，读回时被 _fluency_of_record 天然跳过；无清理策略（单用户低频无压力）
 - **用户确认日期**：2026-11-21（用户现场报缺陷即授权修复）
 
 ## 子任务
 
-- [ ] 实现：落库 + 接线 + 测试（实现者）
-- [ ] 父复核全绿（461+）
-- [ ] french-learner 提交 + 主仓库记录
+- [x] 实现：落库 + 接线 + 测试（实现者；错误协议 2 次闭环——测试夹具模块缓存耦合按 test_adaptive 先例修、_fetch 吞 closed-connection 异常静默返回 [] 移至 close 前）
+- [x] 父复核全绿（469/469 绿，足迹 5 文件全在白名单）
+- [x] french-learner 提交（f2fe0cd）+ 主仓库记录
 
 ## 验收标准
 
-- [ ] 读几句跟读 → 体检流利度维度出分（不再降级）
-- [ ] timings_json 内无任何法语文本（隐私断言）
-- [ ] 全量回归全绿
+- [x] 读几句跟读 → 体检流利度维度出分（接线完成，测试锚点：8 词/3.9s≈123wpm → score=100 status=ok；待用户真机复测）
+- [x] timings_json 无任何法语文本（字母串白名单 ⊆ {start,end} + 重音字母 NotRegex 双断言）
+- [x] 全量回归全绿（469 例）
 
 ## 变更记录
 
-- 2026-11-21 创建（领号 next_id 85→86）
+- 2026-11-21 创建（领号 next_id 85→86，提交 8855c08）
+- 2026-11-21 P1 修复完成，french-learner 提交 f2fe0cd；隐私断言采用"字母串白名单"（比裸正则更强：法语重音字母连键名位都不可能）；实现者消耗约 243.3 万 tokens
