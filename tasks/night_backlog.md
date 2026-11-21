@@ -36,6 +36,19 @@
 | OP-11 | tool_box 全局 | _template README 补"测试"小节（test_*.py 命名 + unittest discover 约定） | 实施 | S | 低优先 |
 | OP-12 | tool_box 全局 | lessons.md 补"纯逻辑单测红线落法三件套"通用经验（TASK-0071/0072 验证有效） | 实施 | S | 低优先 |
 
+## 今晚满额排产（2026-11-21 复盘后预排，分支即授权 + token 最大化）
+
+| 编号 | 项目 | 描述 | 规模 | 依据 | 状态 |
+|------|------|------|------|------|------|
+| WV41-A | french-learner | **v4.1 口袋里的呀呀 + Mic Check**（响应式布局+PWA manifest/SW+启动收敛单入口+局域网；麦克风自检四步流：电平条/简单句跟读/复听对比/ASR 反馈，提案 mic-check-proposal.md）| L | 依赖全满足（全版本点亮）；用户拍板 A | 今晚认领 worktree v4.1-mobile |
+| ARR-POL | annual_report_reader | **二期政策接入**（README 明文二期，policy_context 参数已预留；worktree arr-policy）| L | 分支即授权 | 今晚认领 |
+| REF-AI | french-learner | chat except Exception 收窄（编程错误与网络错误分判）+ 48000 摘要硬切改按句子边界（缺陷清单）| S | 分支即授权 | 分支直做 |
+| SM-F1 | service_manager | /api/logs 实例绑定一行修复（ServiceManager.__init__ 补 self.CACHE_DIR/LOGS_DIR，/api/logs 必 500 缺陷）| S | TASK-0073 已证实，用户验收过方向 | main 直改边界（单行修复） |
+| LOCK-1 | tool_box 全局 | next_id 计数器原子性根治（文件锁，MASTER_PLAN 风险 5 另行立项→分支即授权转实施）| M | 首夜重号实证 0086/0070/0079 | 分支直做 |
+| OP-F | french-learner | speaking.py 常量同步已在校准轮完成 ✅ | — | — | 已闭环 |
+
+**workbuddy 全线维持让路**（并行现场未收口，blocked 不变）。
+
 ## 呀呀法语 Wave 3/4 开发（用户 2026-11-21 凌晨指示加入）
 
 | 编号 | 项目 | 描述 | 级别 | 状态 |
@@ -50,4 +63,4 @@
 - 每晚执行结果见 `tasks/night_reports/YYYY-MM-DD.md`；blocked 项的处理建议也记录在夜报中。
 - 2026-11-19 演练：service_manager 单测 19 例落地（TASK-0030，已归档）。
 | OP-F | french-learner | routers/speaking.py 常量同步：WPM_COMFORT_HIGH 160→260、PAUSE_GAP_SEC 0.35→0.5（对齐 TASK-0085 校准口径；当前流利度降级不出分暂无影响） | TASK-0085 缺陷记录 | 实施 | S | 待排产 |
-| WV-MIC | french-learner | **麦克风与收音自检 Mic Check**（四步流：设备检测+电平条/简单句跟读/复听对比/ASR 转写反馈，三态判定；全现成资产复用，规模 M）——提案见 tasks/active/mic-check-proposal.md，PM 推荐并入 v4.1 | 用户需求（PM 整合） | 提案 | 待用户拍板排期（A 并入 v4.1 / B 独立先行） |
+| WV-MIC | french-learner | **麦克风与收音自检 Mic Check**（四步流：设备检测+电平条/简单句跟读/复听对比/ASR 转写反馈，三态判定；规模 M）——提案已拍板（2026-11-21 用户选 A）**并入 v4.1** 一起实施；提案全文 tasks/active/mic-check-proposal.md | 用户需求（已拍板） | 实施 | 随 v4.1 认领一并实施 |
