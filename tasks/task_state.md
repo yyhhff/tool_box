@@ -106,3 +106,4 @@
 | TASK-0095 | service_manager | /api/logs 必 500 修复（__init__ 补实例绑定，create=True 规避去除） | 2026-11-22 | tasks/archive/2026-11/TASK-0095-sm-logs-instance-fix.md |
 | TASK-0096 | tool_box 全局 | next_id 领号原子化工具（文件锁根治重号，AGENTS.md 修订提案并行） | 高 | 进行中（scripts/claim_id.py） | tasks/active/TASK-0096-claim-id-lock.md |
 | TASK-0096 | tool_box 全局 | next_id 领号原子化工具（claim_id.py 文件锁，8 进程并发验证无重号；AGENTS.md 修订提案待用户） | 2026-11-22 | tasks/archive/2026-11/TASK-0096-claim-id-lock.md |
+| TASK-0097 | french-learner | 缺陷清单修复批 5 项（grade 兜底/去重/schedule 校验/死分支清理，分支 ref-fixes） | 高 | 进行中（worktree） | tasks/active/TASK-0097-fl-defect-batch.md |
