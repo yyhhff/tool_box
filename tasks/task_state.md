@@ -108,4 +108,4 @@
 | TASK-0096 | tool_box 全局 | next_id 领号原子化工具（文件锁根治重号，AGENTS.md 修订提案并行） | 高 | 进行中（scripts/claim_id.py） | tasks/active/TASK-0096-claim-id-lock.md |
 | TASK-0096 | tool_box 全局 | next_id 领号原子化工具（claim_id.py 文件锁，8 进程并发验证无重号；AGENTS.md 修订提案待用户） | 2026-11-22 | tasks/archive/2026-11/TASK-0096-claim-id-lock.md |
 | TASK-0097 | french-learner | 缺陷清单修复批 5 项（grade 兜底/去重/rating 校验用例收口/死分支清理，515 绿已合并 main） | 高 | 已完成（2026-11-22 归档） | tasks/archive/2026-11/TASK-0097-fl-defect-batch.md |
-| TASK-0098 | french-learner | 缺陷卫生批 2（游标加锁/冗余捕获收窄/EXAM 契约文档对齐） | 中 | 进行中（worktree hygiene-batch2） | tasks/active/TASK-0098-fl-hygiene-batch2.md |
+| TASK-0098 | french-learner | 缺陷卫生批 2（游标加锁 20 线程验证/异常收窄/EXAM 契约对齐，516 绿已合并 main） | 中 | 已完成（2026-11-22 归档） | tasks/archive/2026-11/TASK-0098-fl-hygiene-batch2.md |
