@@ -104,3 +104,5 @@
 | TASK-0087 | french-learner | P1 修复：跟读评分脱敏落库（pron_score_logs 零文本零音频）+ 体检流利度接线点亮（**真机复测通过**；0086 与 annual_report_reader 重号，按先登优先改号） | 2026-11-21 | tasks/archive/2026-11/TASK-0087-pron-score-persist.md |
 | TASK-0090 | french-learner | v4.1 口袋里的呀呀 + Mic Check（响应式/PWA/启动收敛/麦克风自检） | 高 | 进行中（worktree v4.1-mobile，分轮推进） | tasks/active/TASK-0090-v41-mobile-miccheck.md |
 | TASK-0095 | service_manager | /api/logs 必 500 修复（__init__ 补实例绑定，create=True 规避去除） | 2026-11-22 | tasks/archive/2026-11/TASK-0095-sm-logs-instance-fix.md |
+| TASK-0096 | tool_box 全局 | next_id 领号原子化工具（文件锁根治重号，AGENTS.md 修订提案并行） | 高 | 进行中（scripts/claim_id.py） | tasks/active/TASK-0096-claim-id-lock.md |
+| TASK-0096 | tool_box 全局 | next_id 领号原子化工具（claim_id.py 文件锁，8 进程并发验证无重号；AGENTS.md 修订提案待用户） | 2026-11-22 | tasks/archive/2026-11/TASK-0096-claim-id-lock.md |
