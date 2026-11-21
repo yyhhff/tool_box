@@ -49,3 +49,4 @@
 
 - 每晚执行结果见 `tasks/night_reports/YYYY-MM-DD.md`；blocked 项的处理建议也记录在夜报中。
 - 2026-11-19 演练：service_manager 单测 19 例落地（TASK-0030，已归档）。
+| OP-F | french-learner | routers/speaking.py 常量同步：WPM_COMFORT_HIGH 160→260、PAUSE_GAP_SEC 0.35→0.5（对齐 TASK-0085 校准口径；当前流利度降级不出分暂无影响） | TASK-0085 缺陷记录 | 实施 | S | 待排产 |

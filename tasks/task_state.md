@@ -93,3 +93,4 @@
 | TASK-0056 | french-learner | ASR 端口冲突根治：8010→8011（避开 WorkBuddy multi-account） | 2026-11-20 | tasks/archive/2026-11/TASK-0056-asr-port-8011.md |
 | TASK-0028 | tool_box 全局 | 夜班自动化 NightOps（23:00–09:00 无人值守迭代；**首夜实战验证通过**：13 任务归档 + v4.0 开发闭环 + 656 例新测试，全链路零人工交互） | 2026-11-21 | tasks/archive/2026-11/TASK-0028-night-ops.md |
 | TASK-0084 | french-learner | 发音评分标准发音基线测试（TTS 锚点证伪 stability 假设、慢读反加分，校准建议 4 条待拍板） | 2026-11-21 | tasks/archive/2026-11/TASK-0084-pron-baseline-test.md |
+| TASK-0085 | french-learner | 发音评分阈值校准 4 条（基线实测驱动：语速带 260/stability 双修/停顿 0.5s/撇号合并，标准 TTS 锚点 95-99） | 2026-11-21 | tasks/archive/2026-11/TASK-0085-pron-threshold-calibration.md |
