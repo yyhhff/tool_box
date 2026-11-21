@@ -14,6 +14,7 @@
 | TASK-0024 | workbuddy-multi-account | WorkBuddy 多账号管理工具（MVP） | 高 | 进行中（真机验收核心链路通过：加密凭据解密 + bind 快照 + 真实签到 +100 积分到账确认；缺陷 D1-D10 已修复并 git 提交 b224775/73a86a6；遗留聊天记录 API 探索、第二账号 bind、前端） | tasks/active/TASK-0024-workbuddy-multi-account.md |
 | TASK-0029 | french-learner | 逐词点击学发音 + 连读教学（例句/短语） | 中 | 进行中（浏览器真机验收三步全过：token→单词卡/连读卡/零回归，待验收） | tasks/active/TASK-0029-linking-teaching.md |
 | TASK-0032 | french-learner | 读音学习交互重构：贴词气泡 + 连读内嵌（取代模态跳转） | 高 | 进行中（浏览器真机四步全过：气泡原地/外点关闭/再点收起/内嵌展开收起/完整讲解回位，待用户验收） | tasks/active/TASK-0032-pron-inline-popover.md |
+| TASK-0098 | annual_report_reader | v3.0 每天十分钟（今日任务 + XP/连续天数/成就 + 六维成长雷达 + 断签不惩罚） | 高 | 进行中 | tasks/active/TASK-0098-v30-daily-ten-minutes.md |
 | TASK-0078 | french-learner | Wave 2 车道 B：v3.3 语法微卡（50 显性语法卡 + 阅读 chip/复习 banner/对话第 3 次推卡三嵌入） | 高 | 已完成（已归档：用户真机验收确认 + 集成点亮 2026-11-21） | tasks/archive/2026-11/TASK-0078-v3.3-grammar-cards.md |
 
 ## 归档记录
@@ -106,4 +107,4 @@
 | TASK-0095 | service_manager | /api/logs 必 500 修复（__init__ 补实例绑定，create=True 规避去除） | 2026-11-22 | tasks/archive/2026-11/TASK-0095-sm-logs-instance-fix.md |
 | TASK-0096 | tool_box 全局 | next_id 领号原子化工具（文件锁根治重号，AGENTS.md 修订提案并行） | 高 | 进行中（scripts/claim_id.py） | tasks/active/TASK-0096-claim-id-lock.md |
 | TASK-0096 | tool_box 全局 | next_id 领号原子化工具（claim_id.py 文件锁，8 进程并发验证无重号；AGENTS.md 修订提案待用户） | 2026-11-22 | tasks/archive/2026-11/TASK-0096-claim-id-lock.md |
-| TASK-0097 | french-learner | 缺陷清单修复批 5 项（grade 兜底/去重/schedule 校验/死分支清理，分支 ref-fixes） | 高 | 进行中（worktree） | tasks/active/TASK-0097-fl-defect-batch.md |
+| TASK-0097 | french-learner | 缺陷清单修复批 5 项（grade 兜底/去重/rating 校验用例收口/死分支清理，515 绿已合并 main） | 高 | 已完成（2026-11-22 归档） | tasks/archive/2026-11/TASK-0097-fl-defect-batch.md |
