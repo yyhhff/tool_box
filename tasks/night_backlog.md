@@ -64,3 +64,18 @@
 - 2026-11-19 演练：service_manager 单测 19 例落地（TASK-0030，已归档）。
 | OP-F | french-learner | routers/speaking.py 常量同步：WPM_COMFORT_HIGH 160→260、PAUSE_GAP_SEC 0.35→0.5（对齐 TASK-0085 校准口径；当前流利度降级不出分暂无影响） | TASK-0085 缺陷记录 | 实施 | S | 待排产 |
 | WV-MIC | french-learner | **麦克风与收音自检 Mic Check**（四步流：设备检测+电平条/简单句跟读/复听对比/ASR 转写反馈，三态判定；规模 M）——提案已拍板（2026-11-21 用户选 A）**并入 v4.1** 一起实施；提案全文 tasks/active/mic-check-proposal.md | 用户需求（已拍板） | 实施 | 随 v4.1 认领一并实施 |
+
+## 今晚任务池（2026-11-22 00:0x 首启刷新）
+
+> 巡库结论：并行会话已三车道占领 ARR（TASK-0091 v2.0 财报语言 / 0092 v2.2 看懂行业 / 0093 v2.1 公司干嘛——看板登记，让路维持）；french-learner v4.0/v4.1 已交付（0090 待真机验收）；workbuddy 现场 14 项未收口（让路）。计数器 94（并行会话推进），领号 94→95 校准通过。
+
+| 编号 | 项目 | 描述 | 来源 | 级别 | 优先级 | 状态 |
+|------|------|------|------|------|--------|------|
+| NB-A1 | service_manager | /api/logs 实例绑定一行修复（ServiceManager.__init__ 补 self.CACHE_DIR/LOGS_DIR——/api/logs 必 500 缺陷，TASK-0073 证实） | 缺陷清单 | 实施 | 高 | 待实施 |
+| NB-A2 | french-learner | REF-AI：chat except Exception 收窄（网络类才重试，编程错误 fail-loud）+ 48000 摘要硬切改句子边界 | TASK-0081 缺陷清单（分支即授权） | 实施 | 高 | 待实施 |
+| NB-A3 | tool_box 全局 | LOCK-1：next_id 领号文件锁（计数器原子性根治，重号 4 次实证） | MASTER_PLAN 风险 5 | 实施 | 中高 | 待实施 |
+| NB-A4 | workbuddy | 现场让路观察（14 项未提交，白天遗留） | §6.1 | 观察 | - | 让路 |
+| NB-A5 | ARR | 三车道全被并行会话认领（0091/0092/0093）——全让路 | 看板 | 观察 | - | 让路 |
+| NB-A6 | 各工具 | 深度补货储备：缺陷清单 29 项中可分支直修项（chat 并发游标无锁/collect_input_words 静默忽略等）逐项评估 | TASK-0075/0076/0083 缺陷清单 | 储备 | 中 | 排产中 |
+
+- 授权模型：分支即授权（§2）——NB-A2/A3 分支直做，NB-A1 main 直改边界（单行）
