@@ -22,6 +22,12 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0089 | annual_report_reader | v1.3 公司详情侧滑抽屉（四公司板块点行钻取 + 三路径关闭 + 只读 DATA 不编造），74 项自检全过 + 真机全验 | 2026-11-21 | tasks/archive/2026-11/TASK-0089-company-drawer.md |
+| TASK-0091 | annual_report_reader | Wave 1 车道 A：v2.0 财报语言（20 概念卡 + SM-2 复习 + i+1 分级 + 真实举例），103 项自检全过 + 真机全验 | 2026-11-21 | tasks/archive/2026-11/TASK-0091-v2.0-financial-language.md |
+| TASK-0092 | annual_report_reader | Wave 1 车道 B：v2.2 看懂一个行业（上中下游地图 + 赚钱逻辑 + checklist + 一页纸导出），103 项自检全过 + 真机全验 | 2026-11-21 | tasks/archive/2026-11/TASK-0092-v2.2-industry-map.md |
+| TASK-0093 | annual_report_reader | Wave 2：v2.1「这家公司干嘛的」故事化带读 + 纯前端规则式可追问问答（14 类意图 + 诚实降级三入口，126 项自检全过 + 真机全验） | 2026-11-21 | tasks/archive/2026-11/TASK-0093-v2.1-company-story.md |
+| TASK-0088 | annual_report_reader | v1.2 视图化：真 Tab 切视图 + KPI 7→3 折叠 + 筛选栏收起 + 全景模式（对标同花顺/雪球，数据层零改动），56 项自检全过 + 真机 8 项 | 2026-11-21 | tasks/archive/2026-11/TASK-0088-view-tabs.md |
+| TASK-0086 | annual_report_reader | Wave 0：v1.1「第一天，不懵」版本路线固化（文档+产品内路线图）+ 零基础引导层（定级 5 题 + 首屏降噪 + 今天读1家 + localStorage），36 项自检全过 | 2026-11-21 | tasks/archive/2026-11/TASK-0086-v1.1-onboarding.md |
 | TASK-0078 | french-learner | Wave 2 车道 B：v3.3 语法微卡（50 卡 + 三嵌入，对齐后合并，路线图点亮） | 2026-11-21 | tasks/archive/2026-11/TASK-0078-v3.3-grammar-cards.md |
 | TASK-0071 | french-learner | Wave 2 车道 B：v3.1 耳朵开口（听力强化：变速 + 精听 + 真实语速变体 1072 条，路线图点亮，merge c17f8e9） | 2026-11-21 | tasks/archive/2026-11/TASK-0071-v3.1-listening.md |
 | TASK-0079 | french-learner | Wave 2 车道 A：v3.0 每天十五分钟（今日三件事 + XP 等级 + 真猫贴纸陪伴态，路线图点亮） | 2026-11-21 | tasks/archive/2026-11/TASK-0079-v3.0-daily-path.md |
@@ -94,3 +100,7 @@
 | TASK-0028 | tool_box 全局 | 夜班自动化 NightOps（23:00–09:00 无人值守迭代；**首夜实战验证通过**：13 任务归档 + v4.0 开发闭环 + 656 例新测试，全链路零人工交互） | 2026-11-21 | tasks/archive/2026-11/TASK-0028-night-ops.md |
 | TASK-0084 | french-learner | 发音评分标准发音基线测试（TTS 锚点证伪 stability 假设、慢读反加分，校准建议 4 条待拍板） | 2026-11-21 | tasks/archive/2026-11/TASK-0084-pron-baseline-test.md |
 | TASK-0085 | french-learner | 发音评分阈值校准 4 条（基线实测驱动：语速带 260/stability 双修/停顿 0.5s/撇号合并，标准 TTS 锚点 95-99） | 2026-11-21 | tasks/archive/2026-11/TASK-0085-pron-threshold-calibration.md |
+| TASK-0080 | french-learner | v4.0 说得出口（口语四维测评 + 自适应定级；**真机验收通过**：雷达/降级诚实/B1 声明/CAT 跳题/满分 90/偏差解释 8 项全过 + D1/D2 缺陷修复复测） | 2026-11-21 | tasks/archive/2026-11/TASK-0080-fl-v40-speaking.md |
+| TASK-0087 | french-learner | P1 修复：跟读评分脱敏落库（pron_score_logs 零文本零音频）+ 体检流利度接线点亮（**真机复测通过**；0086 与 annual_report_reader 重号，按先登优先改号） | 2026-11-21 | tasks/archive/2026-11/TASK-0087-pron-score-persist.md |
+| TASK-0090 | french-learner | v4.1 口袋里的呀呀 + Mic Check（响应式/PWA/启动收敛/麦克风自检） | 高 | 进行中（worktree v4.1-mobile，分轮推进） | tasks/active/TASK-0090-v41-mobile-miccheck.md |
+| TASK-0095 | service_manager | /api/logs 必 500 修复（__init__ 补实例绑定，create=True 规避去除） | 2026-11-22 | tasks/archive/2026-11/TASK-0095-sm-logs-instance-fix.md |

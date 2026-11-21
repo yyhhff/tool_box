@@ -24,14 +24,14 @@ r"""service_manager Web 界面（server.py）路由 mock 单元测试（TASK-007
    manager = ServiceManager()（在真实 data/cache/service_manager 下建目录，
    已被 .gitignore 忽略，属预期行为，不算失败）。
 
-已知源码缺陷（书面记录，红线禁改源码，测试绕行）：
-- service_manager.ServiceManager 未把模块常量 CACHE_DIR 绑定到实例/类
+源码缺陷历史（2026-11-21 TASK-0084 证实 → 2026-11-22 TASK-0095 已修复）：
+- 原缺陷：ServiceManager 未把模块常量 CACHE_DIR 绑定到实例/类
   （__init__ 只以模块全局方式引用，实例 dict 仅含 state），
-  因此 server.py get_logs 中 `manager.CACHE_DIR` 在生产环境会抛
-  AttributeError → Flask 兜底 500，即 /api/logs 现状必 500。
-- 本测试用 mock.patch.object(..., create=True) 在临时目录上造出该实例属性，
-  只覆盖 get_logs 的路由逻辑本身（路径拼接 / 读全文 / 缺失提示）；
-  不固化"必 500"断言，避免源码修复（如 __init__ 绑 self.CACHE_DIR）后用例翻红。
+  导致 server.py get_logs 中 `manager.CACHE_DIR` 生产环境抛
+  AttributeError → Flask 兜底 500（/api/logs 必 500）。
+- TASK-0095 修复：__init__ 现已绑定 self.CACHE_DIR / self.LOGS_DIR。
+- 本测试 patch 直接对该真实实例属性赋临时路径（不再 create=True 造属性），
+  覆盖 get_logs 的路由逻辑（路径拼接 / 读全文 / 缺失提示）。
 
 响应结构假设与取舍（对照源码逐条）：
 - server.py 路由无 try/except：500 均为 Flask 兜底而非源码分支，
@@ -90,10 +90,9 @@ class ServerApiTestBase(unittest.TestCase):
             patcher = mock.patch.object(target, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        # 2) manager 实例 CACHE_DIR：get_logs 的真实读取点。
-        #    已知缺陷：实例上原本没有该属性，须 create=True 造出（见文件头说明）。
+        # 2) manager 实例 CACHE_DIR：get_logs 的真实读取点（TASK-0095 修复后属性真实存在）。
         patcher = mock.patch.object(service_manager.manager, "CACHE_DIR",
-                                    self.cache_dir, create=True)
+                                    self.cache_dir)
         patcher.start()
         self.addCleanup(patcher.stop)
 

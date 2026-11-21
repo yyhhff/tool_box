@@ -35,6 +35,8 @@ class ServiceManager:
         """初始化服务管理器"""
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         LOGS_DIR.mkdir(exist_ok=True)
+        self.CACHE_DIR = CACHE_DIR  # TASK-0095：绑定实例属性——server.py 经 manager.CACHE_DIR
+        self.LOGS_DIR = LOGS_DIR    # 访问日志目录，未绑定时 /api/logs 必 AttributeError（TASK-0073 证实）
         self._load_state()
 
     def _load_state(self) -> None:
