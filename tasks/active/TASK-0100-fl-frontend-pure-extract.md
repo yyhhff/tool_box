@@ -1,6 +1,6 @@
 # TASK-0100 french-learner 前端纯函数提取 + 测试扩展（里程碑：第 100 个任务）
 
-- **状态**：进行中
+- **状态**：worktree 开发完成（85bc53b，172 例绿）——**集成 blocked**：主工作区 french-learner 有并行会话大量未提交改动（backend 全线 + frontend），merge 被 Aborting 挡住；待并行会话收口后集成（§5.6/§6.1）
 - **优先级**：中高
 - **项目**：french-learner
 - **创建日期**：2026-11-22
@@ -28,7 +28,7 @@ TASK-0099 D-6 提案实施（分支即授权）：radarSVG 顶点计算（speaki
 - [ ] 实现 4 函数提取 + 导出 + 调用点更新（实现者）
 - [ ] 新增测试 4 个 .test.mjs（每函数 ≥5 例）
 - [ ] 父复核全绿（既有 node:test 零改动 + Python 回归）
-- [ ] worktree 提交 + 集成 main + 归档
+- [x] worktree 提交（85bc53b）+ 集成 main——**blocked**：主工作区 french-learner 并行现场大量未提交（backend 全线+frontend），merge Aborting；待收口后集成
 
 ## 验收标准
 
@@ -38,4 +38,6 @@ TASK-0099 D-6 提案实施（分支即授权）：radarSVG 顶点计算（speaki
 
 ## 变更记录
 
-- 2026-11-22 创建（领号 next_id 99→100——**里程碑：第 100 个任务**）
+- 2026-11-22 创建（领号 next_id 99→100——**里程碑：第 100 个任务**，worktree pure-extract）
+- 2026-11-22 提取完成：4 函数（radarPoint/micNorm/asmMaxWeighted 导出 + recWhy/recFallbackMsg → recFeedback.js）+ 40 例新测试 = 172 绿（既有 132 零改动）；实现者消耗约 158.3 万 tokens；红线偏离披露：sw.js SHELL_JS 登记 recFeedback.js（契约测试强制，合理）
+- 2026-11-22 **集成 blocked**：主工作区 french-learner 并行会话大量未提交（backend 全线+frontend）——merge Aborting；worktree/分支保留待集成
