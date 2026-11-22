@@ -112,3 +112,4 @@
 | TASK-0098 | french-learner | 缺陷卫生批 2（游标加锁 20 线程验证/异常收窄/EXAM 契约对齐，516 绿已合并 main） | 中 | 已完成（2026-11-22 归档） | tasks/archive/2026-11/TASK-0098-fl-hygiene-batch2.md |
 | TASK-0099 | french-learner | 前端测试基建（零构建 node:test 132 例，10 文件；shadow.js 混淆对死代码等 6 项发现） | 中高 | 已完成（2026-11-22 归档） | tasks/archive/2026-11/TASK-0099-fl-frontend-test-infra.md |
 | TASK-0100 | french-learner | 前端纯函数提取+测试扩展（里程碑第 100 个任务；TASK-0099 D-6 实施） | 中高 | 进行中（worktree pure-extract） | tasks/active/TASK-0100-fl-frontend-pure-extract.md |
+| TASK-0101 | french-learner | 缺陷修复批 2（shadow 混淆对死代码 + micJudge 空串误判） | 中 | 进行中（worktree fix-batch2） | tasks/active/TASK-0101-fl-defect-batch2.md |
