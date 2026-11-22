@@ -71,11 +71,24 @@
 
 | 编号 | 项目 | 描述 | 来源 | 级别 | 优先级 | 状态 |
 |------|------|------|------|------|--------|------|
-| NB-A1 | service_manager | /api/logs 实例绑定一行修复（ServiceManager.__init__ 补 self.CACHE_DIR/LOGS_DIR——/api/logs 必 500 缺陷，TASK-0073 证实） | 缺陷清单 | 实施 | 高 | 待实施 |
-| NB-A2 | french-learner | REF-AI：chat except Exception 收窄（网络类才重试，编程错误 fail-loud）+ 48000 摘要硬切改句子边界 | TASK-0081 缺陷清单（分支即授权） | 实施 | 高 | 待实施 |
-| NB-A3 | tool_box 全局 | LOCK-1：next_id 领号文件锁（计数器原子性根治，重号 4 次实证） | MASTER_PLAN 风险 5 | 实施 | 中高 | 待实施 |
+| NB-A1 | service_manager | /api/logs 实例绑定一行修复（ServiceManager.__init__ 补 self.CACHE_DIR/LOGS_DIR——/api/logs 必 500 缺陷，TASK-0073 证实） | 缺陷清单 | 实施 | 高 | ✅ 已完成（TASK-0095，44 例绿） |
+| NB-A2 | annual_report_reader | REF-AI：analyzer.py chat except 收窄 + 48000 摘要句子边界切——**blocked：并行会话 v2.0 财报语言车道占用 analyzer.py，撞车风险**（任务池原误标 french-learner，勘误） | TASK-0081 缺陷清单 | 实施（blocked） | 高 | blocked，待 v2.0 车道集成 |
+| NB-A3 | tool_box 全局 | LOCK-1：next_id 领号文件锁（scripts/claim_id.py 原子领号 + 陈旧锁恢复；AGENTS.md 流程更新为提案）——**本轮主活**（无冲突） | MASTER_PLAN 风险 5 | 实施 | 中高 | 实施中（TASK-0096） |
 | NB-A4 | workbuddy | 现场让路观察（14 项未提交，白天遗留） | §6.1 | 观察 | - | 让路 |
 | NB-A5 | ARR | 三车道全被并行会话认领（0091/0092/0093）——全让路 | 看板 | 观察 | - | 让路 |
 | NB-A6 | 各工具 | 深度补货储备：缺陷清单 29 项中可分支直修项（chat 并发游标无锁/collect_input_words 静默忽略等）逐项评估 | TASK-0075/0076/0083 缺陷清单 | 储备 | 中 | 排产中 |
 
 - 授权模型：分支即授权（§2）——NB-A2/A3 分支直做，NB-A1 main 直改边界（单行）
+| WV42-AND | french-learner | **v4.2 候选：Android 壳 APK（Capacitor）**——可行性侦察完成：Java 17 ✓ / Node 24 ✓ / **Android SDK ✗（硬缺口）**。blocked：环境搭建需拍板（用户装 Android Studio / 授权夜班下载 commandlinetools ~150MB 装项目本地）。技术路线已明确：Capacitor 打包现前端 + cleartext 直连局域网 | 分支即授权侦察 | 实施（blocked：环境） | 待拍板 |
+
+## 今晚任务池（2026-11-21 23:16 窗口首启刷新）
+
+> 巡库结论：全仓 4 套件全绿（SM 44 / ARR 178 / XHS 126 / FL 506——v4.0/v4.1 集成后基线）；workbuddy 现场 14 项仍未收口（mtime 11-20 12:39，白天遗留，让路维持）；ARR 三车道并行会话占用（让路）。v4.0/v4.1 已交付待真机验收（TASK-0080/0090 active）。
+
+| 编号 | 项目 | 描述 | 来源 | 级别 | 优先级 | 状态 |
+|------|------|------|------|------|--------|------|
+| NB-B1 | french-learner | **前端测试基建（零构建）**：node:test 骨架 + 纯函数抽测（雷达坐标计算/词归一化 normalize_words/游标轮转）——前端目前零自动化测试，补基建后 Mic Check/雷达等纯逻辑可回归 | 深度补货 | 实施 | 中高 | 待实施 |
+| NB-B2 | french-learner | v4.0/v4.1 真机验收（TASK-0080/0090）——**用户手活，夜班不可代** | 看板 | 提案 | 高 | 等用户 |
+| NB-B3 | workbuddy | 现场让路（14 项白天遗留） | §6.1 | 观察 | - | 让路 |
+| NB-B4 | ARR | 三车道并行会话占用（v2.0/v2.2/v2.1） | 看板 | 观察 | - | 让路 |
+| NB-B5 | xhs_crawler | TASK-0002/0005/0006/0007 真机验收——红线 2.3 夜间禁区 | 看板 | 提案 | 低 | 晨起定夺 |
