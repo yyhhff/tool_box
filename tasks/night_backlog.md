@@ -89,6 +89,8 @@
 |------|------|------|------|------|--------|------|
 | NB-B1 | french-learner | **前端测试基建（零构建）**：node:test 骨架 + 纯函数抽测（雷达坐标计算/词归一化 normalize_words/游标轮转）——前端目前零自动化测试，补基建后 Mic Check/雷达等纯逻辑可回归 | 深度补货 | 实施 | 中高 | 待实施 |
 | NB-B2 | french-learner | v4.0/v4.1 真机验收（TASK-0080/0090）——**用户手活，夜班不可代** | 看板 | 提案 | 高 | 等用户 |
-| NB-B3 | workbuddy | 现场让路（14 项白天遗留） | §6.1 | 观察 | - | 让路 |
-| NB-B4 | ARR | 三车道并行会话占用（v2.0/v2.2/v2.1） | 看板 | 观察 | - | 让路 |
+| NB-B3 | workbuddy | **测试基建缺陷（新发现）**：unittest 跑测试卡死——auth-write 重试循环挂起（Errno 13 denied，Temp 目录权限/杀软干扰推测）+ 现场 14 项仍未收口 | TASK-0095 复查 | blocked | 高 | **白天排查**：测试夹具 auth 写路径改用 pytest tmp_path 显式目录 / 杀软白名单 |
+| NB-B3b | workbuddy | 测试覆盖补建（3 文件：account_service/task_snapshot/port_registry）——**等 NB-B3 排查 + 现场收口** | 深度补货 | 实施 | 中 | blocked |
+| NB-B4 | ARR | 三车道并行会话占用（v2.0/v2.2/v2.1——看板确认已完成） | 看板 | 观察 | - | 让路 |
+| NB-B6 | **pdf-translate-service（新工具）** | **测试覆盖补建**（TASK-0120 进行中：mock 引擎链路浏览器验收通过）——等 TASK-0120 收口后补基础测试（mock 引擎纯函数/混合引擎路由判定） | 深度补货 | 实施 | 中 | **纳入夜班范围**（新工具第六项） |
 | NB-B5 | xhs_crawler | TASK-0002/0005/0006/0007 真机验收——红线 2.3 夜间禁区 | 看板 | 提案 | 低 | 晨起定夺 |
