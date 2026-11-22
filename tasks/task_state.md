@@ -23,6 +23,7 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0099 | pdf-translate-service | PDF 论文翻译售卖服务（混合引擎+公网交付）：禁译术语表锁公式图表、FastAPI 服务、三模式交付网站（mock 流程浏览器验收过），混合引擎待服务器实测 | 2026-11-22 | tasks/archive/2026-11/TASK-0099-pdf-translate-service.md |
 | TASK-0089 | annual_report_reader | v1.3 公司详情侧滑抽屉（四公司板块点行钻取 + 三路径关闭 + 只读 DATA 不编造），74 项自检全过 + 真机全验 | 2026-11-21 | tasks/archive/2026-11/TASK-0089-company-drawer.md |
 | TASK-0091 | annual_report_reader | Wave 1 车道 A：v2.0 财报语言（20 概念卡 + SM-2 复习 + i+1 分级 + 真实举例），103 项自检全过 + 真机全验 | 2026-11-21 | tasks/archive/2026-11/TASK-0091-v2.0-financial-language.md |
 | TASK-0092 | annual_report_reader | Wave 1 车道 B：v2.2 看懂一个行业（上中下游地图 + 赚钱逻辑 + checklist + 一页纸导出），103 项自检全过 + 真机全验 | 2026-11-21 | tasks/archive/2026-11/TASK-0092-v2.2-industry-map.md |
@@ -109,4 +110,4 @@
 | TASK-0096 | tool_box 全局 | next_id 领号原子化工具（claim_id.py 文件锁，8 进程并发验证无重号；AGENTS.md 修订提案待用户） | 2026-11-22 | tasks/archive/2026-11/TASK-0096-claim-id-lock.md |
 | TASK-0097 | french-learner | 缺陷清单修复批 5 项（grade 兜底/去重/rating 校验用例收口/死分支清理，515 绿已合并 main） | 高 | 已完成（2026-11-22 归档） | tasks/archive/2026-11/TASK-0097-fl-defect-batch.md |
 | TASK-0098 | french-learner | 缺陷卫生批 2（游标加锁 20 线程验证/异常收窄/EXAM 契约对齐，516 绿已合并 main） | 中 | 已完成（2026-11-22 归档） | tasks/archive/2026-11/TASK-0098-fl-hygiene-batch2.md |
-| TASK-0099 | french-learner | 前端测试基建（零构建 node:test，纯函数回归护栏） | 中高 | 进行中（worktree v4.1-mobile 内） | tasks/active/TASK-0099-fl-frontend-test-infra.md |
+| TASK-0099 | french-learner | 前端测试基建（零构建 node:test 132 例，10 文件；shadow.js 混淆对死代码等 6 项发现） | 中高 | 已完成（2026-11-22 归档） | tasks/archive/2026-11/TASK-0099-fl-frontend-test-infra.md |

@@ -1,10 +1,10 @@
 # TASK-0099 french-learner 前端测试基建（零构建 node:test）
 
-- **状态**：进行中
+- **状态**：已完成（自测通过：**主工作区 npm test 132/132 绿**（集成后验证）；node:test 目录参数在 Node 24 需 glob 形式——npm test script 已规避）
 - **优先级**：中高
 - **项目**：french-learner
 - **创建日期**：2026-11-22
-- **完成日期**：
+- **完成日期**：2026-11-22
 
 ## 原始需求
 
@@ -25,10 +25,10 @@
 
 ## 子任务
 
-- [ ] 侦察可纯测函数清单（实现者兼）
-- [ ] 测试基建 + 纯函数用例
-- [ ] 父复核全绿
-- [ ] french-learner 提交 + 归档
+- [x] 侦察：19/23 模块实测可纯测（Node import 实测非静态推断）；不可纯测清单如实报告（main.js/sw.js/speaking.js 全局挂载模式）+ 源码契约测试覆盖（SW 预缓存/导航映射）
+- [x] 基建落地：package.json（npm test）+ 10 个 .test.mjs 132 例（store/pron/chat/shadow/audio/grammar/api/exam/miccheck/entry.contract）
+- [x] 父复核：主工作区 npm test 132/132 绿（集成后）；Python 回归 526 确认（worktree 基线）
+- [x] french-learner 提交（ddc7c57）+ 集成 main + 归档记录
 
 ## 验收标准
 
@@ -39,3 +39,5 @@
 ## 变更记录
 
 - 2026-11-22 创建（领号 next_id 98→99；**计数器回退事故**：误写 95，校准修正 99——领号前校准条款再次生效实证）
+- 2026-11-22 基建落地：132 例（10 文件）+ 6 项缺陷记录（shadow.js 混淆对死代码 D-1/micJudge 空串 D-2/mGo 派生 id QUIrk D-3 等）；实现者消耗约 589.5 万 tokens（今晚最大单轮）
+- 集成：ddc7c57 → main ff 合并；**主工作区 npm test 132/132 绿**（集成后验证）；worktree frontend-tests 已清理
