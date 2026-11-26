@@ -44,6 +44,13 @@
 | 半年报 NeoData 直连指标缓存 | data/output/h1_2026/h1_2026_neodata_p1.json | JSON（104 codes 原始指标，含 _meta 头） | data-engineer：NeoData 直连抓取 | 六 CSV 回填与锚点审计 | 不入 git；与六 CSV 同目录（2026-11-21 夜班巡库补登） |
 | 半年报分析台单页 | tools/annual_report_reader/h1_2026.html | HTML（单文件全内联） | frontend-dev + 总指挥回填数据/DB ID | 资料库 page `yW9mpdOLsoy5AlL7dUALWI` + 发布页 | 入 git；资源零外链、数据全内嵌、含免责声明；使用说明见 h1_2026_docs/USER_GUIDE.md |
 | 半年报分析台文档集 | tools/annual_report_reader/h1_2026_docs/（CONTRACT/DATA_FINANCE/DATA_MACRO/QA_REPORT/USER_GUIDE/GAP_ANALYSIS/REALTIME_AND_COST.md） | Markdown | pm / 数据研究员 / QA / 架构师 / 产品文档 | 全角色 + 人 | 入 git；数据契约与口径、35 条验收、对标差距、实时化与成本方案，详情见各文件 |
+| 版本路线看板 | tools/annual_report_reader/MASTER_PLAN.md | Markdown | 产品（评测后立项） | 全角色 + 人 | 入 git；v1.0–v4.0 版本总表、波次依赖、认领看板、诚实边界；产品内 #roadmap-card 为其可见投影（TASK-0086） |
+| 产品评测报告 | tools/annual_report_reader/PRODUCT_REVIEW_AND_ROADMAP.md | Markdown | 产品评测 | 人 | 入 git；六维评分 + 与呀呀法语对比 + 版本路线来源；MASTER_PLAN 的输入 |
+| v1.1 定级档案（浏览器） | localStorage `arr_beginner_profile` | JSON（mode/score/level/date） | h1_2026.html obSet() | h1_2026.html obGet() | 不入 repo；存于用户本机浏览器，无账号不上传；mode=beginner（新手模式，含定级分档）/ full（跳过引导）；TASK-0086 |
+| v1.2 视图偏好（浏览器） | localStorage `arr_view_state` | JSON（mode/active/kpi/filter） | h1_2026.html viewSave() | h1_2026.html viewGet() | 不入 repo；存于用户本机浏览器；mode=tab（单板块）/ pano（全景全展开），active=当前板块 key，kpi/filter=是否展开；TASK-0088 |
+| v2.0 概念卡复习进度（浏览器） | localStorage `arr_concept_srs` | JSON（cardId → {repetitions,ease_factor,interval_days,due}） | h1_2026.html ConceptSystem.save() | h1_2026.html ConceptSystem.get() | 不入 repo；本机浏览器；SM-2 移植 srs.py，四档评分，due=YYYY-MM-DD；22 张概念卡（含 PE/PB）；TASK-0091/0098 |
+| v2.2 行业 checklist（浏览器） | localStorage `arr_industry_checklist` | JSON（chain → [bool×6]） | h1_2026.html IndustryMap ckSave() | h1_2026.html IndustryMap ckGet() | 不入 repo；本机浏览器；3 条产业链各自 6 步勾选状态；TASK-0092 |
+| v3.0 每日学习闭环（浏览器） | localStorage `arr_daily_state` | JSON（date/streak/xp/days/done/counts/badges/seen） | h1_2026.html DailySystem save() | h1_2026.html DailySystem get() | 不入 repo；本机浏览器，无账号不上传；只追踪学习习惯不追踪投资收益；断签只重置 streak，XP/成就不清零；TASK-0098 |
 
 ### service_manager
 
@@ -86,6 +93,24 @@
 |-----------|------|------|--------|--------|------|
 | 夜班任务池 | tasks/night_backlog.md | Markdown（表格） | 夜班总指挥：每晚巡库全量刷新；白天用户可手工添加 | 夜班总指挥 | 入 git；条目须带白名单来源（文档路径）；章程见 docs/night_ops.md |
 | 夜报 | tasks/night_reports/YYYY-MM-DD.md | Markdown | 夜班总指挥：09:00 收口时生成 | 人 | 入 git；演练文件加 -drill 后缀 |
+
+### pdf-translate-service
+
+| 数据/文件 | 路径 | 格式 | 生产者 | 消费者 | 说明 |
+|-----------|------|------|--------|--------|------|
+| 上传的 PDF | data/cache/pdf-translate-uploads/<uuid>.pdf | PDF | server.py：买家上传（随机名，不信任客户端文件名） | engine.py 翻译 | 不入 git；单文件 ≤50MB |
+| 译文产物 | data/output/pdf-translate-tasks/<task_id>/<base>.zh-CN.{mono,dual}.pdf | PDF | engine.py：pdf2zh-next 混合引擎 | server.py 下载接口 → 买家 | 不入 git；mono 纯中文 / dual 双语对照 |
+| 术语对照表 | data/output/pdf-translate-tasks/<task_id>/*.zh-CN.glossary.csv | CSV(utf-8-sig 带 BOM，2 列，利 Excel) | BabelDOC 自动提取 → glossary_clean.py 清洗 | 买家下载 | 不入 git；中英术语对照、机器抽取供参考；清洗规则见 data/output/pdf-translate-xianyu-listing/术语表清洗规则.md |
+| 禁译术语表 | tools/pdf-translate-service/config/no_translate_glossary.csv | CSV(source,target,tgt_lng) | 人工维护 | engine.py（hyperscan 强制匹配） | 入 git；锁公式/图表标注/缩写不译，target 填原文 |
+| 强化 system prompt | tools/pdf-translate-service/config/system_prompt.txt | 文本 | 人工维护 | engine.py → LLM | 入 git；约束只翻正文 |
+| 任务状态/订单计数 | server.py 进程内字典（生产应落云数据库） | 内存 dict | server.py | 网站轮询 | 不落盘；生产须迁移云数据库持久化 |
+| 创空间后端部署包 | data/output/pdf-translate-modelscope-space/ | 代码+web/ | 部署脚本复制 / HubApi.upload_file | ModelScope 创空间 | 含 web/ 同源前端；Docker :7860；个人 token 不入库；线上 engine=modelscope/model=Qwen/Qwen3.5-27B |
+| WorkBuddy 引导页 | data/output/pdf-translate-workbuddy-demo/index.html | 静态 HTML | 人工编写 | WorkBuddy sites 发布 | 跳转到创空间服务页，避免裸域名 403 |
+| 创空间部署结果 | data/output/pdf-translate-modelscope-deploy-result.json | JSON | deploy_modelscope_studio.py / 手工更新 | 运维核对 | 记录地址、验证状态、架构说明、ModelScope 引擎上线记录 |
+| 翻译质量对比报告 | data/output/translate_compare/{对比报告,三方对比报告}.html | HTML+截图 | 人工实测 | 人（选型决策） | 不入 git；双工具/三方对比，含原文与各大版本页面截图 |
+| 闲鱼上架素材 | data/output/pdf-translate-xianyu-listing/ | Markdown+PNG | 人工编写 / make_xianyu_assets.py | 闲鱼上架、人工接单 | 商品文案、前期 1 元/篇定价、接单 SOP、话术模板、主图与详情图 |
+| 闲鱼机器人方案对比 | data/output/xianyu-bot-方案对比.md | Markdown | GitHub API 实测 + 人工评分 | 机器人选型 | 6 个项目硬指标、消息通道、凭据安全、License、迁移建议（选定 goofish-cli） |
+| 机器人离线冒烟测试 | data/cache/test_xianyu_bot_v2.py | Python | 人工编写 | 迁移验收 | 验证关键词命中、冷却、去重、self/read/图片事件过滤、watch_once 事件循环；不连接闲鱼 |
 
 ## 数据流示意
 

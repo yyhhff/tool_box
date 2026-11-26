@@ -1,0 +1,23 @@
+﻿source,target,tgt_lng
+VulSPG,VulSPG,zh-CN
+SPG,SPG,zh-CN
+CPG,CPG,zh-CN
+PDG,PDG,zh-CN
+FSN,FSN,zh-CN
+IBSN,IBSN,zh-CN
+R-GCN,R-GCN,zh-CN
+R-GCNs,R-GCNs,zh-CN
+GCN,GCN,zh-CN
+SySeVR,SySeVR,zh-CN
+SyVC,SyVC,zh-CN
+CWE,CWE,zh-CN
+Graph Node Embedding Phase,Graph Node Embedding Phase,zh-CN
+Node-level Attention Mechanism,Node-level Attention Mechanism,zh-CN
+Subgraph-level Attention Mechanism,Subgraph-level Attention Mechanism,zh-CN
+Node-level and Subgraph-level Attention Mechanism,Node-level and Subgraph-level Attention Mechanism,zh-CN
+Adjacency Matrix,Adjacency Matrix,zh-CN
+Feature Matrix,Feature Matrix,zh-CN
+Graph Pooling,Graph Pooling,zh-CN
+Code Property Graph,Code Property Graph,zh-CN
+Statement,Statement,zh-CN
+Algorithm,Algorithm,zh-CN
