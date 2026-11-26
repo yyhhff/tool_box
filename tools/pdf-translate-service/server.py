@@ -183,5 +183,5 @@ def download(
         raise HTTPException(status_code=404, detail="file not found")
 
     media = "text/csv" if kind == "glossary" else "application/pdf"
-    names = {"mono": "译文.pdf", "dual": "对照版.pdf", "glossary": "术语表.csv"}
+    names = {"mono": "纯中文版.pdf", "dual": "双语对照版.pdf", "glossary": "术语对照表.csv"}
     return FileResponse(path, media_type=media, filename=f"{names.get(kind, kind)}_{task_id[:8]}.{ 'csv' if kind=='glossary' else 'pdf'}")
