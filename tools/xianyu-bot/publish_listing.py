@@ -67,6 +67,8 @@ IMAGES_JSON = json.dumps([
     {"url": "https://img.alicdn.com/imgextra/i2/2223401508045/O1CN01rXDb9hsDx8D1chua_!!2223401508045-2-xy_chat.png", "width": 800, "height": 800, "size": "82839"},
     {"url": "https://img.alicdn.com/imgextra/i3/2223401508045/O1CN01YRRG501LxeH24P48_!!2223401508045-2-xy_chat.png", "width": 1020, "height": 1320, "size": "361021"},
     {"url": "https://img.alicdn.com/imgextra/i1/2223401508045/O1CN01i9XgSUj2hwK1thdx_!!2223401508045-2-xy_chat.png", "width": 935, "height": 1210, "size": "380654"},
+    # 09 中英对照示例（真实双语页：公式密集+示意图，左原文右译文）
+    {"url": "https://img.alicdn.com/imgextra/i4/2223401508045/O1CN01MVGaVPjv3JD1chxo_!!2223401508045-2-xy_chat.png", "width": 800, "height": 1000, "size": "403176"},
     {"url": "https://img.alicdn.com/imgextra/i4/2223401508045/O1CN01mbATtJbOywB1Wn0m_!!2223401508045-2-xy_chat.png", "width": 753, "height": 483, "size": "127779"},
     {"url": "https://img.alicdn.com/imgextra/i2/2223401508045/O1CN01msMZfMvLEUH1chrg_!!2223401508045-2-xy_chat.png", "width": 800, "height": 620, "size": "96734"},
     {"url": "https://img.alicdn.com/imgextra/i1/2223401508045/O1CN01MkY7rF9ZkvD1chua_!!2223401508045-2-xy_chat.png", "width": 800, "height": 800, "size": "50420"},
