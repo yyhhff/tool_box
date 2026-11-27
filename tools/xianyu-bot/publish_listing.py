@@ -71,8 +71,8 @@ IMAGES_JSON = json.dumps([
     {"url": "https://img.alicdn.com/imgextra/i4/2223401508045/O1CN01Ql1GGdkrdWI1chyS_!!2223401508045-2-xy_chat.png", "width": 800, "height": 1040, "size": "306597"},
     {"url": "https://img.alicdn.com/imgextra/i4/2223401508045/O1CN01mbATtJbOywB1Wn0m_!!2223401508045-2-xy_chat.png", "width": 753, "height": 483, "size": "127779"},
     {"url": "https://img.alicdn.com/imgextra/i2/2223401508045/O1CN01msMZfMvLEUH1chrg_!!2223401508045-2-xy_chat.png", "width": 800, "height": 620, "size": "96734"},
-    # 10 原始中英对照成品页（替换原 07 公式保真示意图；真实整页左英右中，公式伪代码+彩色图齐全）
-    {"url": "https://img.alicdn.com/imgextra/i3/2223401508045/O1CN01iJ4i6SVoEZF1chuP_!!2223401508045-2-xy_chat.png", "width": 800, "height": 789, "size": "264570"},
+    # 10 纯中英对照成品页（替换原 07 示意图；纯成品无装饰，真实整页左英右中，公式伪代码+彩色图）
+    {"url": "https://img.alicdn.com/imgextra/i3/2223401508045/O1CN01HQEe6k26pNK3zzS2_!!2223401508045-2-xy_chat.png", "width": 1970, "height": 1268, "size": "1158800"},
     {"url": "https://img.alicdn.com/imgextra/i2/2223401508045/O1CN01vMw1gvqxDuK1chrg_!!2223401508045-2-xy_chat.png", "width": 800, "height": 620, "size": "28409"},
     {"url": "https://img.alicdn.com/imgextra/i2/2223401508045/O1CN01ZVPmX19dtVB1chrg_!!2223401508045-2-xy_chat.png", "width": 800, "height": 620, "size": "50250"},
 ], ensure_ascii=False)
