@@ -137,7 +137,7 @@ def main() -> int:
         return 4
 
     # 3. 发布
-    print("\n准备发布：", TITLE, "| 价格", PRICE, "元 | 8 张图 | 无需邮寄 | 翻译咨询")
+    print("\n准备发布：", TITLE, "| 价格", PRICE, f"元 | {len(json.loads(IMAGES_JSON))} 张图 | 无需邮寄 | 翻译咨询")
     # 注意：price 是位置参数（命令签名 ... {price}），必须放在最后，不能用 --price
     code, out, err = run(
         ["item", "publish", TITLE, DESC, "--images-json", IMAGES_JSON,
