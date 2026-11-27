@@ -147,6 +147,174 @@ def normalize_pdf(src: str | Path, dst: str | Path | None = None) -> NormalizeRe
     return result
 
 
+@dataclass
+class AlgorithmRestoreResult:
+    pages_scanned: int = 0
+    regions_restored: int = 0
+    warnings: list[str] = field(default_factory=list)
+
+    def __str__(self) -> str:
+        return (
+            f"AlgorithmRestoreResult(pages={self.pages_scanned}, "
+            f"regions={self.regions_restored}, warnings={len(self.warnings)})"
+        )
+
+
+# 伪代码行首行号模式，如 "1: G ← 0;" / "12: 13: 14:" / "33: Return G;"
+_LINE_NUMBER_RE = re.compile(r"^\s*\d{1,3}\s*:")
+_ALGO_KEYWORDS = ("Algorithm", "Input:", "Output:", "Procedure", "Begin", "End for", "Return")
+
+
+def _find_algorithm_rects(page, col_x0: float, col_x1: float) -> list[tuple[float, float, float, float]]:
+    """在页面指定栏内，用文本特征定位 Algorithm 伪代码区矩形（PDF 坐标）。
+
+    检测依据（DocLayout-YOLO 无 algorithm 类别，故用文本特征）：
+      - 标题块含 "Algorithm\\s+\\d+"（或 Procedure）
+      - 标题同栏下方存在行号块（^\\d+:，至少 3 行）
+      - 区域从标题 y0 延伸到最后一个行号块 y1，并吃掉中间的 Input/Output/正文伪代码行
+    返回 [(x0, y0, x1, y1), ...]。
+    """
+    blocks = page.get_text("blocks")  # (x0,y0,x1,y1,text,...)
+    # 标题：Algorithm N / Procedure N，限制在本栏
+    titles = []
+    for b in blocks:
+        tx = " ".join(b[4].split())
+        if col_x0 - 6 <= b[0] <= col_x1 and re.search(r"\b(Algorithm|Procedure)\s+\d+", tx):
+            titles.append(b)
+    if not titles:
+        return []
+
+    rects: list[tuple[float, float, float, float]] = []
+    for t in titles:
+        tx0, ty0 = t[0], t[1]
+        # 行号块：同栏（x 接近标题左边界）、在标题下方
+        rows = [
+            b for b in blocks
+            if b[1] >= ty0 - 2 and abs(b[0] - tx0) < 24
+            and _LINE_NUMBER_RE.match(b[4])
+        ]
+        if len(rows) < 3:
+            continue
+        # 底边 = 最后一个行号块的 y1，再加一点余量包住同行说明文字
+        y1 = max(b[3] for b in rows) + 2
+        # 右边界 = 这些行号块与同高度正文块的最大 x1（伪代码正文比行号宽）
+        same_band = [
+            b for b in blocks
+            if b[1] >= ty0 - 2 and b[1] <= y1
+            and col_x0 - 6 <= b[0] <= col_x1
+            and (any(kw in " ".join(b[4].split()) for kw in _ALGO_KEYWORDS)
+                 or _LINE_NUMBER_RE.match(b[4])
+                 or re.search(r"[=+\-*/←→∈∑√]|end if|end for|for each|do\b", b[4]))
+        ]
+        x1 = max([t[2]] + [b[2] for b in same_band])
+        x1 = min(x1, col_x1)
+        rects.append((tx0 - 2, ty0 - 2, x1 + 2, y1))
+    return rects
+
+
+def restore_algorithm_regions(
+    original_pdf: str | Path,
+    translated_pdf: str | Path,
+    dst: str | Path | None = None,
+    dual: bool = False,
+    scale: float = 4.0,
+) -> AlgorithmRestoreResult:
+    """把译文中损坏的 Algorithm 伪代码区用原文渲染覆盖。
+
+    背景
+    ----
+    BabelDOC/DocLayout-YOLO 只识别 figure/table/formula 等 10 类，没有 algorithm 类；
+    翻译引擎会把 Algorithm 伪代码当普通段落翻译，导致上下标、求和号、箭头、希腊字母
+    丢失，糊成一团。本函数用【文本特征】在原文页定位 Algorithm 块，从原文高清渲染
+    后覆盖译文对应位置，使伪代码与公式保持原样（与 restore_figure_regions 同理）。
+
+    Args:
+        original_pdf: 原始英文 PDF（单页宽）
+        translated_pdf: 译文 PDF（mono 单页宽 / dual 双页宽左右对照）
+        dst: 输出路径（None=原地覆盖 translated_pdf）
+        dual: 译文是否为左右对照 dual PDF（是则译文右半页 x 偏移 +半页宽）
+        scale: 渲染倍率
+    """
+    import os
+
+    import pymupdf
+
+    original_pdf = Path(original_pdf)
+    translated_pdf = Path(translated_pdf)
+    dst = Path(dst) if dst else translated_pdf
+    result = AlgorithmRestoreResult()
+
+    src = pymupdf.open(original_pdf)
+    out = pymupdf.open(translated_pdf)
+    tmp = dst.with_name(dst.name + ".algo-tmp")
+
+    try:
+        n = min(src.page_count, out.page_count)
+        for pi in range(n):
+            spage, opage = src[pi], out[pi]
+            result.pages_scanned += 1
+
+            # 原文页可能比译文页窄（dual 是双页宽）。原文栏范围按原文页宽算。
+            sw = spage.rect.width
+            # 单栏或双栏：把原文页按栏扫描（左栏 0..sw/2，右栏 sw/2..sw）
+            # 对双栏论文，Algorithm 可能在任一栏；分别检测两栏。
+            col_ranges = [(0, sw / 2), (sw / 2, sw)] if sw > 500 else [(0, sw)]
+            rects: list[tuple[float, float, float, float]] = []
+            for cx0, cx1 in col_ranges:
+                rects.extend(_find_algorithm_rects(spage, cx0, cx1))
+
+            for (x0, y0, x1, y1) in rects:
+                src_rect = pymupdf.Rect(x0, y0, x1, y1)
+                if src_rect.is_empty or src_rect.width < 20 or src_rect.height < 20:
+                    continue
+
+                # 目标 rect：dual 右半页需 x 偏移半个译文页宽
+                dst_rect = pymupdf.Rect(src_rect)
+                if dual:
+                    shift = opage.rect.width / 2.0
+                    dst_rect = pymupdf.Rect(
+                        src_rect.x0 + shift, src_rect.y0,
+                        src_rect.x1 + shift, src_rect.y1,
+                    )
+
+                try:
+                    clip_pix = spage.get_pixmap(
+                        matrix=pymupdf.Matrix(scale, scale), clip=src_rect, alpha=False
+                    )
+                    image_bytes = clip_pix.tobytes("png")
+                    opage.add_redact_annot(dst_rect, fill=None)
+                    opage.apply_redactions(
+                        images=pymupdf.PDF_REDACT_IMAGE_PIXELS,
+                        graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
+                        text=pymupdf.PDF_REDACT_TEXT_REMOVE,
+                    )
+                    opage.insert_image(dst_rect, stream=image_bytes, overlay=True)
+                    result.regions_restored += 1
+                except Exception as e:  # noqa: BLE001
+                    result.warnings.append(
+                        f"p{pi+1} 算法区 {tuple(round(v) for v in src_rect)} 覆盖失败: "
+                        f"{type(e).__name__}: {e}"
+                    )
+
+        out.save(tmp, garbage=3, deflate=True)
+        out.close()
+        src.close()
+        os.replace(tmp, dst)
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+        for d in (src, out):
+            try:
+                d.close()
+            except Exception:
+                pass
+
+    return result
+
+
 if __name__ == "__main__":
     import sys
 

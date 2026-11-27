@@ -135,6 +135,8 @@ class HybridTranslator:
         # 另在翻译前关闭表格 OCR 翻译（RapidOCR 会把表格内文字也送翻）。
         self.preserve_figure_text = _env_bool("PRESERVE_FIGURE_TEXT", True)
         self.figure_confidence = float(os.getenv("FIGURE_DETECT_CONFIDENCE", "0.7"))
+        # 功能③：Algorithm 伪代码保真。用文本特征定位原文算法块并覆盖译文糊块。
+        self.preserve_algorithm_text = _env_bool("PRESERVE_ALGORITHM_TEXT", True)
         # 功能②：异体字归一化。翻译出片后把 CJK 兼容表意字映射到标准字
         # （漏洞->漏洞），改 ToUnicode CMap，版式零改动。
         self.normalize_variant_chars = _env_bool("NORMALIZE_VARIANT_CHARS", True)
@@ -262,6 +264,30 @@ class HybridTranslator:
                     except Exception as e:  # noqa: BLE001 - 后处理失败不影响主产物
                         print(
                             f"[postprocess] {key} figure-restore failed: "
+                            f"{type(e).__name__}: {e}", flush=True
+                        )
+
+        # 功能③：Algorithm 伪代码保真。DocLayout-YOLO 无 algorithm 类别，翻译引擎
+        # 会把伪代码当普通段落翻译，导致上下标/求和号/箭头丢失糊成一团。
+        # 用文本特征在原文定位 Algorithm 块，原文高清渲染覆盖译文对应区域。
+        # 依赖：原始英文 PDF（src 即原文，单页宽）。失败不影响主产物。
+        if self.preserve_algorithm_text:
+            for key in ("mono", "dual"):
+                if key in result:
+                    try:
+                        from postprocess import restore_algorithm_regions
+
+                        ar = restore_algorithm_regions(
+                            src, result[key], dual=(key == "dual"),
+                        )
+                        print(
+                            f"[postprocess] {key} algorithm-restore: "
+                            f"regions={ar.regions_restored} warnings={len(ar.warnings)}",
+                            flush=True,
+                        )
+                    except Exception as e:  # noqa: BLE001 - 后处理失败不影响主产物
+                        print(
+                            f"[postprocess] {key} algorithm-restore failed: "
                             f"{type(e).__name__}: {e}", flush=True
                         )
 
