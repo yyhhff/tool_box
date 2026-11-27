@@ -71,7 +71,8 @@ IMAGES_JSON = json.dumps([
     {"url": "https://img.alicdn.com/imgextra/i4/2223401508045/O1CN01Ql1GGdkrdWI1chyS_!!2223401508045-2-xy_chat.png", "width": 800, "height": 1040, "size": "306597"},
     {"url": "https://img.alicdn.com/imgextra/i4/2223401508045/O1CN01mbATtJbOywB1Wn0m_!!2223401508045-2-xy_chat.png", "width": 753, "height": 483, "size": "127779"},
     {"url": "https://img.alicdn.com/imgextra/i2/2223401508045/O1CN01msMZfMvLEUH1chrg_!!2223401508045-2-xy_chat.png", "width": 800, "height": 620, "size": "96734"},
-    {"url": "https://img.alicdn.com/imgextra/i1/2223401508045/O1CN01MkY7rF9ZkvD1chua_!!2223401508045-2-xy_chat.png", "width": 800, "height": 800, "size": "50420"},
+    # 10 原始中英对照成品页（替换原 07 公式保真示意图；真实整页左英右中，公式伪代码+彩色图齐全）
+    {"url": "https://img.alicdn.com/imgextra/i3/2223401508045/O1CN01iJ4i6SVoEZF1chuP_!!2223401508045-2-xy_chat.png", "width": 800, "height": 789, "size": "264570"},
     {"url": "https://img.alicdn.com/imgextra/i2/2223401508045/O1CN01vMw1gvqxDuK1chrg_!!2223401508045-2-xy_chat.png", "width": 800, "height": 620, "size": "28409"},
     {"url": "https://img.alicdn.com/imgextra/i2/2223401508045/O1CN01ZVPmX19dtVB1chrg_!!2223401508045-2-xy_chat.png", "width": 800, "height": 620, "size": "50250"},
 ], ensure_ascii=False)
