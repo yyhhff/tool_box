@@ -243,7 +243,8 @@ class AccountService:
         if restart_client:
             try:
                 from services.auth_helper import find_runtime
-                exe = find_runtime()
+                # 重启 UI 用顶层启动壳（保留其激活/更新逻辑）；解密助手才用版本目录真二进制
+                exe = find_runtime(for_launch=True)
                 creationflags = getattr(subprocess, "DETACHED_PROCESS", 0) | \
                     getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
                 subprocess.Popen([exe], creationflags=creationflags, close_fds=True)

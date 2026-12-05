@@ -75,6 +75,12 @@
 - `POST /api/checkin/start` 返回 422 + 缺凭据原因
 - token 为客户端加密串时返回 422（AUTH_ENCRYPTED，需客户端重新登录落盘明文）
 
+**加密凭据解密的运行时定位（v1.7.0 / TASK-0104）**：客户端 5.12+ 把顶层 `WorkBuddy.exe` 改成了启动壳（只打印 activation-log 后 fork 子进程，不执行内联 JS），真正的 Electron 二进制在 `versions/<ver>/WorkBuddy-app.exe`。`find_runtime()` 按用途区分：
+- 解密助手（`decrypt_token` / `probe`）：优先 `versions/*/WorkBuddy-app.exe`（按版本号降序取最新），旧版单体 `WorkBuddy.exe` 兜底
+- 重启客户端 UI（`account_service.activate`）：优先顶层启动壳，保留其激活/更新逻辑（`find_runtime(for_launch=True)`）
+- `WORKBUDDY_EXE` 环境变量始终最高优先，可用于 pinpoint 指定（如客户端换安装位时）
+- 若报 `HELPER_PROTOCOL`（"客户端凭据助手返回无效结果"），先用 `python -c "from services import auth_helper; print(auth_helper.find_runtime(), auth_helper.probe())"` 自检；多半是客户端又改了目录布局，用 `WORKBUDDY_EXE` 指向真正 Electron 二进制即可
+
 ## 安装
 
 ### 1. 安装依赖
@@ -92,15 +98,17 @@ pip install -r requirements.txt
 
 ### 一键启动（推荐）
 
-双击 `start.bat`，它会先尽力清理仍在运行的旧服务，再检查依赖并启动。服务就绪后**会自动在默认浏览器打开管理面板**（不用手动输地址，效果和呀呀法语一样）。
+双击 `start.bat`：清理本工具的旧实例 → 检查依赖 → 启动服务 → **校验服务身份后自动在默认浏览器打开自己的管理面板**。默认地址 **http://127.0.0.1:8010**，占用时在本工具专属段 8011–8029 内顺延，窗口会打印实际端口。
 
-面板地址：启动脚本会在窗口里打印实际端口，默认 **http://127.0.0.1:8000**。
+> **端口与"开错服务"的根治（v1.6.0 / TASK-0052）**：以前是 bat 用 `netstat` 猜端口再从 8000 回退，和呀呀法语（8000/8001）撞车，浏览器靠猜出来的端口打开，经常开成法语页或旧版 JSON。现在改为：
+> 1. 服务进程**自己 `bind`+`listen`**，成功后才把真实端口写进事实文件 `data/cache/workbuddy-multi-account/port.json`（含 `service` / `port` / `pid` / `url`）；不存在"探测通过后被别人抢走"的竞态。
+> 2. `open_browser.ps1` 只读这个文件，并请求 `/health` **校验 `service == "workbuddy-multi-account"`**；校验失败宁可不开浏览器，也绝不打开别的工具页面。注册表失效（进程被强杀残留）时同样拒绝，等新服务覆写。
+> 3. `cleanup_old_service.ps1` 按注册表 pid + 历史端口段 8000–8029（含旧的 8000/8001/8002 残留）定位旧实例，只停命令行含 `server.py`/`server:app` 且**不是** `app:app` / `asr_service` / `french-learner`（法语主服务与 ASR，后者也用 `server.py`）的进程，查不到命令行的僵尸一律跳过，绝不误杀客户端或其他工具；停掉后清除失效注册表。
+> 4. 想固定端口：设 `WORKBUDDY_MA_PORT=8010`，此时为严格模式——被占用直接报错退出，不静默换端口，也不会污染注册表。
 
-> **端口占用自动回退**：默认从 8000 启动；若 8000 被占（例如上次服务是"已死但端口没释放"的僵尸进程，`taskkill` 都杀不掉），脚本会自动从 8001–8019 挑一个空闲端口启动，并用该端口打开浏览器——所以请以窗口打印的地址为准。若想固定端口，启动前设 `set WORKBUDDY_MA_PORT=8000`（固定时被占用会报错而不自动换）。前端用相对路径请求 API，换端口不影响功能。
+> 不想自动弹浏览器：启动前设 `MULTIACCT_NO_BROWSER=1`（当前 cmd 窗口执行 `set MULTIACCT_NO_BROWSER=1` 后再双击，或用 `set MULTIACCT_NO_BROWSER=1 && start.bat`）。自动打开最多等 60 秒，超时跳过、不影响服务运行。
 
-> 不想自动弹浏览器：启动前设环境变量 `MULTIACCT_NO_BROWSER=1`（当前 cmd 窗口执行 `set MULTIACCT_NO_BROWSER=1` 后再双击，或用 `set MULTIACCT_NO_BROWSER=1 && start.bat`）。自动打开最多等 30 秒，超时跳过、不影响服务运行。
-
-> 服务以单进程运行（`reload=False`），避免热重载 spawn 子进程、kill 父进程时残留占住端口形成僵尸。
+> 服务以单进程运行（`reload=False`），避免热重载 spawn 子进程、kill 父进程时残留占住端口形成僵尸。8000 上历史遗留的僵尸进程不再影响本工具（已换专属段绕开，只能重启机器清除）。
 
 ### 管理面板功能（v1.3.0）
 
@@ -111,12 +119,12 @@ pip install -r requirements.txt
 ### 命令行启动
 
 ```bash
-python server.py        # http://127.0.0.1:8000
+python server.py        # 默认 http://127.0.0.1:8010，实际端口见 port.json
 ```
 
 ### API 文档
 
-访问 `http://127.0.0.1:8000/docs` 查看 API 文档。
+访问 `http://127.0.0.1:8010/docs` 查看 API 文档（若 8010 被占，以 `port.json` 里的端口为准）。
 
 ### 主要 API 端点
 
@@ -126,6 +134,7 @@ python server.py        # http://127.0.0.1:8000
 - `POST /api/accounts/switch` - 切换账号
 - `POST /api/accounts/{account_id}/activate` - 设为客户端登录（重启客户端 + 可选任务迁移）
 - `DELETE /api/accounts/{account_id}` - 删除账号（含凭据快照与关联记录，不可恢复）
+- `POST /api/accounts/{account_id}/verify-snapshot` - 只读校验迁移的任务是否仍在本地快照（body: `{"ids": [...]}`）
 - `GET /api/accounts/list` - 获取账号列表
 - `GET /api/accounts/{account_id}/status` - 获取账号状态
 
@@ -158,7 +167,9 @@ WorkBuddy 客户端的「任务列表」（侧边栏会话）并不在本工具�
 4. 原子替换目标快照（`os.replace`），并 `UPDATE sessions SET user_id=目标` （限定 `user_id=源 AND id IN 任务集`，防串号）
 5. 重启客户端；响应带 `task_migration` 摘要（attempted/ok/stats/error）
 
-**安全边界**：源账号数据只读不改；只用白名单字段（uid/id/title/state/时间/space），任一异常回滚且不破坏目标文件；云同步若随后回写覆盖，属客户端行为，工具只保证本地快照落盘正确。
+**安全边界**：源账号数据只读不改；只用白名单字段（uid/id/title/state/时间/space），任一异常回滚且不破坏目标文件。
+
+**已知限制（v1.6.1 / TASK-0056）**：反编译客户端 `app.asar` 确认，本地 `sidebar-list-snapshot.json` 只是 seed（以 `wb:sidebar:seed` 事件注入并标记 `stale: true`），侧边栏权威列表来自云端 `GET /v2/as/conversations/`，启动后会覆盖 seed；客户端 `updateConversation` 只支持 title/visibility/status/extraInfo/expertId/locale，**没有改会话归属的接口**。因此本功能只能保证"本地快照已合并"，无法把云端会话从一个账号迁到另一个账号，也不保证迁移结果在客户端侧边栏持久可见。切号后工具延迟 6 秒只读校验：若迁移的任务已不在快照中，面板明确提示「客户端已从云端恢复列表，本次迁移仅本地生效（X/Y 条未保留）」，不再假装迁移已持久化。
 
 ## 切号凭据写回（v1.5.0）
 
@@ -189,6 +200,13 @@ python -m unittest discover -s tools/workbuddy-multi-account/tests -v
 #    核对 ~/.workbuddy/<目标uid>/sidebar-list-snapshot.json 的 items 含源任务且无重复 id
 #    客户端侧边栏目视确认；源 uid 快照未变化
 #    失败时从 data/cache/workbuddy-multi-account/snapshots/<时间戳>/ 回滚
+
+# 4. 端口/开错服务根治验证（TASK-0052）
+python -m unittest tests.test_port_registry -v
+#    启动后看 data\cache\workbuddy-multi-account\port.json 的 service/port/pid
+#    curl http://127.0.0.1:<port>/health 必须含 "service":"workbuddy-multi-account"
+#    同端口再启一个实例（设 WORKBUDDY_MA_PORT=<port>）应立刻退出且注册表 pid 不变
+#    强杀服务后执行 open_browser.ps1 -DryRun：应拒绝开浏览器并返回 exit 1
 ```
 
 ## 项目结构
@@ -203,10 +221,12 @@ workbuddy-multi-account/
 │   ├── account_service.py        # 账号服务（扫码登录/状态检查/切号）
 │   ├── checkin_service.py        # 签到服务（自动签到）
 │   ├── task_snapshot_service.py  # 切号任务快照迁移（TASK-0037）
+│   ├── port_registry.py          # 端口事实文件与 bind-first（TASK-0052）
 │   └── scheduler.py              # 定时任务调度器
-├── tests/                  # unittest 单测（TASK-0037 / TASK-0045）
+├── tests/                  # unittest 单测（TASK-0037 / 0045 / 0052）
 │   ├── test_task_snapshot.py
-│   └── test_account_service.py
+│   ├── test_account_service.py
+│   └── test_port_registry.py
 ├── models.py               # 数据库模型
 ├── config.py               # 配置文件
 ├── server.py               # FastAPI 主文件
@@ -287,6 +307,21 @@ workbuddy-multi-account/
 MIT License
 
 ## 更新日志
+
+### v1.7.0 (2026-12-06)
+- ✅ 修复客户端 5.12.3 升级后凭据助手 HELPER_PROTOCOL（TASK-0104）：`find_runtime()` 按用途区分——解密优先 `versions/*/WorkBuddy-app.exe`（真 Electron 二进制），重启 UI 仍走顶层启动壳；`WORKBUDDY_EXE` 最高优先
+- ✅ 运行时实测：`find_runtime()` 定位真二进制、`probe()` 返回 electron 37.10.3、真实凭据 `decrypt_token()` 与 `load_session()` 全通（明文不落盘）；单测 39/39 通过（新增 test_auth_helper.py 9 例）
+
+### v1.6.1 (2026-11-20)
+- ✅ 任务迁移诚实降级（TASK-0056）：迁移记录 task_ids，新增只读 `POST /api/accounts/{id}/verify-snapshot`，切号后延迟校验并在被云端覆盖时明确提示
+- ✅ 面板切号确认文案补充"迁移仅本地快照"限制；README 写明客户端 seed→云端覆盖机制与接口能力边界
+- ✅ 单测 31/31 通过（新增校验只读/覆盖检出/task_ids 返回 3 例）
+
+### v1.6.0 (2026-11-20)
+- ✅ 根治端口漂移与"自动打开另一个服务"（TASK-0052）：专属端口段 8010–8029；服务自己 bind 成功后写 `port.json`，不再由 bat 猜端口
+- ✅ `/health` 增加 `service`/`port` 身份字段；浏览器 helper 校验身份通过才打开，stale 注册表或别的服务一律不开
+- ✅ 清理脚本按注册表 pid + 端口段定位，只停本工具进程并清除失效注册表，避开法语服务与 WorkBuddy 客户端
+- ✅ 手动端口改严格模式（占用即失败）；单测 28/28 通过；start.bat 端到端实测浏览器打开 8010 正确面板
 
 ### v1.5.0 (2026-11-19)
 - ✅ 修切号凭据写回 `[Errno 13] Permission denied`（TASK-0045）：唯一临时名 + 5 次退避重试 + 写回字节校验 + taskkill 日志与退出轮询

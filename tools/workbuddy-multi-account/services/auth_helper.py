@@ -152,40 +152,94 @@ class AuthHelperError(Exception):
         super().__init__(AUTH_REASONS.get(reason, "本地未找到有效登录会话，请先登录客户端"))
 
 
-def find_runtime() -> str:
-    """定位 WorkBuddy.exe：环境变量 > 常规安装位 > 本机实际安装位 > 注册表卸载项。"""
+def _version_key(name):
+    """把版本目录名解析成可比较的元组；非纯数字段返回 None（跳过）。"""
+    parts = name.split(".")
+    if not parts or not all(part.isdigit() for part in parts):
+        return None
+    return tuple(int(part) for part in parts)
+
+
+def _runtime_roots():
+    """返回所有可能的 WorkBuddy 安装根（去重，过滤空路径）。"""
+    home = os.path.expanduser("~")
+    local = os.environ.get("LOCALAPPDATA") or os.path.join(home, "AppData", "Local")
+    candidates = [os.path.join(local, "Programs", "WorkBuddy")]
+    for env_name in ("ProgramFiles", "ProgramFiles(x86)"):
+        base = os.environ.get(env_name)
+        if base:
+            candidates.append(os.path.join(base, "WorkBuddy"))
+    candidates.append(os.path.join("G:\\", "WorkBuddy"))  # 本机实际安装位
+    candidates.extend(_registry_runtime())
+    seen = set()
+    roots = []
+    for path in candidates:
+        if not path:
+            continue
+        normalized = os.path.normcase(os.path.abspath(path))
+        if normalized in seen:
+            continue
+        seen.add(normalized)
+        roots.append(path)
+    return roots
+
+
+def _latest_app_binary(root):
+    """在安装根下找 versions/<ver>/WorkBuddy-app.exe，按版本号降序取最新。"""
+    versions_dir = os.path.join(root, "versions")
+    if not os.path.isdir(versions_dir):
+        return None
+    try:
+        entries = os.listdir(versions_dir)
+    except OSError:
+        return None
+    best_key = None
+    best_path = None
+    for entry in entries:
+        key = _version_key(entry)
+        if key is None:
+            continue
+        exe = os.path.join(versions_dir, entry, "WorkBuddy-app.exe")
+        if os.path.isfile(exe) and (best_key is None or key > best_key):
+            best_key, best_path = key, exe
+    return best_path
+
+
+def find_runtime(for_launch=False):
+    """定位 WorkBuddy 可执行文件。
+
+    for_launch=False（默认）：解密助手用，优先 versions/<ver>/WorkBuddy-app.exe——
+      新版 5.12+ 顶层 WorkBuddy.exe 只是启动壳，不执行 -e 内联 JS。
+    for_launch=True：重启客户端 UI 用，优先顶层启动壳（保留其激活/更新逻辑）。
+    WORKBUDDY_EXE 环境变量始终最高优先，供人工兜底。
+    """
     override = os.environ.get("WORKBUDDY_EXE")
     if override:
         path = os.path.abspath(os.path.expanduser(override))
         if not os.path.isfile(path):
             raise AuthHelperError("INVALID_RUNTIME_PATH")
         return path
-    home = os.path.expanduser("~")
-    local = os.environ.get("LOCALAPPDATA") or os.path.join(home, "AppData", "Local")
-    candidates = [
-        os.path.join(local, "Programs", "WorkBuddy", "WorkBuddy.exe"),
-        os.path.join(os.environ.get("ProgramFiles", ""), "WorkBuddy", "WorkBuddy.exe"),
-        os.path.join(os.environ.get("ProgramFiles(x86)", ""), "WorkBuddy", "WorkBuddy.exe"),
-        os.path.join("G:\\", "WorkBuddy", "WorkBuddy.exe"),  # 本机实际安装位
-    ]
-    for path in candidates:
-        if path and os.path.isfile(path):
-            return os.path.abspath(path)
-    registered = _registry_runtime()
-    if registered:
-        return registered
+
+    for root in _runtime_roots():
+        launcher = os.path.join(root, "WorkBuddy.exe")
+        app = _latest_app_binary(root)
+        order = (launcher, app) if for_launch else (app, launcher)
+        for candidate in order:
+            if candidate and os.path.isfile(candidate):
+                return os.path.abspath(candidate)
     raise AuthHelperError("RUNTIME_NOT_FOUND")
 
 
 def _registry_runtime():
-    """从注册表卸载项找 WorkBuddy.exe（只读字符串值，不解释卸载命令）。"""
+    """从注册表卸载项找 WorkBuddy 安装根（只读字符串值，不解释卸载命令）。"""
     if os.name != "nt":
-        return None
+        return []
     try:
         import winreg
     except ImportError:
-        return None
+        return []
     subkey = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
+    roots = []
     for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
         for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
             try:
@@ -205,15 +259,19 @@ def _registry_runtime():
                                         continue
                                     if not isinstance(value, str):
                                         continue
+                                    # DisplayIcon 常是 exe 文件路径；InstallLocation 是目录
                                     value = value.strip().strip('"').split(",")[0].strip()
-                                    candidate = os.path.join(value, "WorkBuddy.exe")
-                                    if os.path.isfile(candidate):
-                                        return candidate
+                                    if os.path.isfile(value) and value.lower().endswith(".exe"):
+                                        value = os.path.dirname(value)
+                                    if os.path.basename(value).lower() == "versions":
+                                        value = os.path.dirname(value)
+                                    if value and os.path.isdir(value):
+                                        roots.append(value)
                         except OSError:
                             continue
             except OSError:
                 continue
-    return None
+    return roots
 
 
 def decrypt_token(value) -> str:

@@ -16,6 +16,19 @@
 
 ## 编码与环境
 
+- [2026-11-22]（PDF翻译对比）国内 pip 装大依赖（torch/onnxruntime/gradio）默认源会卡死：缓存字节数停滞时果断停掉，改用清华源 `-i https://pypi.tuna.tsinghua.edu.cn/simple`，速度从近乎 0 提到 3MB/s
+- [2026-11-22]（PDF翻译对比）pdf2zh 1.9.11 用最新版依赖会导入失败：tencentcloud-sdk-python-tmt 需降到 3.0.783（否则 `TextTranslateRequest` 缺失）、bitstring 需降到 4.3.0（否则 `BitStream` 缺失）；装完必须实际跑一次 CLI 验证，不能只看 pip 成功
+- [2026-11-22]（PDF翻译对比）科技论文翻译选引擎的核心不是"谁翻得更顺"，而是谁能不碰符号：传统神经翻译（Bing）只翻自然语言、原样保留图表标注与行内公式；LLM 会"过度翻译"连图内英文和变量名都改写（出现 `<v_1>`/`</样式>` 式标记泄漏），版面没乱但技术含义已变——公式密集论文优先传统引擎
+- [2026-11-22]（PDF翻译对比）两个重型 PDF 翻译工具并行跑会因内存不足报 `malloc failed`：单个工具加载 DocLayout-YOLO + ONNX + 中文字体占用很大，必须串行，且 pdf2zh 用 `-t 1` 降线程可稳过
+- [2026-11-23]（pdf-translate-service）前端跨域 POST 带自定义头（如 `X-Order-Id`/`X-Phone-Hash`）时，FastAPI 的 CORSMiddleware `allow_headers` 必须逐个显式列出所有头，否则 OPTIONS 预检返回 400 `Disallowed CORS headers`，浏览器报 "Failed to fetch" 且请求根本不到后端——联调时先用 curl 模拟预检（`OPTIONS` + `Access-Control-Request-Headers`）能快速定位
+- [2026-11-23]（pdf-translate-service）Windows 下浏览器 `fetch('http://localhost:PORT')` 可能解析到 IPv6 `::1`，而 uvicorn `--host 127.0.0.1` 只监听 IPv4 → "Failed to fetch"；前端 API_BASE 一律写 `127.0.0.1` 或服务绑 `--host ::` 双栈
+- [2026-11-23]（pdf-translate-service）本机内存不足以跑重型引擎时，给服务加 mock 引擎开关（环境变量切换），用 pymupdf 逐页推进度+生成带标注的真实 PDF，可端到端验证上传/队列/进度/下载全链路；agent-browser 的 download 命令抓不到 JS fetch+Blob 触发的下载，改用 curl 走同一 API 校验产物
+- [2026-11-22]（TASK-0120）公网发布沙箱（sites）是临时单端口环境，依赖部署时装、模型不持久化、内存受限——跑不动 pdf2zh 这类重 Python 引擎（onnx 模型加载就 OOM）；正确架构是"网站放免费沙箱 + 重引擎放独立服务器"混合部署，别硬塞沙箱
+- [2026-11-22]（TASK-0120）让 LLM 翻译保留公式/图表标注的正解是禁译术语表（BabelDOC `--glossaries`，hyperscan 强制匹配，target 填原文即锁死），比 system prompt 可靠——该版本 `--custom-system-prompt` 主要用于加 /no_think，不保证覆盖默认 system 约束
+- [2026-11-22]（TASK-0120）多 venv 项目要把服务的全部依赖装进同一个 venv：曾出现 engine 依赖的 pdf2zh-next 在 A venv、fastapi 在 B venv，导致服务根本启动不了；先 `import` 全链路验证再写业务代码
+- [2026-11-22]（TASK-0120）pydantic v2 必填字段（如 SettingsModel.translate_engine_settings）不能用 `Model()` 后赋值，必须在构造时传入，否则 ValidationError；编程化调用库前先按签名构造一次小样验证
+- [2026-12-06]（TASK-0104）借第三方客户端运行时执行内联脚本（Electron `ELECTRON_RUN_AS_NODE=1 -e` 之类）时，客户端升级可能把顶层 exe 换成启动壳（只打印 activation-log 后 fork 子进程，根本不执行 `-e`），表现为"助手返回无效结果/协议错"而非明确的版本错误；定位手法：直接抓该 exe 的原始 stdout——若只有启动日志没有脚本输出即为启动壳，真二进制通常在 `versions/<ver>/` 子目录；适配要按用途区分（脚本执行走真二进制、启动 UI 走启动壳），并留环境变量最高优先兜底
+- [2026-12-06]（TASK-0104）同一个"找运行时路径"函数被多用途调用时，改其选择逻辑必须 grep 全部调用方：解密要真二进制、重启 UI 要启动壳，若只顾修主流程不改另一调用方就会埋雷；用用途参数（如 `for_launch`）在共享函数内分流，比在两个调用点各自拼路径更不易漏
 - [2026-11-16]（TASK-0002）Windows 控制台默认 GBK：print 不要输出 emoji/特殊符号，防 UnicodeEncodeError；文件读写显式 `encoding="utf-8"`；给人看的 CSV 用 `utf-8-sig`，Excel 双击即开不乱码
 - [2026-11-16]（TASK-0006）长任务的运行日志要同步落盘（tee 到 run.log）：仅存内存/控制台的日志进程一停就没了，事后无法诊断
 - [2026-11-16]（TASK-0007）修复误判类 bug 后要检查所有兜底/降级路径是否又放进了同类误判：主判定用双信号，兜底分支却只看单一弱信号（"或"条件），等于没修——TASK-0006 的"cookie 存在即登录"兜底把双信号修复整个拆穿
@@ -103,3 +116,5 @@
 
 - [2026-11-22]（TASK-0090）"缓存门"类缺陷模式：视图级数据缓存（`loaded && !force` 门）与"体检类动态内容"的实时性预期冲突——首次进入后永远渲染缓存。设计时区分两类内容：**静态文档类可缓存，实时聚合类（体检/状态/报告）每次显式进入必须 force 重拉**；且"重拉"的入口必须显式存在（切换路径含 wrapper 绕过主监听时，force 要跟着走）
 - [2026-11-22]（TASK-0098）父收口验收 add 必须逐文件核对 numstat 与实现者报告一致：实现者漏暂存测试文件（报告有、暂存无）在"报告全绿"掩盖下不易察觉——收口 commit 前先 `git diff --cached --stat` 对照交付清单，缺哪个补哪个
+- [2026-11-30]（TASK-0103）从带时间戳的字幕里挑"高光切片"时，别给每个命中片段各自前后扩展再做区间重叠判重——相邻爆点扩展后必然重叠，后半段高光会被误删。正解是按时间顺序把间隔小于阈值的命中片段**合并成一个区间**，reason 汇总组内全部关键词，再按综合分取前 N：同一段剧情的多个爆点合成一条完整切片，远处爆点独立成条。"先扩展后判重"是症状驱动写法，"按时间合并"才是根因解法
+- [2026-11-30]（TASK-0103）给 LLM 可插拔工具做本地兜底时，产物必须明确标注来源（"本地模板生成（未调用大模型）"/"LLM 生成 model=xxx"），降级原因也要写进产物（如 LLM 调用失败的具体错误）——用户拿到的文件一眼能分辨是否真调了模型，避免"假装 AI 生成"的信任问题。同理，只产出"建议区间/清单"而不直接改原片，是保留人工终审权、避免切坏素材的诚实设计- [2026-12-01]（TASK-0103）代用户装依赖时三个连环坑，每个都会让"已安装"变成假象：① 多 Python 并存时裸 `pip` 与 `python` 可能指向不同解释器（本例 pip→3.11 / python→3.13），必须 `python -m pip`；② huggingface 模型下载走系统代理常 502，国内默认 `os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")` 且不要覆盖用户已设值；③ faster-whisper 1.2.1 与 av>=15 不兼容（av.open 移除了 metadata_errors 参数），av<15 在 Python 3.13 又无预编译 wheel——正解是在调用处加兼容层 try 自带 decode_audio、TypeError 时手动 av 解码成 16kHz float32 数组喂 transcribe（模型不感知差异），而不是死磕降级。装完必须 import + 真实数据跑一遍才算装好
