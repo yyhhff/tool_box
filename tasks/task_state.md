@@ -15,7 +15,10 @@
 | TASK-0029 | french-learner | 逐词点击学发音 + 连读教学（例句/短语） | 中 | 进行中（浏览器真机验收三步全过：token→单词卡/连读卡/零回归，待验收） | tasks/active/TASK-0029-linking-teaching.md |
 | TASK-0032 | french-learner | 读音学习交互重构：贴词气泡 + 连读内嵌（取代模态跳转） | 高 | 进行中（浏览器真机四步全过：气泡原地/外点关闭/再点收起/内嵌展开收起/完整讲解回位，待用户验收） | tasks/active/TASK-0032-pron-inline-popover.md |
 | TASK-0098 | annual_report_reader | v3.0 每天十分钟（今日任务 + XP/连续天数/成就 + 六维成长雷达 + 断签不惩罚） | 高 | 进行中 | tasks/active/TASK-0098-v30-daily-ten-minutes.md |
+| TASK-0102 | xiaoxiang-deals | 小象超市省钱菜谱推荐工具（本机采集+常驻后端+内网穿透，手机实时访问） | 中 | 阻塞（子任务1 结论：Web 端无商城，待用户定替代数据源） | tasks/active/TASK-0102-xiaoxiang-deals.md |
 | TASK-0078 | french-learner | Wave 2 车道 B：v3.3 语法微卡（50 显性语法卡 + 阅读 chip/复习 banner/对话第 3 次推卡三嵌入） | 高 | 已完成（已归档：用户真机验收确认 + 集成点亮 2026-11-21） | tasks/archive/2026-11/TASK-0078-v3.3-grammar-cards.md |
+| TASK-0103 | game-video-kit | 情侣游戏视频 AI 内容工具箱（真声皮套 + 抖音/B站双发） | 中 | 进行中（开发完成+自测通过：本地兜底30选题×3命令90次全过、高光合并逻辑复测通过；A4真实Whisper转写+A10真机待用户录一期） | tasks/active/TASK-0103-game-video-kit.md |
+| TASK-0104 | workbuddy-multi-account | 修复客户端 5.12.3 升级后凭据助手 HELPER_PROTOCOL（运行时路径适配：优先 versions/*/WorkBuddy-app.exe） | 高 | 进行中 | tasks/active/TASK-0104-credential-helper-runtime-path.md |
 
 ## 归档记录
 
@@ -113,3 +116,4 @@
 | TASK-0099 | french-learner | 前端测试基建（零构建 node:test 132 例，10 文件；shadow.js 混淆对死代码等 6 项发现） | 中高 | 已完成（2026-11-22 归档） | tasks/archive/2026-11/TASK-0099-fl-frontend-test-infra.md |
 | TASK-0100 | french-learner | 前端纯函数提取+测试扩展（里程碑第 100 个任务；TASK-0099 D-6 实施） | 中高 | 进行中（worktree pure-extract） | tasks/active/TASK-0100-fl-frontend-pure-extract.md |
 | TASK-0101 | french-learner | 缺陷修复批 2（shadow 混淆对死代码 + micJudge 空串误判） | 中 | 进行中（worktree fix-batch2） | tasks/active/TASK-0101-fl-defect-batch2.md |
+| TASK-0102 | pdf-translate-service | PDF 翻译服务 0 成本公网部署（WorkBuddy 引导页 + ModelScope 创空间同源前端真实后端，全链路跑通） | 2026-11-23 | tasks/archive/2026-11/TASK-0102-pdf-translate-deploy.md |
