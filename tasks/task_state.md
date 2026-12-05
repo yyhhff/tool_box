@@ -18,6 +18,7 @@
 | TASK-0102 | xiaoxiang-deals | 小象超市省钱菜谱推荐工具（本机采集+常驻后端+内网穿透，手机实时访问） | 中 | 阻塞（子任务1 结论：Web 端无商城，待用户定替代数据源） | tasks/active/TASK-0102-xiaoxiang-deals.md |
 | TASK-0078 | french-learner | Wave 2 车道 B：v3.3 语法微卡（50 显性语法卡 + 阅读 chip/复习 banner/对话第 3 次推卡三嵌入） | 高 | 已完成（已归档：用户真机验收确认 + 集成点亮 2026-11-21） | tasks/archive/2026-11/TASK-0078-v3.3-grammar-cards.md |
 | TASK-0103 | game-video-kit | 情侣游戏视频 AI 内容工具箱（真声皮套 + 抖音/B站双发） | 中 | 进行中（开发完成+自测通过：本地兜底30选题×3命令90次全过、高光合并逻辑复测通过；A4真实Whisper转写+A10真机待用户录一期） | tasks/active/TASK-0103-game-video-kit.md |
+| TASK-0105 | tool_box 全局 | 项目专属 Python venv：统一启动脚本，根治 PATH 污染（系统 3.11 + --system-site-packages，放 data/cache/） | 中 | 进行中 | tasks/active/TASK-0105-python-env-venv.md |
 
 ## 归档记录
 
