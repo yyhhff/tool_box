@@ -7,6 +7,7 @@ rem  - Usage        : start.bat [--check-only]  (check only, do not open page)
 rem ============================================================
 setlocal
 cd /d "%~dp0"
+set "PY=%~dp0..\..\data\cache\toolbox-venv\Scripts\python.exe"
 set HTML=h1_2026.html
 set FAIL=0
 set OPEN=1
@@ -19,15 +20,14 @@ if not exist "%HTML%" (
 )
 echo [PASS] %HTML% exists
 
-where python >nul 2>nul
-if not errorlevel 1 (
-    echo [INFO] Python found - running full selfcheck ^(22 items^)...
-    python -X utf8 selfcheck.py %*
+if exist "%PY%" (
+    echo [INFO] Project venv found - running full selfcheck ^(22 items^)...
+    "%PY%" -X utf8 selfcheck.py %*
     if errorlevel 1 set FAIL=1
     goto :summary
 )
 
-echo [INFO] Python not found - running built-in basic checks...
+echo [INFO] Project venv not found - running built-in basic checks...
 
 for %%T in ("<script>" "</script>" "</body>" "</html>") do (
     findstr /c:"%%~T" "%HTML%" >nul 2>nul

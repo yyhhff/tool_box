@@ -2,7 +2,7 @@
 
 > **用途**：接到需求后先查本文件，定位改动点，再动手。
 > **维护规则**：新增/删除/变更任何工具或目录后，必须同步更新本文件（见 AGENTS.md 硬性规则）。
-> 最后更新：2026-11-21
+> 最后更新：2026-12-06
 
 ## 地图维护原则（TASK-0025 起生效）
 
@@ -86,6 +86,7 @@ tool_box/
 | 修改工具的输入/输出 | 工具目录 + `data/` 下对应文件 | `data_content.md` |
 | 抽取/新增公共函数 | `shared/` | 本文件目录职责（如有新目录） |
 | 调整 AI 工作流/规范 | `AGENTS.md` | 无 |
+| 检查/重建 Python 环境 | `tools/check_env.bat`（只读自检 + 打印重建命令）；项目 venv 在 `data/cache/toolbox-venv/` | 无（venv 不入 git） |
 | 夜班自动化调整（NightOps） | `docs/night_ops.md`（夜间 agent 无权修改章程，须用户白天确认） | 无 |
 | 更新文档/地图 | `docs/` | 结构变更必须同步地图 |
 | 任务管理 | `tasks/task_state.md` + `tasks/active/` | 完成后归档 |

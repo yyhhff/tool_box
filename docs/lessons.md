@@ -29,6 +29,8 @@
 - [2026-11-22]（TASK-0120）pydantic v2 必填字段（如 SettingsModel.translate_engine_settings）不能用 `Model()` 后赋值，必须在构造时传入，否则 ValidationError；编程化调用库前先按签名构造一次小样验证
 - [2026-12-06]（TASK-0104）借第三方客户端运行时执行内联脚本（Electron `ELECTRON_RUN_AS_NODE=1 -e` 之类）时，客户端升级可能把顶层 exe 换成启动壳（只打印 activation-log 后 fork 子进程，根本不执行 `-e`），表现为"助手返回无效结果/协议错"而非明确的版本错误；定位手法：直接抓该 exe 的原始 stdout——若只有启动日志没有脚本输出即为启动壳，真二进制通常在 `versions/<ver>/` 子目录；适配要按用途区分（脚本执行走真二进制、启动 UI 走启动壳），并留环境变量最高优先兜底
 - [2026-12-06]（TASK-0104）同一个"找运行时路径"函数被多用途调用时，改其选择逻辑必须 grep 全部调用方：解密要真二进制、重启 UI 要启动壳，若只顾修主流程不改另一调用方就会埋雷；用用途参数（如 `for_launch`）在共享函数内分流，比在两个调用点各自拼路径更不易漏
+- [2026-12-06]（TASK-0105）IDE 内置运行时被客户端升级注入 PATH 首位会污染所有裸 `python` 调用（表现为"依赖明明装了却 import 不到"）：先查 `python` 与 `pip` 是否指向同一环境（`python -m pip --version` vs `pip -V`）；根治是启动脚本统一用项目 venv 绝对路径（`%~dp0..\..\data\cache\...`），并留只读自检脚本打印重建命令；`--system-site-packages` 可零下载复用已验证依赖，代价是系统运行时升级后需重建 venv
+- [2026-12-06]（TASK-0105）验证"bat 是否选中目标解释器"用 `sitecustomize.py` 探针打印 `sys.executable` 后 `sys.exit(0)`：既能在 PATH 污染场景下观察真实解释器，又不会真的起服务/留端口占用；比对 import 成功还不够——必须同时打印 `sys.prefix` 并确认版本，否则可能测到了系统环境
 - [2026-11-16]（TASK-0002）Windows 控制台默认 GBK：print 不要输出 emoji/特殊符号，防 UnicodeEncodeError；文件读写显式 `encoding="utf-8"`；给人看的 CSV 用 `utf-8-sig`，Excel 双击即开不乱码
 - [2026-11-16]（TASK-0006）长任务的运行日志要同步落盘（tee 到 run.log）：仅存内存/控制台的日志进程一停就没了，事后无法诊断
 - [2026-11-16]（TASK-0007）修复误判类 bug 后要检查所有兜底/降级路径是否又放进了同类误判：主判定用双信号，兜底分支却只看单一弱信号（"或"条件），等于没修——TASK-0006 的"cookie 存在即登录"兜底把双信号修复整个拆穿
