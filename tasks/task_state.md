@@ -7,6 +7,8 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
+| TASK-0116 | french-learner | Étrangère VN S9 前端接线 + 云 shim 改造（方案B：判定下沉 SQL；P1 turn id / P2 SQL 规则层+结算下沉 / P3 前端直调 RPC / P4 验收；云端 DDL/DCL 已执行核验，本地 94+58+144+144+18 与红线全绿，云端 golden 59/59 对拍已签字；仅待真机 8 项） | 高 | 待真机验收 | tasks/active/TASK-0116-vn-s9-cloud-shim.md |
+| TASK-0115 | french-learner | Étrangère VN 云端 SQL 落地 + 存档闭环（切回原账号执行 §6 两表/RLS/4 RPC + 修 §6.2 签名 bug + 结构核验；20 条 SQL 全成功+本地 54 例全绿，真机存档闭环待收码/S9 接线） | 高 | 待真机验收 | tasks/active/TASK-0115-vn-cloud-sql-exec.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
 | TASK-0005 | xhs_crawler | 小红书爬虫 Web 前端 + 依赖安装 | 中 | 进行中（代码完成，待验收） | tasks/active/TASK-0005-web-ui.md |
 | TASK-0006 | xhs_crawler | 反爬加固 + 登录增强（Cookie 导入/风控即停） | 高 | 进行中（代码完成，待验收） | tasks/active/TASK-0006-anti-crawl-login.md |
@@ -18,6 +20,8 @@
 | TASK-0102 | xiaoxiang-deals | 小象超市省钱菜谱推荐工具（本机采集+常驻后端+内网穿透，手机实时访问） | 中 | 阻塞（子任务1 结论：Web 端无商城，待用户定替代数据源） | tasks/active/TASK-0102-xiaoxiang-deals.md |
 | TASK-0078 | french-learner | Wave 2 车道 B：v3.3 语法微卡（50 显性语法卡 + 阅读 chip/复习 banner/对话第 3 次推卡三嵌入） | 高 | 已完成（已归档：用户真机验收确认 + 集成点亮 2026-11-21） | tasks/archive/2026-11/TASK-0078-v3.3-grammar-cards.md |
 | TASK-0103 | game-video-kit | 情侣游戏视频 AI 内容工具箱（真声皮套 + 抖音/B站双发） | 中 | 进行中（开发完成+自测通过：本地兜底30选题×3命令90次全过、高光合并逻辑复测通过；A4真实Whisper转写+A10真机待用户录一期） | tasks/active/TASK-0103-game-video-kit.md |
+| TASK-0106 | french-learner | 呀呀法语全量部署（WorkBuddy 云服务版：邮箱白名单 + 24表上云 + 免密钥 LLM + 同应用语音） | 高 | 进行中（已上线待真机验收：旧链接已覆盖为全量版，开发+自测完成，登录/AI/数据/语音真机待用户验；登录跨域故障转 TASK-0108） | tasks/active/TASK-0106-french-cloud-full-deploy.md |
+| TASK-0108 | french-learner | 呀呀法语登录修复：旧应用同域云服务重建（B 方案） | 高 | 进行中（待开通旧应用云服务） | tasks/active/TASK-0108-yaya-legacy-cloud-fix.md |
 
 ## 归档记录
 
@@ -25,6 +29,16 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0119 | french-learner | 转发层鉴权头串号根治：前端 `x-yaya-cloud-token` 承载 SDK 票据 + 后端隔离网关注入 Authorization；SW v7→v8 与 `?v=8` 根治旧 JS 缓存；Node 170/170×2、Python 23/23、线上黑盒 H-01~H-08 通过，真机 M-01~M-03 用户签收通过，门控 PASS | 2026-12-09 | tasks/archive/2026-12/TASK-0119-yaya-relay-auth-header.md（验证文档 tools/french-learner/docs/TASK-0119_RELAY_AUTH_VERIFY.md v1.3） |
+| TASK-0118 | french-learner | 登录 invalid_grant 根治：验码成功直接复用 SDK session、boot 清残留旧会话；双镜像 165/165（后续基线 170/170）、线上回归通过，真机 M-01~M-03 用户签收通过，门控 PASS | 2026-12-09 | tasks/archive/2026-12/TASK-0118-yaya-refresh-invalid-grant.md（验证文档 tools/french-learner/docs/TASK-0118_INVALID_GRANT_VERIFY.md v1.2） |
+| TASK-0117 | french-learner | 修复「名单邮箱被拒」误判（终态：pending.email + yaya_cloud_email 缓存；云端 is_invited 实测 true）+ OTP 防爆破服务端加固；真机 M-01/V-04 签收通过，门控 CONCERNS（M-02 未受邀邮箱真实收信未单独执行，服务端同构已验） | 2026-12-09 | tasks/archive/2026-12/TASK-0117-yaya-invite-whitelist-otp-guard.md（验证文档 tools/french-learner/docs/TASK-0117_VERIFY.md v1.2） |
+| TASK-0114 | french-learner | Étrangère P4 服务端权威主线（S6-S8+S11）：本地 vn_step_atomic 权威 RPC + 云两表/RLS/4 RPC SQL（只落文档未实跑）+ 三副本 vn.py sha256 同源 + XP 零 xp_events；8 项偏离裁定 + 41007 矛盾裁定（开放项 D2）；五套 VN 92/92 + 后端全量 616/616 + golden 58/58 全绿；真机待云部署 | 2026-12-08 | tasks/archive/2026-12/TASK-0114-vn-p4-server-authority.md（新增 8 文件，改 db.py/app.py + 两 CLOUD_MIGRATION_MAP） |
+| TASK-0113 | french-learner | Étrangère P4 核心地基：vn_step_atomic 契约定稿 + speech_act 规则层（Python/JS 双胞胎）+ golden N=14/58 例 + 两份 JSON；4 契约缺口全闭（含撇号假阴性红线漏洞根因修复）；双端 58/58 + 后端 38/38 + 前端 144/144 + 后端全量 562/562 全绿；真机待 P5 上层接线 | 2026-12-08 | tasks/archive/2026-12/TASK-0113-vn-p4-core-foundation.md（新增 12 文件，零设计层/三副本改动） |
+| TASK-0112 | french-learner | Étrangère 设计冻结修订：4 项缺陷裁定修复（B0 id 错配 + consent 双闸 patterns + 音译 + ⑧ missing_doc flag）；3 成员回传 + 主理人单点落盘，6 项验收全过；B0 关闭、vn_affinity.json 写入权解除，留 2 项 P4 开放项 | 2026-12-08 | tasks/archive/2026-12/TASK-0112-vn-design-freeze-fix.md（改 GDD/HANDOFF/DECISIONS/ARCH_REVIEW 四文档） |
+| TASK-0111 | french-learner | Étrangère P3 架构评审门（lean 档）：CONCERNS 判定 + 4 ADR + B0–B6 阻塞项 + 可访问性/音频/测试策略三份一页纸（4 项设计层缺陷已由 TASK-0112 裁定修复） | 2026-12-08 | tasks/archive/2026-12/TASK-0111-vn-p3-arch-gate.md（产出 docs/VN_ARCH_REVIEW.md） |
+| TASK-0110 | french-learner | 留学剧情模式新会话交接卡 VN_HANDOFF（多会话文件所有权 + 冻结事实快照） | 2026-12-08 | tasks/archive/2026-12/TASK-0110-vn-handoff.md |
+| TASK-0109 | french-learner | 留学剧情模式概念设计（Étrangère）：7 角色 + 文化差异边界 + 法语唯一通关货币 + 11 样例 patterns（schema 冻结），设计阶段完成 | 2026-12-08 | tasks/archive/2026-12/TASK-0109-yaya-visual-novel.md（编码另起任务；Inès 交叉身份待人工复核） |
+| TASK-0107 | workbuddy-multi-account | 切号迁移根因修复：客户端进程名漏改（WorkBuddy-app.exe 未被 kill）+ 会话写入静默失败；只改代码不动私有数据 | 2026-12-07 | tasks/archive/2026-12/TASK-0107-client-process-stop-root-fix.md（开发+自测完成，真机切号待用户安排停机窗口） |
 | TASK-0105 | tool_box 全局 | 项目专属 Python venv：统一启动脚本，根治 PATH 污染（系统 3.11 + --system-site-packages，放 data/cache/；3 个 bat 改造 + check_env.bat + 静态测试；8010 基线不变） | 2026-12-06 | tasks/archive/2026-12/TASK-0105-python-env-venv.md |
 | TASK-0120 | pdf-translate-service | PDF 论文翻译售卖服务（混合引擎+公网交付）：禁译术语表锁公式图表、FastAPI 服务、三模式交付网站（mock 流程浏览器验收过），混合引擎待服务器实测 | 2026-11-22 | tasks/archive/2026-11/TASK-0120-pdf-translate-service.md |
 | TASK-0089 | annual_report_reader | v1.3 公司详情侧滑抽屉（四公司板块点行钻取 + 三路径关闭 + 只读 DATA 不编造），74 项自检全过 + 真机全验 | 2026-11-21 | tasks/archive/2026-11/TASK-0089-company-drawer.md |
