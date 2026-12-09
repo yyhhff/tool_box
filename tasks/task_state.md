@@ -7,7 +7,8 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
-| TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（7 角色 15 组台词 + 前端呈现 + 三副本 + 自测完成；三处冻结冲突已裁定落地、第二邮箱已核验可用；待发布 + 真机 4.3/4.5/4.7 + 归档） | tasks/active/TASK-0122-vn-p5-character-content.md |
+| TASK-0124 | french-learner | Étrangère VN P6：语义判定影子模式（LLM 意图 + 角色主体感受，离线跑批 + SQL 对拍，零写入零线上影响） | 中高 | 进行中（基线与领号已完成；方案已确认，待产出评测集/契约/跑批脚本/对拍报告） | tasks/active/TASK-0124-vn-semantic-shadow.md |
+| TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
 | TASK-0005 | xhs_crawler | 小红书爬虫 Web 前端 + 依赖安装 | 中 | 进行中（代码完成，待验收） | tasks/active/TASK-0005-web-ui.md |
