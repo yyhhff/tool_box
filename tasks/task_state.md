@@ -7,7 +7,7 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
-| TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（7 角色 15 组台词 + 前端呈现 + 三副本 + 自测完成；Inès 按新口径补写；待第二邮箱、冻结冲突裁定、真机） | tasks/active/TASK-0122-vn-p5-character-content.md |
+| TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（7 角色 15 组台词 + 前端呈现 + 三副本 + 自测完成；三处冻结冲突已裁定落地、第二邮箱已核验可用；待发布 + 真机 4.3/4.5/4.7 + 归档） | tasks/active/TASK-0122-vn-p5-character-content.md |
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
 | TASK-0005 | xhs_crawler | 小红书爬虫 Web 前端 + 依赖安装 | 中 | 进行中（代码完成，待验收） | tasks/active/TASK-0005-web-ui.md |
