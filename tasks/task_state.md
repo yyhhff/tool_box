@@ -29,6 +29,7 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0123 | french-learner | 前端「更多 → 路线图」接入 Étrangère 剧情线（最终 1 可玩 + 3 规划；用户反馈后去掉内部地基与章节式命名/误导计数；后端常量唯一维护点 → 静态投影 → 前端分区；修复生成器丢 vnDefs 与 `__all__` 漏导出致 /api/roadmap 500；Node 180/180、Python 32/32；线上 v11 全绿、真机目视+刷新验收通过） | 2026-12-09 | tasks/archive/2026-12/TASK-0123-vn-roadmap-customer-facing.md |
 | TASK-0116 | french-learner | Étrangère VN S9 前端接线 + 云 shim 改造（方案B：判定下沉 SQL；P1 turn id / P2 SQL 规则层+结算下沉 / P3 前端直调 RPC / P4 验收云端 golden 59/59 对拍签字；2026-12-09 AI 浏览器真机 start/step/state 闭环 + 幂等 + XP 零写入通过并根治 5 项前端缺陷，线上 v10 回归全绿；4.3/4.5/4.7 缺第二邮箱与临界存档标 `[~]`） | 2026-12-09 | tasks/archive/2026-12/TASK-0116-vn-s9-cloud-shim.md |
 | TASK-0115 | french-learner | Étrangère VN 云端 SQL 落地 + 存档闭环（20 条 SQL 全成功 + 本地 54 例全绿 + 结构核验；2026-12-09 AI 浏览器真机存档闭环 start→step→state 读回 + 幂等重放通过） | 2026-12-09 | tasks/archive/2026-12/TASK-0115-vn-cloud-sql-exec.md（执行记录 docs/VN_CLOUD_SQL_EXEC.md） |
 | TASK-0121 | french-learner | VN S9 AI 浏览器真机 + 五项前端缺陷根治：登录/刷新稳定 + start/step/state 闭环 + 幂等重放；BOOL 转 0/1、步号+1、event 取 pattern_id、SDK count 兼容、首登补档 + window.state 挂载；Node 180/180、Python 28/28；线上 SW v10 八项修复特征全命中、health 完整模式、首页/login 200，链接不变 verified=true（4.3/4.5/4.7 条件不足标 `[~]`） | 2026-12-09 | tasks/archive/2026-12/TASK-0121-vn-s9-browser-realdevice-fixes.md（Runbook tools/french-learner/docs/VN_S9_MANUAL_RUNBOOK.md） |
