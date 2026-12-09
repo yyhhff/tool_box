@@ -7,7 +7,6 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
-| TASK-0124 | french-learner | Étrangère VN P6：语义判定影子模式（LLM 意图 + 角色主体感受，离线跑批 + SQL 对拍，零写入零线上影响） | 中高 | 进行中（基线与领号已完成；方案已确认，待产出评测集/契约/跑批脚本/对拍报告） | tasks/active/TASK-0124-vn-semantic-shadow.md |
 | TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
@@ -30,6 +29,7 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0124 | french-learner | Étrangère VN P6 语义判定影子模式：48 条冻结评测集（8 意图/Inès 新口径/硬边界）+ 契约 schema + 离线跑批脚本（mock/cloud provider、schema 校验/降级/缓存/预算/零写入）+ 13 例测试；实跑纠偏 C 降为信息维度、门槛收敛 A(100%)+B(≥0.80)；golden 58/58 + 配置契约 19/19 + SQL 哈希 LOCKED；mock 桩 verdict=维持 SQL（非真实 LLM 结论），真实对拍待云凭证；本期离线不真机不发布 | 2026-12-09 | tasks/archive/2026-12/TASK-0124-vn-semantic-shadow.md |
 | TASK-0123 | french-learner | 前端「更多 → 路线图」接入 Étrangère 剧情线（最终 1 可玩 + 3 规划；用户反馈后去掉内部地基与章节式命名/误导计数；后端常量唯一维护点 → 静态投影 → 前端分区；修复生成器丢 vnDefs 与 `__all__` 漏导出致 /api/roadmap 500；Node 180/180、Python 32/32；线上 v11 全绿、真机目视+刷新验收通过） | 2026-12-09 | tasks/archive/2026-12/TASK-0123-vn-roadmap-customer-facing.md |
 | TASK-0116 | french-learner | Étrangère VN S9 前端接线 + 云 shim 改造（方案B：判定下沉 SQL；P1 turn id / P2 SQL 规则层+结算下沉 / P3 前端直调 RPC / P4 验收云端 golden 59/59 对拍签字；2026-12-09 AI 浏览器真机 start/step/state 闭环 + 幂等 + XP 零写入通过并根治 5 项前端缺陷，线上 v10 回归全绿；4.3/4.5/4.7 缺第二邮箱与临界存档标 `[~]`） | 2026-12-09 | tasks/archive/2026-12/TASK-0116-vn-s9-cloud-shim.md |
 | TASK-0115 | french-learner | Étrangère VN 云端 SQL 落地 + 存档闭环（20 条 SQL 全成功 + 本地 54 例全绿 + 结构核验；2026-12-09 AI 浏览器真机存档闭环 start→step→state 读回 + 幂等重放通过） | 2026-12-09 | tasks/archive/2026-12/TASK-0115-vn-cloud-sql-exec.md（执行记录 docs/VN_CLOUD_SQL_EXEC.md） |
