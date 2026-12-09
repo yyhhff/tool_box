@@ -74,6 +74,11 @@
 | 呀呀法语读音规则库 | tools/french-learner/data/input/pronunciation_rules.json | JSON（读音规则 patterns，v1.1 后未动） | 内容角色原创编写（TASK-0027 读音覆盖修复） | backend/pronunciation.py INPUT_FILE 启动加载 | 入 git；读音规则与覆盖 97.8% 的数据底座；改动需重启服务同步（2026-11-21 夜班巡库补登） |
 | 呀呀法语内容工厂缓存 | tools/french-learner/data/cache/content_pipeline/（demand_queue / candidates / validation_reports / review_audit.jsonl / audio/ 含 <seq>_v1 男声与 <seq>_v2 缩略形真实语速变体） | JSON + JSONL + MP3 | content_pipeline CLI（demand/gen/validate/review/audio/audio-variants） | review_store 审校入库 + content_review/listen router 取音 | 不入 git；需求队列/候选/校验报告/审计日志/批量音频（标准 536 + 变体 1072，TASK-0071）；人审是入库唯一通道，AI 审校亦留审计；断点续跑；契约见其 docs/PIPELINE.md（TASK-0066/0071） |
 | 呀呀法语 Whisper 模型缓存 | C:\Users\Karen\.cache\huggingface\hub\models--Systran--faster-whisper-tiny | 模型权重（~75MB） | faster-whisper 首次加载自动下载 | asr_service/server.py | 不入 git；已下载则离线可用；换模型改 YAYA_ASR_MODEL 环境变量；word_ts=1 词级时间戳见 TASK-0067 |
+| 呀呀法语剧情模式设计文档 | tools/french-learner/docs/VN_{CONCEPT_GDD,VISUAL_BIBLE,ARCHITECTURE,DESIGN_DECISIONS}.md | Markdown ×4 | 多角色设计推演（TASK-0109）→ 主理人汇编 | 后续编码任务 + 人 | 入 git；概念/GDD/视觉/架构/决策记录；vn_events.json 已落地（TASK-0113），vn_runs/vn_trace 表本地三副本同源（TASK-0114）+ 云端已执行建表/RLS/4 RPC（TASK-0115，PG17）；执行记录见 tools/french-learner/docs/VN_CLOUD_SQL_EXEC.md |
+| 呀呀法语剧情模式 P3 架构评审 | tools/french-learner/docs/VN_ARCH_REVIEW.md | Markdown | 4 成员并行评审（TASK-0111）→ 主理人汇编；TASK-0112 追加裁定注记 | 后续编码任务 + 人 | 入 git；CONCERNS 判定 + 4 条 ADR + B0–B6 + 三份一页纸；4 项设计层缺陷已于 TASK-0112 裁定修复（§6 各项修复结论 + ADR-003 决策 7/8 + §4.3 N 公式注记）；旧 id 仅作审计举证 |
+| 呀呀法语剧情模式设计冻结修订裁定 | tools/french-learner/docs/VN_DESIGN_DECISIONS.md | Markdown | TASK-0112（用户裁定 4 项 + 工程/质量双校验）→ 主理人汇编 | 编码会话 A（vn_affinity.json 写入权已解除） | 入 git；§9 含四项裁定、B0 规范 id 映射表、写入权解除条件与 P4 开放项（yuna_sincere 白名单、[2,5] 区间语义）；与 GDD R1-E 修订块、HANDOFF §3 id 列同源 |
+| 呀呀法语剧情模式 P4/P5 规则层与配置 | tools/french-learner/data/input/vn_{events,affinity}.json + tests/shared/vn_golden.json | JSON ×3（12 事件 + 7 角色规则 + 14 对象/58 门控例） | TASK-0113（ENG + QA golden）/ TASK-0122（P5 内容层） | speech_act.py / vn_engine.py + 双端互测 vn_dual_check.py + 前端 defs 投影 | 入 git；P5 起 `vn_events.json` 增 `character_lines`（7 角色 15 组，Inès 2 组按用户 2026-12-09 新口径：礼貌好奇可问、好感按写作原则不机械扣、头巾不作奖励；判定规则未动），`content_version=1.0.0-p5`；三副本逐字节同源，`deploy_workbuddy/data/input/` 补齐两份冻结源；判定字段零改动，契约见 docs/VN_P4_CONTRACT.md |
+| 呀呀法语剧情模式 P4 服务端权威与云 | tools/french-learner/backend/routers/vn.py + backend/db.py（vn_runs/vn_trace）+ backend/tests/test_vn_{step_atomic,economy,redlines}.py | Python（三副本 vn.py sha256 同源 + 云 DDL/RLS/4 RPC SQL 落 CLOUD_MIGRATION_MAP §6） | TASK-0114（ENG 权威 RPC + QA 三套件 51 例，主理人 8 偏离裁定） | S9 前端接线（choice_id `{event_id}:continue` 经 defs 下发）+ 云控制台执行 §6 SQL | 入 git；vn_step_atomic 服务端权威（幂等/双版本/语言证据必填/零 xp_events）；TASK-0116 起云侧判定/结算下沉 SQL（`docs/VN_SQL_RULES_MIGRATION.md` 14 个新函数 + 替换 step + DCL 已上云核验），云部署包不再带 Python VN 路由，前端 `rpcCall('vn_step_atomic')` 直调；golden SQL/期望见 `docs/generated/vn_sql_rules_{golden.sql,expected.json}` |
 
 ### workbuddy-multi-account
 
@@ -111,6 +116,16 @@
 | 闲鱼上架素材 | data/output/pdf-translate-xianyu-listing/ | Markdown+PNG | 人工编写 / make_xianyu_assets.py | 闲鱼上架、人工接单 | 商品文案、前期 1 元/篇定价、接单 SOP、话术模板、主图与详情图 |
 | 闲鱼机器人方案对比 | data/output/xianyu-bot-方案对比.md | Markdown | GitHub API 实测 + 人工评分 | 机器人选型 | 6 个项目硬指标、消息通道、凭据安全、License、迁移建议（选定 goofish-cli） |
 | 机器人离线冒烟测试 | data/cache/test_xianyu_bot_v2.py | Python | 人工编写 | 迁移验收 | 验证关键词命中、冷却、去重、self/read/图片事件过滤、watch_once 事件循环；不连接闲鱼 |
+
+### game-video-kit
+
+| 数据/文件 | 路径 | 格式 | 生产者 | 消费者 | 说明 |
+|-----------|------|------|--------|--------|------|
+| 主播人设卡 | data/input/game_video_kit/persona.json | JSON（性格/口头禅/红线/情侣互动规则/平台备注） | 人工维护 | script_factory / titles / export | 入 git；"人设"唯一来源，改后脚本与标题随之变；LLM prompt seed 在此 |
+| 选题库 | data/input/game_video_kit/topics.json | JSON（30 条：三款游戏各 10，含 hook/conflict/twist/platform） | 人工维护 | 各 CLI 命令按 ID 查 | 入 git；ID 形如 J-01/S-01/H-01 |
+| 手机上传的录屏 | data/input/game_video_kit/uploads/ | 音视频（serve 命令接收，uuid 前缀防重名） | serve 网页上传 | pipeline（serve 自动触发） | 不入 git；仅白名单扩展名，分块写盘 |
+| 脚本/字幕/高光/标题/发布清单 | data/output/game_video_kit/\<选题ID\>/ | MD + JSON + SRT/VTT | 各 CLI 命令 | 人（录制与发布） | 不入 git；发布清单含合规终审清单，人工确认后才发 |
+| LLM 与 Whisper 配置 | tools/game-video-kit/config.json | JSON（LLM base_url/model、Whisper model、高光关键词） | 人工维护 | common.py / subtitle.py / highlights.py | 入 git；无 key 时脚本/标题走本地模板并明确标注"未调用大模型"；环境变量优先 |
 
 ## 数据流示意
 
