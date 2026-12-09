@@ -32,16 +32,33 @@
 
 ## 方案（已确认）
 
-> 待用户确认方案后填写，确认前不开工。
+> 2026-12-09 用户在 AskUserQuestion 逐条拍板：① 按校正做「台词+呈现」、② 专属事件优先、⑤ 先出 Inès 复核清单签字、⑦ 用户提供第二邮箱。其余 ③④⑥⑧ 按默认。
 
-- **实现思路**：（待填）
-- **改动点清单**：（待填）
-- **风险与限制**：（待填）
-- **用户确认日期**：待填
+**现状校正（出方案前实测，纠正任务卡原核查的三处错误）**：
+- ❌ 原写"7 角色 system prompt / reply_pool 未做"——错。VN 剧情模式是纯 SQL 规则判定（`vn_engine.py`/`routers/vn.py` 无任何 LLM 调用），`reply_pool` 属「对话陪练」（`seed.py`/`ai.py`），与 VN 无关。
+- ❌ 原写"结局 character_text map 未填"——错。7 角色结局文本已填齐（`title_zh`/`title_fr`/`ending_line_fr`），`content_version=1.0.0-p4`，三副本（`data/input`、`deploy_workbuddy_cloud`）一致。
+- ✅ 真正缺口：12 个事件 `text_template` 为场景通用句（无 `character_lines` 分支、无 `{{character}}` 占位）；前端 `vn.js` 只渲染 `event_id`/`pattern_id`/`choice_id`，不显示台词与角色名。
+
+- **实现思路**：不改判定规则（守住"法语唯一钥匙"——玩家必须自己产出法语），只在**内容层 + 呈现层**做角色区分度。给事件补按角色分支的静态法语台词（`character_lines`，按 `tone_pref`/`tu_shift_level` 写），前端渲染角色名 + 台词 + 中文小字 + 结局。专属事件优先（Inès/Léa/Manon/Margot 4 个），通用事件按 `slots.character` 白名单补，约 60–90 句。一次性 7 角色，不分批。
+- **改动点清单**：
+  - `data/input/vn_events.json`：12 事件补 `character_lines`（仅白名单内角色）；`content_version` 1.0.0-p4 → 1.0.0-p5
+  - 生成脚本产出台词投影注入 `frontend/js/generated/static-data.js`（注意 `vnDefs` 源在 `data/input/vn_defs.json`，重跑不可丢）
+  - `frontend/js/views/vn.js`：渲染角色名 + `intro_cn` + `npc_lines_fr`（中文小字）+ `success/fail` + 结局 `character_text`
+  - 三副本同源：`data/input`、`deploy_workbuddy/`、`deploy_workbuddy_cloud/`
+  - `tests/shared/vn_golden.json`：判定组不变则结果应一致，复跑确认不回退
+  - 新增 `docs/VN_INES_SENSITIVITY_REVIEW.md`（⑤ 签字前置）
+- **风险与限制**：
+  - Inès 敏感性复核签字前不写她的台词（⑤ 硬前置）
+  - 不动 `required_utterance`/`groups`/`forbidden` 任何判定字段——AI 不代说法语
+  - `content_version` 变更触发双版本校验，golden/三副本必须同步
+  - 真机 4.3/4.5/4.7 需用户提供第二受邀邮箱（⑦ 待提供）
+- **用户确认日期**：2026-12-09
 
 ## 子任务
 
-- [ ] 用户对方案拍板（含 Inès 敏感性复核口径、是否需要第二受邀邮箱）
+- [x] 用户对方案拍板（① 台词+呈现 ② 专属事件优先 ⑤ 先出复核清单签字 ⑦ 提供第二邮箱）
+- [ ] Inès 敏感性复核清单用户签字（⑤ 硬前置，签字前不写 Inès 台词）
+- [ ] 用户提供第二受邀邮箱（⑦，补验 4.3/4.5/4.7）
 - [ ] 方案确认后由协调方拆分子任务、分派多角色并行
 - [ ] 7 角色 system prompt + reply_pool 内容落地（独立 markdown 素材 → 编码会话集成）
 - [ ] 结局 character_text map 填充（沿用共享骨架，不写 7 套分支）
