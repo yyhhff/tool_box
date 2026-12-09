@@ -33,3 +33,9 @@ tools/french-learner/
 
 # 任务编号原子领号锁文件（TASK-0096 scripts/claim_id.py 运行时产物）
 tasks/.claim_id.lock
+
+# game-video-kit 手机上传的录屏（serve 命令接收，体积大且可再生）
+data/input/game_video_kit/uploads/
+
+# WorkBuddy 站点发布标记（内部产物，非源码；各应用发布后由工具生成在根目录）
+.wbapp_*.genie
