@@ -8,8 +8,6 @@
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
-| TASK-0116 | french-learner | Étrangère VN S9 前端接线 + 云 shim 改造（方案B：判定下沉 SQL；P1 turn id / P2 SQL 规则层+结算下沉 / P3 前端直调 RPC / P4 验收；云端 DDL/DCL 已执行核验，本地 94+58+144+144+18 与红线全绿，云端 golden 59/59 对拍已签字；仅待真机 8 项） | 高 | 待真机验收 | tasks/active/TASK-0116-vn-s9-cloud-shim.md |
-| TASK-0115 | french-learner | Étrangère VN 云端 SQL 落地 + 存档闭环（切回原账号执行 §6 两表/RLS/4 RPC + 修 §6.2 签名 bug + 结构核验；20 条 SQL 全成功+本地 54 例全绿，真机存档闭环待收码/S9 接线） | 高 | 待真机验收 | tasks/active/TASK-0115-vn-cloud-sql-exec.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
 | TASK-0005 | xhs_crawler | 小红书爬虫 Web 前端 + 依赖安装 | 中 | 进行中（代码完成，待验收） | tasks/active/TASK-0005-web-ui.md |
 | TASK-0006 | xhs_crawler | 反爬加固 + 登录增强（Cookie 导入/风控即停） | 高 | 进行中（代码完成，待验收） | tasks/active/TASK-0006-anti-crawl-login.md |
@@ -30,6 +28,8 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0116 | french-learner | Étrangère VN S9 前端接线 + 云 shim 改造（方案B：判定下沉 SQL；P1 turn id / P2 SQL 规则层+结算下沉 / P3 前端直调 RPC / P4 验收云端 golden 59/59 对拍签字；2026-12-09 AI 浏览器真机 start/step/state 闭环 + 幂等 + XP 零写入通过并根治 5 项前端缺陷，线上 v10 回归全绿；4.3/4.5/4.7 缺第二邮箱与临界存档标 `[~]`） | 2026-12-09 | tasks/archive/2026-12/TASK-0116-vn-s9-cloud-shim.md |
+| TASK-0115 | french-learner | Étrangère VN 云端 SQL 落地 + 存档闭环（20 条 SQL 全成功 + 本地 54 例全绿 + 结构核验；2026-12-09 AI 浏览器真机存档闭环 start→step→state 读回 + 幂等重放通过） | 2026-12-09 | tasks/archive/2026-12/TASK-0115-vn-cloud-sql-exec.md（执行记录 docs/VN_CLOUD_SQL_EXEC.md） |
 | TASK-0121 | french-learner | VN S9 AI 浏览器真机 + 五项前端缺陷根治：登录/刷新稳定 + start/step/state 闭环 + 幂等重放；BOOL 转 0/1、步号+1、event 取 pattern_id、SDK count 兼容、首登补档 + window.state 挂载；Node 180/180、Python 28/28；线上 SW v10 八项修复特征全命中、health 完整模式、首页/login 200，链接不变 verified=true（4.3/4.5/4.7 条件不足标 `[~]`） | 2026-12-09 | tasks/archive/2026-12/TASK-0121-vn-s9-browser-realdevice-fixes.md（Runbook tools/french-learner/docs/VN_S9_MANUAL_RUNBOOK.md） |
 | TASK-0119 | french-learner | 转发层鉴权头串号根治：前端 `x-yaya-cloud-token` 承载 SDK 票据 + 后端隔离网关注入 Authorization；SW v7→v8 与 `?v=8` 根治旧 JS 缓存；Node 170/170×2、Python 23/23、线上黑盒 H-01~H-08 通过，真机 M-01~M-03 用户签收通过，门控 PASS | 2026-12-09 | tasks/archive/2026-12/TASK-0119-yaya-relay-auth-header.md（验证文档 tools/french-learner/docs/TASK-0119_RELAY_AUTH_VERIFY.md v1.3） |
 | TASK-0118 | french-learner | 登录 invalid_grant 根治：验码成功直接复用 SDK session、boot 清残留旧会话；双镜像 165/165（后续基线 170/170）、线上回归通过，真机 M-01~M-03 用户签收通过，门控 PASS | 2026-12-09 | tasks/archive/2026-12/TASK-0118-yaya-refresh-invalid-grant.md（验证文档 tools/french-learner/docs/TASK-0118_INVALID_GRANT_VERIFY.md v1.2） |
