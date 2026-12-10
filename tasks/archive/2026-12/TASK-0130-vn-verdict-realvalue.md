@@ -1,10 +1,10 @@
 # TASK-0130 VN 语义 verdict 真值补验与验收脚本去放水
 
-- **状态**：进行中
+- **状态**：已完成（代码侧修复 + 验收闭环通过；verdict 5 键真值受平台侧 LLM 不可用阻塞，如实标注 `[~]`）
 - **优先级**：高
 - **项目**：tools/french-learner
 - **创建日期**：2026-12-10
-- **完成日期**：
+- **完成日期**：2026-12-10
 
 ## 原始需求
 
@@ -41,20 +41,23 @@
 
 ## 子任务
 
-- [ ] 领号登记（本文件 + next_id 130→131 + 看板）
-- [ ] 发码 → 用户给码 → 登录会话内诊断 LLM raw/耗时/parse（定位 null 根因）
-- [ ] 最小修复（脚本判定去放水 + 视诊断的产品逻辑修复）
-- [ ] 端到端真机重跑，拿 verdict 真值 + exit 0
-- [ ] 收尾：任务卡、看板、经验、两仓提交推送
+- [x] 领号登记（本文件 + next_id 130→131 + 看板）
+- [x] 发码 → 用户给码 → 登录会话内诊断 LLM raw/耗时/parse（定位 null 根因）
+- [x] 最小修复（脚本判定去放水 + verdict 5 键显式判定；凭证落点根治到用户主目录双写）
+- [x] 端到端真机重跑 exit 0（闭环 PASS；verdict=NULL 系平台侧 LLM 不可用）
+- [x] 收尾：任务卡、看板、经验、两仓提交推送
 
 ## 验收标准
 
-- [ ] `[真机]` 定位 verdict=null 根因并如实记录（raw 样本 + 耗时 + parse 结果）
-- [ ] `[真机]` 脚本判定不再放水：verdict=null 不再冒充 PASS
-- [ ] `[真机]` 端到端重跑 exit 0，`vn_trace.response_json` 落库 5 键 verdict（含 evidence_fr）或确认属 LLM 侧不可控并如实标注
+- [x] `[真机]` 定位 verdict=null 根因：`diag={ms:408, llm_err:"暂时没有可用的模型", raw:null}` → 平台侧 `sdk.llm.models.list()` 无可用模型，非超时/非 parse/非 evidence（17:55 真机实证）
+- [x] `[真机]` 脚本判定不再放水：判定输出新增 `verdict=FULL|PARTIAL|NULL` 显式档 + 5 键校验；回放 verdict=null 用例输出 `verdict=NULL`（不再冒充通过）
+- [x] `[真机]` 端到端重跑 exit 0：verify=OK / turn id=11 / start event=premier_kilometre / step code=0 / semantic_mode=enforce / trace step_no=1 落库；verdict=NULL 系平台侧 LLM 不可用（LLM 侧不可控，如实标注）
+- [x] `[真机]` 凭证落点根治实证：主目录 `~/.yaya_otp_pending.json` + 仓库 cache 双写回退；本轮主目录凭证被清、脚本从回退路径读到并跑通
+- [ ] `[~]` verdict 5 键真值落库：受限于平台侧无可用模型，代码侧不可修；待平台 LLM 恢复可用后补验
 - [ ] `[~]` 跨 owner 41008 / 同意双闸 41006：条件不足，不冒充通过
-- [ ] 三态标注准确，未做项不勾 `[x]`
+- [x] 三态标注准确，未做项不勾 `[x]`
 
 ## 变更记录
 
 - 2026-12-10 创建：用户"修，并跑验收"，补 TASK-0129 两处遗留。
+- 2026-12-10 诊断+修复+验收：真因=平台 LLM 无可用模型（ms=408 非超时）；修脚本判定去放水 + 凭证落主目录双写根治；端到端 exit 0 闭环 PASS，verdict=NULL 如实标注为平台侧不可控。
