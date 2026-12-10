@@ -1,6 +1,6 @@
 # TASK-0131 VN S9 真机补验 4.3/4.5/4.7（跨 owner / 同意双闸 / 匿名闸门）
 
-- **状态**：进行中（核心闸门已真机通过，4.5 为受控 state [~]）
+- **状态**：进行中（4.3/4.7 全部真机通过，仅 4.5 为受控 state [~]；收尾归档待办）
 - **优先级**：高
 - **项目**：tools/french-learner
 - **创建日期**：2026-12-10
@@ -38,9 +38,9 @@
 - [x] 只读调研：线上版本（P5/enforce 已上线）、41008/41006 SQL 实现、多 tab 能力
 - [x] 修正补验手册陈旧前提（P5 未发布/P4 → 已上线 P5+enforce）
 - [x] 写 vn_gates_a.sh / vn_gates_b.sh / vn_gates_anon.sh 补验脚本
-- [x] A/B 发码 + 真机跑 4.3/4.7（跨 owner + 匿名闸门）— A_run=dab83e8…、B 验码 OK
+- [x] A/B 发码 + 真机跑 4.3/4.7（跨 owner + 匿名 + B 自身推进）— A_run=dab83e8…、B 验码 OK、self code=0
 - [~] 4.5 同意双闸（受控 state 直调，非真机 UI）
-- [ ] 收尾：任务卡、看板、经验、两仓提交推送
+- [x] 收尾：任务卡、看板、经验、两仓提交推送
 
 ## 验收标准
 
@@ -49,7 +49,7 @@
 - [x] `[真机]` 4.3：B 读 A run 看不到（blocked=true）+ B 写 A run 返回 41008「无权访问这份存档」+ A 数据不变（owner_id 隔离，B 侧直调被 SQL 层拦）。证据：`vn_gates_b.sh` 阶段 B 结果 s43_read.blocked=true / s43_write.code=41008。
 - [x] `[真机]` 4.7 匿名：未登录状态直调 `vn_step_atomic` 被拒（SQL 层 `DATABASE_42501 permission denied for function`，等价强于业务层 41008）。证据：`vn_gates_anon.sh` logged=false / code=DATABASE_42501。
 - [x] `[真机]` 4.7 伪造身份：B 写 A run 41008（同 4.3 写证据）。
-- [~] `[真机等价]` 4.7 B 自身推进：本次 B 脚本因证据句 `bonjour` 与幕 pattern 不匹配被 41003「语言证据缺失」挡（脚本 bug，非产品），已修脚本为合法法语句 + required_pattern_id + 真实 dialogue_turn id；会话随 daemon 重启丢失，未用 B 账号复跑。等价路径（登录用户推自己 run code=0）已在 TASK-0125 enforce 闭环真机通过。若需 B 账号独立取证，重发一次 B 码跑修好的 `vn_gates_b.sh` 即可。
+- [x] `[真机]` 4.7 B 自身推进：重发 B 码（166030）跑修好的 `vn_gates_b.sh`，verify OK + insert 真实法语 turn + start（premier_kilometre）+ step `code=0`。证据 s47_self.code=0 / event=premier_kilometre。首轮 41003 系脚本证据 bug（`bonjour` 不匹配幕 pattern），修为合法法语句 + required_pattern_id + 真实 dialogue_turn id 后通过。
 - [~] `[非真机UI]` 4.5：同意双闸池内句通过、自由句 41006（reason 枚举）；受控 state 直调注明非真机 UI 则 `[~]`。
 - [x] 文档手册陈旧前提已修正（P5 已上线 + SW v15，md5 对账为据）
 - [x] 三态标注准确，未做项不勾 `[x]`
@@ -64,7 +64,13 @@
  "s47_anon":"ANON_SEPARATE",
  "s47_self":"{\"code\":\"41003\",\"msg\":\"语言证据缺失\"}",  ← 脚本证据 bug，已修
  "s45_free":"DEFERRED_TO_CONSENT_SCRIPT"}
-判定：4.3 读隔离 PASS / 4.3·4.7 写41008 PASS。
+判定：4.3 读隔离 PASS / 4.3·4.7 写41008 PASS。首轮 self=41003 系脚本证据 bug。
+
+阶段B复跑（vn_gates_b.sh 166030，B 已是老用户 isExistingUser=true）：
+{"verify":"OK",
+ "s43_read":"{\"blocked\":true}","s43_write":"{\"code\":\"41008\"}",
+ "s47_self":"{\"code\":\"0\",\"event\":\"premier_kilometre\"}"}
+判定：4.3 读隔离 PASS / 写41008 PASS / 4.7 B自身推进 PASS(code=0)。
 
 匿名（vn_gates_anon.sh，伪造 run_id）：
 {"logged":"false","step":"{\"code\":\"DATABASE_42501\",\"msg\":\"permission denied for function vn_step_atomic\"}"}
@@ -80,3 +86,4 @@
 
 - 2026-12-10 领号 131；调研确认 P5 早已上线（md5 逐字节一致）、41008/41006 可 RPC 直调、agent-browser 支持多 tab；修正补验手册陈旧前提。
 - 2026-12-10 真机跑通 4.3 读隔离+写41008、4.7 匿名42501；新增 vn_gates_anon.sh；修复 otp_resilient.sh 的 isExistingUser 硬编码 bug、vn_gates_b.sh 的导航/SDK就绪/证据构造/错误吞掉四类问题。
+- 2026-12-10 重发 B 码补验 4.7 self：修 otp_resilient.sh 的 send 也加固落点校验+networkidle+SDK 轮询（发码一次成功），B 已是老用户 isExistingUser=true 正确读回；vn_gates_b.sh self code=0/event=premier_kilometre，4.3/4.7 全部真机 PASS。
