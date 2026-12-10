@@ -8,7 +8,7 @@
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
 | TASK-0126 | french-learner | 修复 cloud_relay 丢失 prefer 头导致 SDK 写入拿不到新行 id（真机暴露既有缺陷；修后重新发布上线） | 高 | 待真机验收（代码+单测11/11+全回归+发布已完成；真机 UI 端到端被发码频控+浏览器 daemon 重启丢 verificationId 阻断，待冷却补验） | tasks/active/TASK-0126-relay-prefer-forward.md |
-| TASK-0125 | french-learner | Étrangère VN P7：语义判定正式接入（B 服务端权威微调：relay 代调 LLM 注入入参 + SQL 结算 ±1/±2 微调 + 灰度三态 off/shadow/enforce；speech_act LOCKED 不动；脏话按角色取负/中性；作弊边界±1 用户知情接受） | 高 | 进行中（基线与领号完成，待口径修订/relay 中间件/SQL 结算/前端接线/真机） | tasks/active/TASK-0125-vn-semantic-integration.md |
+| TASK-0125 | french-learner | Étrangère VN P7：语义判定正式接入（前端 SDK 判定 + 服务端 SQL 结算 ±1 微调 + 灰度三态；speech_act LOCKED；脏话按角色/情境；作弊边界±1 用户知情接受） | 高 | 进行中（代码+全回归+发布已完成；SQL 上云 DDL 与切 enforce 产物就绪但被账号归属阻塞——当前账号非云服务版 owner，待用户切账号；真机列待办） | tasks/active/TASK-0125-vn-semantic-integration.md |
 | TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
