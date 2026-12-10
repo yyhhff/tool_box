@@ -8,7 +8,7 @@
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
 | TASK-0126 | french-learner | 修复 cloud_relay 丢失 prefer 头导致 SDK 写入拿不到新行 id（真机暴露既有缺陷；修后重新发布上线） | 高 | 待真机验收（代码+单测11/11+全回归+发布已完成；真机 UI 端到端被发码频控+浏览器 daemon 重启丢 verificationId 阻断，待冷却补验） | tasks/active/TASK-0126-relay-prefer-forward.md |
-| TASK-0125 | french-learner | Étrangère VN P7：语义判定正式接入（前端 SDK 判定 + 服务端 SQL 结算 ±1 微调 + 灰度三态；speech_act LOCKED；脏话按角色/情境；作弊边界±1 用户知情接受） | 高 | 进行中（代码+全回归+发布已完成；SQL 上云 DDL 与切 enforce 产物就绪但被账号归属阻塞——当前账号非云服务版 owner，待用户切账号；真机列待办） | tasks/active/TASK-0125-vn-semantic-integration.md |
+| TASK-0125 | french-learner | Étrangère VN P7：语义判定正式接入（前端 SDK 判定 + 服务端 SQL 结算 ±1 微调 + 灰度三态；speech_act LOCKED；脏话按角色/情境；作弊边界±1 用户知情接受） | 高 | 进行中（SQL 已上站点应用新云库并逐行指纹核验、enforce 已切并实测、前端开关+SW v15 已发布上线四项核验全绿；真机 enforce 态补验待办） | tasks/active/TASK-0125-vn-semantic-integration.md |
 | TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
@@ -31,6 +31,7 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0127 | french-learner | 应用归属统一到单账号（方案A）：站点应用 EJ9n73… 云服务 ACTIVE + 同域 relay；云库按实际架构最小重建（invited_emails/RLS/is_invited/2 邮箱 + LLM + dialogue_turns 探针表），不建用不到的 24 表；cloud-config 换公钥、SW v14、两副本一致、relay 单测 16/16；发布上线 health=1.0.0/链接不变/新公钥上线；真机 OTP 登录+云写入回读 id=1（prefer 头透传）+LLM 路径 login_required 全通过；修 otp_resilient.sh Windows MSYS 路径 bug。旧应用删除待用户控制台手动（工具无删应用能力） | 2026-12-10 | tasks/archive/2026-12/TASK-0127-yaya-single-account.md |
 | TASK-0124 | french-learner | Étrangère VN P6 语义判定影子模式：48 条冻结评测集（8 意图/Inès 新口径/硬边界）+ 契约 schema + 离线跑批脚本（mock/cloud provider、schema 校验/降级/缓存/预算/零写入）+ 13 例测试；实跑纠偏 C 降为信息维度、门槛收敛 A(100%)+B(≥0.80)；golden 58/58 + 配置契约 19/19 + SQL 哈希 LOCKED；mock 桩 verdict=维持 SQL（非真实 LLM 结论），真实对拍待云凭证；本期离线不真机不发布 | 2026-12-09 | tasks/archive/2026-12/TASK-0124-vn-semantic-shadow.md |
 | TASK-0123 | french-learner | 前端「更多 → 路线图」接入 Étrangère 剧情线（最终 1 可玩 + 3 规划；用户反馈后去掉内部地基与章节式命名/误导计数；后端常量唯一维护点 → 静态投影 → 前端分区；修复生成器丢 vnDefs 与 `__all__` 漏导出致 /api/roadmap 500；Node 180/180、Python 32/32；线上 v11 全绿、真机目视+刷新验收通过） | 2026-12-09 | tasks/archive/2026-12/TASK-0123-vn-roadmap-customer-facing.md |
 | TASK-0116 | french-learner | Étrangère VN S9 前端接线 + 云 shim 改造（方案B：判定下沉 SQL；P1 turn id / P2 SQL 规则层+结算下沉 / P3 前端直调 RPC / P4 验收云端 golden 59/59 对拍签字；2026-12-09 AI 浏览器真机 start/step/state 闭环 + 幂等 + XP 零写入通过并根治 5 项前端缺陷，线上 v10 回归全绿；4.3/4.5/4.7 缺第二邮箱与临界存档标 `[~]`） | 2026-12-09 | tasks/archive/2026-12/TASK-0116-vn-s9-cloud-shim.md |

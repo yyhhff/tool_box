@@ -1,6 +1,6 @@
 # TASK-0125 Étrangère VN P7：语义判定正式接入（B 方案·服务端权威微调）
 
-- **状态**：代码就绪 / 自测通过（未上云、未发布、未真机；切 enforce 待用户拍板）
+- **状态**：SQL 上云完成 + enforce 已切 + 已发布上线（云库 22 函数指纹级核验；真机 enforce 态补验待办）
 - **优先级**：高
 - **项目**：tools/french-learner
 - **创建日期**：2026-12-09
@@ -63,8 +63,8 @@
 - [x] 前端 SDK 5 键判定：成功/超时/低置信/非法枚举/redline 不一致/evidence 非子串全部降级为 null 不阻断（前端 19 例锁定）；失败回退纯 SQL
 - [x] SQL 结算设计：semantic_verdict 只做 ±1 微调 + redline 41010 拒绝；不碰 passed、不碰 L 级门槛；灰度三态默认 shadow（脚本草稿 + 21 golden + 7 模拟测试，未上云）
 - [x] 前端不持判定权；SW v13 预缓存就位；默认总开关关闭=线上零影响；三副本数据文件未受影响
-- [~] 真机：shadow 模式 start/step/state 闭环 + 语义观测落 trace（未做，需用户开浏览器窗口给验证码）；切 enforce 须用户拍板
-- [~] SQL 上云 DDL：2026-12-10 已从 12-08 上云原文精确生成完整可执行 SQL（6 函数/12 参 step/11 参 settle，结构自检+golden58/58+语义7/7）+ 拆 12 条单语句 + 执行手册；**执行被账号归属阻塞**（当前账号非云服务版 wbapp_Axofthq5Vhewj6RD0IncyL owner，18302），待用户切账号。详见 `docs/VN_SEMANTIC_SQL_EXEC_RUNBOOK.md`
+- [~] 真机：shadow 模式 start/step/state 闭环 + 语义观测落 trace（未做，需用户开浏览器窗口给验证码）。注：2026-12-10 已直接切 **enforce**（用户当轮拍板「SQL 上云 DDL + 切 enforce，真机列待办」）并发布上线：SEMANTIC_V2_ENABLED=true、SW v15、镜像三文件同步、前端 180/180、线上 health=1.0.0/开关/SW 全核验通过。真机改为 enforce 态补验。
+- [x] SQL 上云 DDL：2026-12-10 **已在站点应用 wbapp_EJ9n73H0NPfXIMXefG2J9F 云库执行完成并核验**（TASK-0127 单账号迁移后原阻塞解除，目标库由旧云应用 Axofthq5 改为站点应用自身）。因新库为空，先重建全部基础 VN 对象（vn_runs/vn_trace+RLS+策略、vn_start/vn_reset/vn_simulate_admin、P2 规则层 13 函数），再叠语义 12 条（settlement 11 参 / step_atomic 12 参）；22 函数逐行指纹与 golden 通过源 100% 对齐（md5 全等）；DCL 按 §3.2 口径（step_atomic 仅 owner+authenticated）；`vn_semantic_mode()=enforce` 已切并实测 ±1/NULL 三态正确。过程中修复两个边界缺陷：① `vn_semantic_delta` STRICT 使 NULL verdict 破坏好感结算（去掉 STRICT + settlement 加 coalesce，已同步 step_04/05.sql）；② 冒烟+结算探针全绿。
 
 ## 变更记录
 
@@ -73,3 +73,4 @@
 - 2026-12-10 成员失败接手：fe-semantic / sql-semantic 因上游网关空流（502 ENETUNREACH，卡 713 分钟）失败且零落盘。主理人直接实施：判定下沉 api.js shim（vn.js 不改）、默认总开关关闭保线上零影响、SQL 脚本草稿明确未上云。全回归全绿。真机/上云/切 enforce 留待用户。
 - 实现偏离契约 §3.1/§3.3 的记录：判定从 `views/vn.js` 下沉到 `api.js` 的 `/api/vn/step` shim（llmText 本就在此可用，减少改动面）；character 用 `vn_frozen_slots` 一致映射表而非 evDef.character（更权威）；第 12 参仅判定非 null 时才传（保 11 参云端函数兼容、线上零影响）。合规本质不变：仍前端 SDK 调用 + 服务端 SQL 校验。
 - 2026-12-10 用户拍板「先推进 SQL 上云 DDL + 切 enforce，真机列待办」：只读探查发现当前账号非云服务版应用 owner（db 18302 / inspect unknown），SQL 执行与切 enforce 均被账号硬阻塞，按规则不换 ID 绕过、停等用户切账号。切账号后按 `VN_SEMANTIC_SQL_EXEC_RUNBOOK.md` §1-§4 执行（含 enforce 开关与前端 SEMANTIC_V2_ENABLED 同步+重发）。前端开关不提前改——避免传第 12 参给 11 参 RPC 造成线上异常。
+- 2026-12-10（TASK-0127 之后续）**阻塞解除并全部执行**：单账号迁移后云库在站点应用 EJ9n73 自身，当前账号即 owner。新库为空，先按 CLOUD_MIGRATION_MAP §6.1/§6.3 + VN_SQL_RULES_MIGRATION §3-§5 重建基础层（2 表+13 函数+3 RPC+DCL），再叠语义 12 条。提取脚本 `data/cache/vn_rebuild/extract.js` 逐语句落盘，云端逐行指纹对账。**修复 2 个上云即触发的缺陷**：vn_semantic_delta STRICT（NULL verdict → settlement 好感被污染为 0/丢失 +2）；settlement 对显式 NULL delta 未 coalesce（直调路径）。均已同步 step_04/05.sql。§4 切 enforce + §4.1 前端开关（SEMANTIC_V2_ENABLED=true、SW v14→v15、main.js?v=12、镜像 api.js/vn_semantic.js/index.html 同步、契约测试白名单补 vn_semantic.js）→ 前端 180/180 → 发布上线 → 线上四项核验全绿。真机 enforce 补验待办。
