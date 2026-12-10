@@ -8,7 +8,7 @@
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
 | TASK-0126 | french-learner | 修复 cloud_relay 丢失 prefer 头导致 SDK 写入拿不到新行 id（真机暴露既有缺陷；修后重新发布上线） | 高 | 已完成（真机通过：TASK-0128 中 verify=OK/insert=OK/回读 id=2，prefer 头透传端到端生效） | tasks/active/TASK-0126-relay-prefer-forward.md |
-| TASK-0125 | french-learner | Étrangère VN P7：语义判定正式接入（前端 SDK 判定 + 服务端 SQL 结算 ±1 微调 + 灰度三态；speech_act LOCKED；脏话按角色/情境；作弊边界±1 用户知情接受） | 高 | 进行中（SQL 已上站点应用新云库并逐行指纹核验、enforce 已切并实测、前端开关+SW v15 已发布上线四项核验全绿；真机 enforce 态补验待办） | tasks/active/TASK-0125-vn-semantic-integration.md |
+| TASK-0125 | french-learner | Étrangère VN P7：语义判定正式接入（前端 SDK 判定 + 服务端 SQL 结算 ±1 微调 + 灰度三态；speech_act LOCKED；脏话按角色/情境；作弊边界±1 用户知情接受） | 高 | 进行中（SQL 已上云+enforce 已切+前端已发布；真机 enforce 闭环已由 TASK-0129 补验通过 step code=0/trace step_no=1；剩 5 键 verdict 真值落库待 LLM 正常返回补验） | tasks/active/TASK-0125-vn-semantic-integration.md |
 | TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
@@ -31,6 +31,7 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0129 | french-learner | Étrangère VN P7 enforce 态真机闭环补验（TASK-0125 遗留）：根治两坑（凭证目录被环境清空→落根 data/cache；verify 会话在 SDK 单例内存→合并 verify+VN 到单次 eval 避免二次 open 丢失），新建 vn_enforce_full_e2e.sh；真机跑通 verify=OK + start + golden 法语轮(id=8) + vn_step_atomic code=0/semantic_mode=enforce + vn_trace 落库 step_no=1；修脚本判定 bug（转义 JSON grep 假阴性→node 解析）；LLM verdict 降级 null 未覆盖 5 键落库标 `[~]` | 2026-12-10 | tasks/archive/2026-12/TASK-0129-vn-enforce-realdevice.md |
 | TASK-0128 | french-learner | yaya 收口：独立仓 Git 清理推送（54 提交+工作区分 5 主题，78MB 陈旧副本/内部配置/yaya.db 挡在 ignore 外）+ OTP 真机补验闭环：诊断并修复 verify EMPTY 根因（缺 isExistingUser 选择 signIn/signUp），从 sessionStorage 恢复凭证后 verify=OK/insert=OK/回读 id=2，TASK-0126 RR-1 真机闭环；脚本增强（429 retry_after 解析、v.error 打印、失败保留凭证）；enforce 态 VN UI 闭环列为可选后续 | 2026-12-10 | tasks/archive/2026-12/TASK-0128-yaya-git-closeout-and-realdevice.md |
 | TASK-0127 | french-learner | 应用归属统一到单账号（方案A）：站点应用 EJ9n73… 云服务 ACTIVE + 同域 relay；云库按实际架构最小重建（invited_emails/RLS/is_invited/2 邮箱 + LLM + dialogue_turns 探针表），不建用不到的 24 表；cloud-config 换公钥、SW v14、两副本一致、relay 单测 16/16；发布上线 health=1.0.0/链接不变/新公钥上线；真机 OTP 登录+云写入回读 id=1（prefer 头透传）+LLM 路径 login_required 全通过；修 otp_resilient.sh Windows MSYS 路径 bug。旧应用删除待用户控制台手动（工具无删应用能力） | 2026-12-10 | tasks/archive/2026-12/TASK-0127-yaya-single-account.md |
 | TASK-0124 | french-learner | Étrangère VN P6 语义判定影子模式：48 条冻结评测集（8 意图/Inès 新口径/硬边界）+ 契约 schema + 离线跑批脚本（mock/cloud provider、schema 校验/降级/缓存/预算/零写入）+ 13 例测试；实跑纠偏 C 降为信息维度、门槛收敛 A(100%)+B(≥0.80)；golden 58/58 + 配置契约 19/19 + SQL 哈希 LOCKED；mock 桩 verdict=维持 SQL（非真实 LLM 结论），真实对拍待云凭证；本期离线不真机不发布 | 2026-12-09 | tasks/archive/2026-12/TASK-0124-vn-semantic-shadow.md |
