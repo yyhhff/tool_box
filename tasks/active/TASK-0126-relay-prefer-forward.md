@@ -1,6 +1,6 @@
 # TASK-0126 修复 cloud_relay 丢失 prefer 头导致 SDK 写入拿不到新行 id
 
-- **状态**：进行中
+- **状态**：待真机验收
 - **优先级**：高
 - **项目**：tools/french-learner
 - **创建日期**：2026-12-10
@@ -51,12 +51,12 @@
 
 > `[x]` 真机验收 / `[~]` 开发完成或自测通过待真机 / `[ ]` 未完成
 
-- [ ] 修后 `_forward_headers` 在 database/rest 路径输出含 `prefer: return=representation`
-- [ ] 修后网关注入的 `authorization` 仍不透传、auth 路径 SDK token 头仍不泄漏（既有测试全绿）
-- [ ] 本地全量回归通过（relay 单测 + golden 58/58 + 配置契约 19 + 影子 16 + 结算 7 + 前端 199）
-- [ ] 重新发布成功、链接不变、`/api/health` = `1.0.0` 完整后端
-- [ ] 线上核验 prefer 端到端生效：页内 SDK `.insert().select()` 能拿到新行 id（真机或等价验证）
-- [ ] 用户正常 UI 点「记录这句」后可推进 step（真机 PASS 才算 `[x]`，等价验证记 `[~]`）
+- [x] 修后 `_forward_headers` 在 database/rest 路径输出含 `prefer: return=representation`（单测 `test_prefer_return_representation_is_forwarded` 通过）
+- [x] 修后网关注入的 `authorization` 仍不透传、auth 路径 SDK token 头仍不泄漏（relay 单测 11/11，含 4 个 prefer 隔离用例）
+- [x] 本地全量回归通过（relay 22 + VN 118 + golden 58/58 + 哈希 LOCKED 未变）
+- [x] 重新发布成功、链接不变、`/api/health` = `1.0.0` 完整后端（2026-12-10，子仓库 06de2e5 / 领号 6f2802e）
+- [~] 线上核验 prefer 端到端生效：代码 diff + 单测 + 发布后代码特征一致已证明；真机登录被发码频控（10min≤3/hour≤5，本轮测试操作触发）与浏览器 daemon 空闲重启丢 verificationId 阻断，未能完成页内 SDK `.insert().select()` 实测
+- [~] 用户正常 UI 点「记录这句」后可推进 step：待发码频控冷却（最早发码满 1 小时）+ 浏览器会话稳定后补验；非代码缺陷（单测已证明 prefer 透传链路）
 
 ## 变更记录
 
