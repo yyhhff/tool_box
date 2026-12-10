@@ -10,12 +10,16 @@
 - **已统一 venv 的启动脚本**：`tools/workbuddy-multi-account/start.bat`、`tools/game-video-kit/start_serve.bat`、`tools/annual_report_reader/start.bat`（3 个，均用 `%~dp0..\..\data\cache\toolbox-venv\Scripts\python.exe`）。`tools/xianyu-bot/start.bat` 与 `start_webui.bat` 用各自绝对 venv（pdf2zh-next-venv），本就绕开 PATH，不动。约定由 `tools/tests/test_launcher_venv.py` 锁定（5 例）。
 - **8010 多账号服务**：`workbuddy-multi-account` 的 `start.bat` 内置 cleanup 会按 `data/cache/workbuddy-multi-account/port.json` 杀掉当前监听实例。2026-12-06 时 PID 21760 由用户用 `start.bat` 正常启动（系统 3.11），不要随意实跑该 bat 打断服务；验证环境改动只做静态 + venv 内导入，不实跑该 bat。
 
-## 呀呀法语 WorkBuddy 应用账号归属（TASK-0117，2026-12-09）
+## 呀呀法语 WorkBuddy 应用账号归属（TASK-0117，2026-12-09；TASK-0127/0125 已收敛为单账号）
 
-- **同一浏览器登录账号下，不同 WorkBuddy 应用分属不同 owner，工具按应用归属校验权限，不是"登录了就能操作所有应用"。** 呀呀法语涉及两个应用，必须分别切到各自的归属账号才能操作：
-  - 云服务版 `wbapp_Axofthq5Vhewj6RD0IncyL`（publishableKey `wbpk_Axofthq5Vhewj6RD0IncyL…`，域名 `yaya-french-cloud.app.workbuddy.host`）：查/改 `invited_emails` 白名单、`is_invited` RPC、end_users 用此应用 ID。账号不对报 `18302 does not belong to caller`。
-  - 站点发布版 `wbapp_EJ9n73H0NPfXIMXefG2J9F`（发布产物 `.wbapp_EJ9n73H0NPfXIMXefG2J9F.genie`，域名 `yaya-french.app.workbuddy.host`）：部署/重发用此应用。账号不对报 `SITES_ACCOUNT_MISMATCH`；此时**本次不发布任何内容、线上不受影响**，按工具规则停止重试，等用户切回原账号后同参数重发（链接不变）。
-- **两者账号归属需分别确认**：能查白名单 ≠ 能发布。遇到权限错先认准是"云服务"还是"站点发布"链路，提示用户切对应账号，不要换参数/换应用绕过，也不要反复重试。
+- **2026-12-10 起单账号架构已落地**：站点应用 `wbapp_EJ9n73H0NPfXIMXefG2J9F`（域名 `yaya-french.app.workbuddy.host`）自身承载云服务 + 全部云库（登录闸门 is_invited/invited_emails/dialogue_turns + VN 全部 22 函数与 vn_runs/vn_trace，mode=enforce）+ LLM。当前账号即 owner，不再需要切号操作。
+- 老云应用 `wbapp_Axofthq5Vhewj6RD0IncyL`（yaya-french-cloud）已退役待用户手动删除；其上的旧用户数据未迁移（用户拍板不迁）。误建空应用 `wbapp_3qgY2rOgrIqdT0wiKLD69n` 同样待删。
+- relay 保留为同域转发层（`cloud_relay.py` 上游=同域站点应用），SDK 头搬运依赖它，不去 relay。发布参数、SW 版本纪律（改 JS 必升 `yaya-cache-vN`）、双副本同步（frontend/ 与外层 js/）等约定不变。
+
+## 呀呀法语 OTP 真机：必须用抗重启脚本（TASK-0126，2026-12-10）
+
+- **后续任何 OTP 真机验收，一律用 `tools/french-learner/tests/e2e/otp_resilient.sh`**，不再手工跨工具调用走 UI：两阶段 `send`（发码+verificationId 落盘 data/cache，600 权限）→ 用户给码 → `verify <码>`（单命令内验码+写 dialogue_turns+select 回读 id，用完删凭证）→ `close`。
+- **绝不重犯的四坑**：① 凭证只存 sessionStorage → daemon 空闲重启就丢、用户验证码作废（故落盘）；② 跨调用用 snapshot 的 e5/e6 ref → 浏览器重启即失效（故页内 import cloud.js 调 SDK 底层）；③ Node 裸 fetch 打分享域 403（故页内 eval）；④ 短时间反复发码触发 10min≤3/hour≤5 频控（故只发一次、429 即退不重试）。发码冷却要等最早那次满 1 小时，冷却期别反复要验证码浪费用户信任。
 
 ## 呀呀法语发布：双副本 + 完整参数（TASK-0121，2026-12-09）
 
