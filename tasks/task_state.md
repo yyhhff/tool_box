@@ -7,6 +7,7 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
+| TASK-0131 | french-learner | VN S9 真机补验 4.3/4.5/4.7（跨 owner 41008 / 同意双闸 41006 / 匿名闸门）：A/B 双邮箱双 tab，RPC 直调验 auth.uid() owner 隔离；前置已确认 P5+enforce 早已上线（md5 逐字节一致），补验手册陈旧前提已修正 | 高 | 进行中（核心闸门真机 PASS：4.3 读隔离+写41008、4.7 匿名42501+伪造owner41008；4.5 同意双闸与 4.7 B 自身推进标 `[~]` 受控/等价，收尾两仓提交中） | tasks/active/TASK-0131-yaya-s9-gates-realdevice.md |
 | TASK-0126 | french-learner | 修复 cloud_relay 丢失 prefer 头导致 SDK 写入拿不到新行 id（真机暴露既有缺陷；修后重新发布上线） | 高 | 已完成（真机通过：TASK-0128 中 verify=OK/insert=OK/回读 id=2，prefer 头透传端到端生效） | tasks/active/TASK-0126-relay-prefer-forward.md |
 | TASK-0125 | french-learner | Étrangère VN P7：语义判定正式接入（前端 SDK 判定 + 服务端 SQL 结算 ±1 微调 + 灰度三态；speech_act LOCKED；脏话按角色/情境；作弊边界±1 用户知情接受） | 高 | 进行中（SQL 已上云+enforce 已切+前端已发布；真机 enforce 闭环已由 TASK-0129 补验通过、验收脚本由 TASK-0130 去放水；5 键 verdict 真值落库受平台侧 LLM「无可用模型」阻塞，已定位真因 `diag ms=408/llm_err=暂时没有可用的模型`，非代码缺陷，待平台 LLM 恢复后补验） | tasks/active/TASK-0125-vn-semantic-integration.md |
 | TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
