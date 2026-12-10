@@ -7,6 +7,7 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
+| TASK-0130 | french-learner | VN 语义 verdict 真值补验与验收脚本去放水：定位 verdict=null 根因、修脚本判定（verdict=null 不再冒充 PASS）、端到端真机重跑拿 verdict 5 键落库 + exit 0 | 高 | 进行中（待 OTP 登录诊断） | tasks/active/TASK-0130-vn-verdict-realvalue.md |
 | TASK-0126 | french-learner | 修复 cloud_relay 丢失 prefer 头导致 SDK 写入拿不到新行 id（真机暴露既有缺陷；修后重新发布上线） | 高 | 已完成（真机通过：TASK-0128 中 verify=OK/insert=OK/回读 id=2，prefer 头透传端到端生效） | tasks/active/TASK-0126-relay-prefer-forward.md |
 | TASK-0125 | french-learner | Étrangère VN P7：语义判定正式接入（前端 SDK 判定 + 服务端 SQL 结算 ±1 微调 + 灰度三态；speech_act LOCKED；脏话按角色/情境；作弊边界±1 用户知情接受） | 高 | 进行中（SQL 已上云+enforce 已切+前端已发布；真机 enforce 闭环已由 TASK-0129 补验通过 step code=0/trace step_no=1；剩 5 键 verdict 真值落库待 LLM 正常返回补验） | tasks/active/TASK-0125-vn-semantic-integration.md |
 | TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
