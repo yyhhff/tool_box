@@ -29,14 +29,19 @@ AUTO_MIGRATE_ENABLED = False
 # HTTP 配置
 REQUEST_TIMEOUT = 30  # 秒
 
-# 服务端口配置（start.bat 探测到主端口被占时自动挑备用端口并写环境变量 WORKBUDDY_MA_PORT）
+# 服务端口配置（TASK-0052：根治端口漂移/开错服务）
+# 本工具使用专属端口段 8010-8029，避开 french-learner 的 8000/8001 和 8000 僵尸。
+# 真正的端口由服务进程 bind 成功后写进 PORT_FILE；start.bat 与浏览器 helper 都只读该文件，
+# 不再各自 netstat 探测再用环境变量传端口（那是开错服务的根因）。
 PORT_ENV = "WORKBUDDY_MA_PORT"
-DEFAULT_PORT = 8000
-FALLBACK_PORTS = list(range(8001, 8020))
+DEFAULT_PORT = 8010
+FALLBACK_PORTS = list(range(8011, 8030))
+SERVICE_NAME = "workbuddy-multi-account"
+PORT_FILE = BASE_DIR / "data" / "cache" / "workbuddy-multi-account" / "port.json"
 
 
 def get_port() -> int:
-    """读取服务端口：优先环境变量 WORKBUDDY_MA_PORT，非法值回退默认 8000。"""
+    """兼容旧调用：返回配置的首选端口；实际监听端口见 PORT_FILE / port_registry。"""
     raw = os.environ.get(PORT_ENV, "").strip()
     if raw.isdigit():
         port = int(raw)

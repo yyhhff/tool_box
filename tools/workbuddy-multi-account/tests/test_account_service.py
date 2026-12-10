@@ -162,5 +162,103 @@ class DeleteAccountTest(unittest.TestCase):
         self.assertEqual(result["reason"], "NOT_FOUND")
 
 
+class StopClientTest(unittest.TestCase):
+    """TASK-0107：杀进程名单与"是否真的退干净"判定。全部 mock，绝不 taskkill 真实客户端。"""
+
+    def setUp(self):
+        names_patch = mock.patch(
+            "services.auth_helper.client_process_names",
+            return_value=["WorkBuddy-app.exe", "WorkBuddy.exe"])
+        self.names = names_patch.start()
+        self.addCleanup(names_patch.stop)
+
+        sleep_patch = mock.patch.object(svc.time, "sleep")
+        sleep_patch.start()
+        self.addCleanup(sleep_patch.stop)
+
+    def _run_result(self, stdout):
+        return mock.Mock(returncode=0, stdout=stdout, stderr="")
+
+    def test_kills_both_process_names_and_returns_true_when_all_gone(self):
+        def fake_run(cmd, **kwargs):
+            if cmd[0] == "taskkill":
+                return self._run_result("SUCCESS")
+            # tasklist：两个名字都已退出
+            return self._run_result("INFO: No tasks are running which match the specified criteria.")
+
+        with mock.patch.object(svc.subprocess, "run", side_effect=fake_run) as run:
+            self.assertTrue(svc.stop_client())
+
+        killed = [c.args[0][2] for c in run.call_args_list if c.args[0][0] == "taskkill"]
+        self.assertIn("WorkBuddy.exe", killed)
+        self.assertIn("WorkBuddy-app.exe", killed)
+
+    def test_returns_false_when_versioned_app_still_alive(self):
+        def fake_run(cmd, **kwargs):
+            if cmd[0] == "taskkill":
+                return self._run_result("SUCCESS")
+            if "WorkBuddy-app.exe" in " ".join(cmd):
+                return self._run_result("WorkBuddy-app.exe   24440 Console   1   173,480 K")
+            return self._run_result("INFO: No tasks are running which match the specified criteria.")
+
+        with mock.patch.object(svc.subprocess, "run", side_effect=fake_run):
+            self.assertFalse(svc.stop_client(),
+                             "真进程仍存活时必须返回 False，让切号跳过迁移")
+
+
+class ActivateSkipsMigrationTest(unittest.TestCase):
+    """TASK-0107：客户端没退干净时不得在 WAL 锁下去写快照。"""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="wb_activate_")
+        self.addCleanup(tmp.cleanup)
+        self.cred = Path(tmp.name) / "cred.info"
+        self.cred.write_bytes(b"snapshot-bytes")
+
+    def test_skips_migration_when_client_not_stopped(self):
+        account = mock.Mock()
+        account.id = "a1"
+        account.name = "测试A"
+        account.credential_path = str(self.cred)
+        account.auto_merge = True
+
+        db = mock.Mock()
+        db.query.return_value.filter.return_value.first.return_value = account
+
+        callback = mock.Mock()
+        with mock.patch.object(svc, "get_db", lambda: iter([db])), \
+                mock.patch.object(svc, "stop_client", return_value=False), \
+                mock.patch.object(svc, "find_auth_file", return_value=(str(self.cred), [])), \
+                mock.patch.object(svc, "write_auth_file"):
+            result = svc.account_service.activate_account(
+                "a1", restart_client=False, on_after_kill=callback)
+
+        callback.assert_not_called()
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["task_migration"]["attempted"], False)
+        self.assertEqual(result["task_migration"]["reason"], "CLIENT_NOT_STOPPED")
+
+    def test_runs_migration_when_client_fully_stopped(self):
+        account = mock.Mock()
+        account.id = "a1"
+        account.name = "测试A"
+        account.credential_path = str(self.cred)
+        account.auto_merge = True
+
+        db = mock.Mock()
+        db.query.return_value.filter.return_value.first.return_value = account
+
+        callback = mock.Mock(return_value={"attempted": True, "ok": True})
+        with mock.patch.object(svc, "get_db", lambda: iter([db])), \
+                mock.patch.object(svc, "stop_client", return_value=True), \
+                mock.patch.object(svc, "find_auth_file", return_value=(str(self.cred), [])), \
+                mock.patch.object(svc, "write_auth_file"):
+            result = svc.account_service.activate_account(
+                "a1", restart_client=False, on_after_kill=callback)
+
+        callback.assert_called_once_with(account)
+        self.assertEqual(result["task_migration"], {"attempted": True, "ok": True})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -310,22 +310,43 @@ async function activateClient(id, btn) {
   if (btn && btn.disabled) return;
   const a = accountsCache.find(x => x.id === id);
   const name = a ? a.name : id;
-  if (!confirm(`把 WorkBuddy 客户端切换登录为「${name}」？\n\n客户端将自动重启，当前客户端里未完成的会话会中断。\n（签到等后台任务不受影响，仍按各账号快照轮转）`)) return;
+  if (!confirm(`把 WorkBuddy 客户端切换登录为「${name}」？\n\n客户端将自动重启，当前客户端里未完成的会话会中断。\n（签到等后台任务不受影响，仍按各账号快照轮转）\n\n注意：任务迁移只写入本地快照；客户端可能从云端恢复列表，导致迁移内容在侧边栏不可见。`)) return;
   if (btn) btn.disabled = true;
   try {
     toast("切换中：正在写回凭据并重启客户端…");
     const d = await api("/api/accounts/" + id + "/activate", { method: "POST" });
     let msg = d.message || "切换完成";
     const m = d.task_migration;
+    let migrateWarning = false;
     if (m && m.attempted) {
       if (m.ok) {
         const s = m.stats || {};
-        msg += ` · 任务列表已迁移（新增 ${s.added || 0}，更新 ${s.updated || 0}）`;
+        msg += ` · 任务列表已迁移（新增 ${s.added || 0}，更新 ${s.updated || 0}，会话归属 ${s.sessions_updated || 0}）`;
       } else {
         msg += " · 任务迁移失败：" + (m.error || "未知原因") + "（原数据未改动）";
+        migrateWarning = true;
       }
+    } else if (m && m.reason === "CLIENT_NOT_STOPPED") {
+      msg += " · 客户端进程未完全退出，已跳过任务迁移（避免快照与会话不一致）";
+      migrateWarning = true;
     }
-    toast(msg, !!(m && m.attempted && !m.ok));
+    toast(msg, migrateWarning);
+    // 本地快照只是客户端的 seed，启动后会被云端会话列表覆盖。
+    // 延迟校验一次：若迁移的任务已不在快照里，明确提示而非假装已持久化。
+    if (m && m.ok && Array.isArray(m.task_ids) && m.task_ids.length) {
+      setTimeout(async () => {
+        try {
+          const v = await api("/api/accounts/" + id + "/verify-snapshot", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ids: m.task_ids }),
+          });
+          if (v.covered) {
+            toast(`注意：客户端已从云端恢复列表，本次迁移仅本地生效（${v.missing}/${v.expected} 条未保留）`, true);
+          }
+        } catch (e) { /* 校验失败不覆盖切号主结果 */ }
+      }, 6000);
+    }
     setTimeout(refreshAccounts, 3000);
   } catch (e) { toast("切换失败：" + e.message, true); }
   finally { if (btn) btn.disabled = false; }

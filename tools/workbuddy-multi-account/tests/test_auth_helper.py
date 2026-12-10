@@ -97,5 +97,23 @@ class FindRuntimeTests(unittest.TestCase):
         self.assertEqual(ctx.exception.reason, "RUNTIME_NOT_FOUND")
 
 
+class ClientProcessNamesTests(unittest.TestCase):
+    """TASK-0107：kill 名单必须同时覆盖启动壳与版本目录真二进制。"""
+
+    def test_covers_shell_and_versioned_app(self):
+        with mock.patch.object(ah, "find_runtime",
+                               side_effect=[r"G:\WorkBuddy\versions\5.12.3\WorkBuddy-app.exe",
+                                            r"G:\WorkBuddy\WorkBuddy.exe"]):
+            names = ah.client_process_names()
+        self.assertIn("WorkBuddy.exe", names)
+        self.assertIn("WorkBuddy-app.exe", names)
+
+    def test_falls_back_to_known_names_when_runtime_missing(self):
+        with mock.patch.object(ah, "find_runtime",
+                               side_effect=ah.AuthHelperError("RUNTIME_NOT_FOUND")):
+            names = ah.client_process_names()
+        self.assertEqual(names, sorted(ah.CLIENT_PROCESS_NAMES))
+
+
 if __name__ == "__main__":
     unittest.main()

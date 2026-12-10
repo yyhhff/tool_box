@@ -230,6 +230,29 @@ def find_runtime(for_launch=False):
     raise AuthHelperError("RUNTIME_NOT_FOUND")
 
 
+# 客户端进程名。5.12+ 顶层 WorkBuddy.exe 只是启动壳，真正持有凭据/会话库的是
+# versions/<ver>/WorkBuddy-app.exe；两者都可能在运行，缺一就会留下 WAL 锁。
+CLIENT_PROCESS_NAMES = ("WorkBuddy.exe", "WorkBuddy-app.exe")
+
+
+def client_process_names():
+    """返回切号时需要终止的客户端进程名集合。
+
+    以 find_runtime 的真实解析结果为准并并入已知名称，避免客户端再次改名时
+    只修启动/解密而漏掉进程清理（TASK-0104 → TASK-0107 同类问题第二次出现）。
+    找不到运行时也要能工作：此时退回已知名称。
+    """
+    names = set(CLIENT_PROCESS_NAMES)
+    for for_launch in (False, True):
+        try:
+            name = os.path.basename(find_runtime(for_launch=for_launch))
+        except AuthHelperError:
+            continue
+        if name:
+            names.add(name)
+    return sorted(names)
+
+
 def _registry_runtime():
     """从注册表卸载项找 WorkBuddy 安装根（只读字符串值，不解释卸载命令）。"""
     if os.name != "nt":

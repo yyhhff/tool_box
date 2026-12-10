@@ -203,8 +203,9 @@ def copy_sessions_user_id(src_uid, dst_uid, task_ids):
     """把客户端 workbuddy.db 的 sessions.user_id 从 src_uid 改为 dst_uid。
 
     仅更新 id 在 task_ids 中的记录（UPDATE ... WHERE 防串号）。
-    写前备份 db（含 -wal/-shm）。db 被占用（OperationalError）时记日志返回 0，
-    不抛给调用方导致整个迁移失败。返回实际更新行数。
+    写前备份 db（含 -wal/-shm）。返回实际更新行数。
+    数据库异常一律向上抛出，由 migrate_tasks 回滚已写入的快照——
+    不能像以前那样吞掉返回 0，否则会留下"快照改了、会话归属没改"的不一致（TASK-0107）。
     """
     db_path = Path(CLIENT_DATA_ROOT) / DB_FILENAME
     ids = [tid for tid in (task_ids or []) if isinstance(tid, str) and tid]
@@ -226,12 +227,9 @@ def copy_sessions_user_id(src_uid, dst_uid, task_ids):
             return updated
         finally:
             conn.close()
-    except sqlite3.OperationalError as e:
-        logger.warning("sessions 迁移跳过（db 被占用或表结构异常）：%s", e)
-        return 0
     except sqlite3.Error as e:
-        logger.warning("sessions 迁移失败：%s", e)
-        return 0
+        logger.warning("sessions 迁移失败，回滚目标快照：%s", e)
+        raise
 
 
 def migrate_tasks(source_credential_path, target_uid):
@@ -244,6 +242,7 @@ def migrate_tasks(source_credential_path, target_uid):
         "source_uid": None,
         "target_uid": target_uid,
         "stats": {},
+        "task_ids": [],
         "error": None,
     }
     try:
@@ -264,6 +263,9 @@ def migrate_tasks(source_credential_path, target_uid):
         src_snap = read_snapshot(src_uid)
         dst_snap = read_snapshot(target_uid)
         merged, stats = merge_items(src_snap.get("items", []), dst_snap.get("items", []))
+        # 记录本次搬运涉及的源任务 id，供切号后检测客户端是否被云端覆盖。
+        result["task_ids"] = [it["id"] for it in src_snap.get("items", [])
+                              if isinstance(it, dict) and isinstance(it.get("id"), str) and it["id"]]
 
         out_snap = dict(dst_snap)
         out_snap["items"] = merged
@@ -276,7 +278,7 @@ def migrate_tasks(source_credential_path, target_uid):
                         if isinstance(it.get("id"), str) and it["id"]]
             stats["sessions_updated"] = copy_sessions_user_id(src_uid, target_uid, task_ids)
         except Exception:
-            # 兜底回滚目标快照（copy_sessions 内部已吞掉 db 异常，此处仅防意外）
+            # 会话归属写入失败：回滚目标快照，绝不与"快照已合并"的状态共存
             write_snapshot_atomic(target_uid, original_dst)
             raise
 
@@ -326,3 +328,24 @@ def dry_run(source_credential_path, target_uid):
     except Exception as e:
         result["error"] = str(e)
         return result
+
+
+def verify_snapshot_ids(uid, ids):
+    """只读校验给定任务 id 是否仍在目标快照中（检测客户端云端覆盖）。
+
+    客户端把 sidebar-list-snapshot.json 当 seed，启动后用云端会话列表覆盖它；
+    本函数用于告诉用户迁移结果是否被冲掉。绝不修改任何文件。
+    """
+    expected = [i for i in (ids or []) if isinstance(i, str) and i]
+    data = read_snapshot(uid)
+    present = {it.get("id") for it in data.get("items", []) if isinstance(it, dict)}
+    kept = [i for i in expected if i in present]
+    missing = [i for i in expected if i not in present]
+    return {
+        "ok": True,
+        "uid": uid,
+        "expected": len(expected),
+        "present": len(kept),
+        "missing": len(missing),
+        "covered": len(missing) > 0,
+    }

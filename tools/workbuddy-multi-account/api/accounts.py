@@ -39,6 +39,11 @@ class UpdateAccountRequest(BaseModel):
     auto_merge: Optional[bool] = None
 
 
+class VerifySnapshotRequest(BaseModel):
+    """切号后校验迁移的任务 id 是否仍在本地快照中。"""
+    ids: list[str] = []
+
+
 @router.post("/login", response_model=LoginResponse)
 async def login_account(request: LoginRequest):
     """
@@ -98,6 +103,26 @@ async def activate_account(account_id: str):
         code = 404 if result.get("reason") == "NOT_FOUND" else 422
         raise HTTPException(status_code=code, detail=result.get("message"))
     return result
+
+
+@router.post("/{account_id}/verify-snapshot")
+async def verify_snapshot(account_id: str, body: VerifySnapshotRequest):
+    """只读校验：迁移过去的任务是否仍在目标账号的本地快照里。
+
+    客户端会用云端会话列表覆盖本地快照（seed）。若条目丢失，前端据此明确
+    提示"迁移仅本地生效"，不再让用户误以为迁移已持久化到客户端侧边栏。
+    """
+    db = next(get_db())
+    try:
+        account = db.query(Account).filter(Account.id == account_id).first()
+        if not account:
+            raise HTTPException(status_code=404, detail="账号不存在")
+        uid = account.uid or read_uid_from_credential(account.credential_path)
+        if not uid:
+            raise HTTPException(status_code=422, detail="账号没有可解析的 uid")
+        return task_snapshot_service.verify_snapshot_ids(uid, body.ids)
+    finally:
+        db.close()
 
 
 @router.delete("/{account_id}")
@@ -283,7 +308,9 @@ def _merge_tasks_after_kill(account):
             "stats": {
                 "added": stats.get("added", 0),
                 "updated": stats.get("updated", 0),
+                "sessions_updated": stats.get("sessions_updated", 0),
             },
+            "task_ids": result.get("task_ids", []),
             "error": result.get("error"),
         }
     except Exception as e:

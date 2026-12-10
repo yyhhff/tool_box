@@ -1,48 +1,65 @@
-# open_browser.ps1
-# Wait until the local Web panel /health responds, then open the panel URL in
-# the default browser. Mirrors french-learner's "wait_http then start '' url"
-# pattern, adapted to a background helper because this tool's server.py runs
-# in the FOREGROUND (start.bat blocks at `python server.py`).
+# open_browser.ps1 (TASK-0052)
+# Read the port registry written by the server, verify that the listening service
+# identifies itself as THIS tool, then open the panel. Never guess a port and
+# never open a page that fails the identity check (that was the "wrong service" bug).
 # Set MULTIACCT_NO_BROWSER=1 before launching start.bat to skip this helper.
-# Keep this file ASCII-only: Windows PowerShell 5.1 reads BOM-less .ps1 as ANSI
-# and mangles non-ASCII text (TASK-0041 lesson).
+# Keep this file ASCII-only: Windows PowerShell 5.1 reads BOM-less .ps1 as ANSI.
 param(
-    [int]$Port         = 8000,
-    [string]$Url       = '',   # optional override; empty => built from Port
-    [string]$HealthUrl = '',   # optional override; empty => built from Port
-    [int]$TimeoutSec   = 30,
-    [switch]$DryRun    # report readiness only, never launch a browser
+    [string]$PortFile   = '',
+    [string]$ServiceName = 'workbuddy-multi-account',
+    [int]$TimeoutSec    = 60,
+    [switch]$DryRun     # report result only, never launch a browser
 )
 
 $ErrorActionPreference = 'SilentlyContinue'
-if (-not $Url)       { $Url       = ('http://127.0.0.1:{0}/' -f $Port) }
-if (-not $HealthUrl) { $HealthUrl = ('http://127.0.0.1:{0}/health' -f $Port) }
-
-function Test-Ready {
-    # curl.exe ships with Windows 10+; --fail makes any non-2xx a failure.
-    $null = & curl.exe -s --fail --max-time 2 -o NUL $HealthUrl 2>$null
-    return ($LASTEXITCODE -eq 0)
+if (-not $PortFile) {
+    $PortFile = Join-Path $PSScriptRoot '..\..\data\cache\workbuddy-multi-account\port.json'
 }
 
-if ($DryRun) {
-    if (Test-Ready) {
-        Write-Host ("[browser][dryrun] health OK ({0}); would open {1}" -f $HealthUrl, $Url)
-    } else {
-        Write-Host ("[browser][dryrun] health NOT ready ({0}); would wait up to {1}s then open {2}" -f $HealthUrl, $TimeoutSec, $Url)
+function Get-Registry {
+    if (-not (Test-Path -LiteralPath $PortFile)) { return $null }
+    try {
+        $raw = Get-Content -LiteralPath $PortFile -Raw -Encoding UTF8
+        $d = $raw | ConvertFrom-Json
+    } catch { return $null }
+    if ($null -eq $d) { return $null }
+    if ([string]$d.schema -ne '1') { return $null }
+    if ([string]$d.service -ne $ServiceName) { return $null }
+    $p = 0
+    if (-not [int]::TryParse([string]$d.port, [ref]$p)) { return $null }
+    if ($p -lt 1 -or $p -gt 65535) { return $null }
+    $expectedUrl = 'http://127.0.0.1:{0}/' -f $p
+    if ([string]$d.url -ne $expectedUrl) { return $null }
+    return @{
+        Port   = $p
+        Url    = $expectedUrl
+        Health = 'http://127.0.0.1:{0}/health' -f $p
+        Pid    = [string]$d.pid
     }
-    exit 0
+}
+
+function Test-Identity {
+    param([string]$Health)
+    $body = & curl.exe -s --max-time 2 $Health 2>$null
+    if ($LASTEXITCODE -ne 0) { return $false }
+    $text = ($body | Out-String)
+    $pattern = '"service"\s*:\s*"' + [regex]::Escape($ServiceName) + '"'
+    return ($text -match $pattern)
 }
 
 $deadline = (Get-Date).AddSeconds($TimeoutSec)
-$ready = $false
+$ready = $null
 while ((Get-Date) -lt $deadline) {
-    if (Test-Ready) { $ready = $true; break }
+    $reg = Get-Registry
+    if ($null -ne $reg -and (Test-Identity $reg.Health)) { $ready = $reg; break }
     Start-Sleep -Milliseconds 800
 }
 
-if ($ready) {
-    Write-Host ("[browser] service ready, opening {0}" -f $Url)
-    Start-Process -FilePath $Url
-} else {
-    Write-Host ("[browser] service not ready within {0}s; skip opening browser (check server log)" -f $TimeoutSec)
+if ($null -ne $ready) {
+    Write-Host ("[browser] verified {0} (service={1}, pid={2}); opening {3}" -f $ready.Port, $ServiceName, $ready.Pid, $ready.Url)
+    if (-not $DryRun) { Start-Process -FilePath $ready.Url }
+    exit 0
 }
+
+Write-Host ("[browser] no verified {0} service within {1}s; NOT opening a browser (avoids opening another tool's page)" -f $ServiceName, $TimeoutSec)
+exit 1

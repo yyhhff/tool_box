@@ -378,5 +378,80 @@ class TestMigrateFailure(SnapshotServiceTestBase):
                          "失败迁移不得改动目标快照文件")
 
 
+# ---------------------------------------------------------------------------
+# 用例 14-16：迁移后云端覆盖检测（TASK-0056）
+# ---------------------------------------------------------------------------
+class TestVerifySnapshotIds(SnapshotServiceTestBase):
+
+    def test_14_verify_reports_all_kept_and_is_read_only(self):
+        uid = "u-verify"
+        _snap, path = self.write_snapshot(uid, [self.item("a", 1), self.item("b", 2)])
+        before = self.read_bytes(path)
+
+        r = svc.verify_snapshot_ids(uid, ["a", "b"])
+
+        self.assertEqual(r["expected"], 2)
+        self.assertEqual(r["present"], 2)
+        self.assertEqual(r["missing"], 0)
+        self.assertFalse(r["covered"])
+        self.assertEqual(self.read_bytes(path), before, "校验必须只读")
+
+    def test_15_verify_reports_cloud_override(self):
+        uid = "u-verify"
+        self.write_snapshot(uid, [self.item("a", 1)])
+
+        r = svc.verify_snapshot_ids(uid, ["a", "b", "c"])
+
+        self.assertEqual(r["expected"], 3)
+        self.assertEqual(r["present"], 1)
+        self.assertEqual(r["missing"], 2)
+        self.assertTrue(r["covered"])
+
+    def test_16_migrate_returns_migrated_task_ids(self):
+        src_uid, dst_uid = "u-src", "u-dst"
+        self.write_snapshot(src_uid, [self.item("t1", 200), self.item("t2", 100)])
+        self.write_snapshot(dst_uid, [])
+        cred = self.write_credential(src_uid)
+
+        r = svc.migrate_tasks(cred, dst_uid)
+
+        self.assertTrue(r.get("ok"))
+        self.assertCountEqual(r.get("task_ids", []), ["t1", "t2"])
+
+
+# ---------------------------------------------------------------------------
+# 用例 17-18：TASK-0107 会话写入失败必须回滚快照，且异常不允许被吞掉
+# ---------------------------------------------------------------------------
+class TestSessionWriteFailure(SnapshotServiceTestBase):
+
+    def test_17_migrate_rolls_back_snapshot_when_sessions_write_fails(self):
+        src_uid, dst_uid = "u-src", "u-dst"
+        cred = self.write_credential(src_uid)
+        self.write_snapshot(src_uid, [self.item("t1", 300, title="src-t1")])
+        _snap, dst_path = self.write_snapshot(dst_uid, [self.item("old", 100)])
+        before = self.read_bytes(dst_path)
+
+        with mock.patch.object(svc, "copy_sessions_user_id",
+                               side_effect=__import__("sqlite3").OperationalError(
+                                   "database is locked")):
+            r = svc.migrate_tasks(cred, dst_uid)
+
+        self.assertFalse(r.get("ok"), "会话写入失败时迁移必须报失败")
+        self.assertIsNotNone(r.get("error"))
+        self.assertEqual(self.read_bytes(dst_path), before,
+                         "目标快照必须逐字节回滚到迁移前，不能留下半成品状态")
+
+    def test_18_copy_sessions_user_id_raises_instead_of_swallowing(self):
+        import sqlite3
+
+        db_path = svc.CLIENT_DATA_ROOT / svc.DB_FILENAME
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        db_path.write_bytes(b"")
+        with mock.patch.object(svc.sqlite3, "connect",
+                               side_effect=sqlite3.OperationalError("database is locked")):
+            with self.assertRaises(sqlite3.OperationalError):
+                svc.copy_sessions_user_id("u-src", "u-dst", ["t1"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

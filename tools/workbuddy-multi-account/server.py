@@ -7,15 +7,20 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from pathlib import Path
+import os
 import uvicorn
 
-from config import get_port
+from config import SERVICE_NAME
 from models import init_db
 from api import accounts, checkin, chat
 from services.scheduler import start_scheduler, stop_scheduler
 
 # 前端静态目录
 STATIC_DIR = Path(__file__).parent / "static"
+
+# 由 main() 在 bind 成功后写入。浏览器 helper 通过 /health 的 service 字段确认
+# 端口上的服务确实是本工具，而不是同机其他工具的 8000/8001 页面。
+_BOUND_PORT: int | None = None
 
 # 生命周期管理
 @asynccontextmanager
@@ -64,22 +69,49 @@ async def root():
 
 @app.get("/health")
 async def health_check():
-    """健康检查"""
-    return {"status": "healthy"}
+    """健康检查：带服务身份，供浏览器 helper 防止开错服务。"""
+    return {"status": "healthy", "service": SERVICE_NAME, "port": _BOUND_PORT}
 
 
-@app.get("/health")
-async def health_check():
-    """健康检查"""
-    return {"status": "healthy"}
+def main() -> None:
+    """先 bind 再启动 uvicorn，端口事实只由本进程产生。"""
+    global _BOUND_PORT
+    from services.port_registry import (
+        PortUnavailable,
+        bind_first_available,
+        candidate_ports,
+        clear_port_file,
+        write_port_file,
+    )
+
+    ports, strict = candidate_ports()
+    try:
+        sock, port = bind_first_available(ports)
+    except (PortUnavailable, ValueError) as exc:
+        print(f"[port] FATAL: cannot bind: {exc}", flush=True)
+        raise SystemExit(1)
+
+    _BOUND_PORT = port
+    registry = write_port_file(port)
+    print(f"[port] bound {port} (strict={strict}); registry={registry}", flush=True)
+
+    # Pass the app OBJECT, not "server:app": uvicorn would re-import the module
+    # under a second name, so _BOUND_PORT set here would not be visible to the
+    # /health route (it reported port=null during TASK-0052 verification).
+    config = uvicorn.Config(
+        app,
+        host="0.0.0.0",
+        port=port,
+        reload=False,  # reload 会 spawn 子进程，杀父进程后残留占住端口
+        log_level="info",
+    )
+    server = uvicorn.Server(config)
+    try:
+        server.run(sockets=[sock])
+    finally:
+        if clear_port_file(expected_pid=os.getpid()):
+            print("[port] registry cleared", flush=True)
 
 
 if __name__ == "__main__":
-    # 启动服务器
-    uvicorn.run(
-        "server:app",
-        host="0.0.0.0",
-        port=get_port(),
-        reload=False,  # 关热重载：reload 会 spawn 子进程，kill 父进程时残留会占住端口（僵尸）
-        log_level="info"
-    )
+    main()

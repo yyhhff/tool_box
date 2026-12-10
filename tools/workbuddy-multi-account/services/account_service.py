@@ -36,22 +36,34 @@ AUTH_WRITE_DELAY = 1.0
 
 
 def stop_client() -> bool:
-    """强关客户端并轮询等其退出；返回是否已无 WorkBuddy.exe。
+    """强关客户端全部进程并轮询等其退出；返回是否确认已全部退出。
 
-    taskkill 失败以前被静默吞掉，导致凭据还在被客户端占用时就去写，报 Errno 13。
+    5.12+ 顶层 WorkBuddy.exe 只是启动壳，真进程是 WorkBuddy-app.exe。只杀前者
+    会让客户端继续持有 workbuddy.db 的 WAL 写锁，导致会话归属写入失败而快照
+    已经落盘（TASK-0107 根因）。进程名由 auth_helper.client_process_names() 统一给出。
     """
-    stopped = subprocess.run(["taskkill", "/IM", "WorkBuddy.exe", "/F"],
-                             capture_output=True, text=True,
-                             errors="replace")
-    print("[client-kill] taskkill rc=%s %s" % (
-        stopped.returncode, ((stopped.stdout or "") + (stopped.stderr or "")).strip()))
+    from services.auth_helper import client_process_names
+
+    names = client_process_names()
+    for name in names:
+        stopped = subprocess.run(["taskkill", "/IM", name, "/F"],
+                                 capture_output=True, text=True,
+                                 errors="replace")
+        print("[client-kill] taskkill %s rc=%s %s" % (
+            name, stopped.returncode,
+            ((stopped.stdout or "") + (stopped.stderr or "")).strip()))
+    alive = []
     for _ in range(10):
-        listing = subprocess.run(["tasklist", "/FI", "IMAGENAME eq WorkBuddy.exe"],
-                                 capture_output=True, text=True, errors="replace")
-        if "WorkBuddy.exe" not in (listing.stdout or ""):
+        alive = []
+        for name in names:
+            listing = subprocess.run(["tasklist", "/FI", "IMAGENAME eq %s" % name],
+                                     capture_output=True, text=True, errors="replace")
+            if name in (listing.stdout or ""):
+                alive.append(name)
+        if not alive:
             return True
         time.sleep(0.5)
-    print("[client-kill] 5s 后仍有 WorkBuddy.exe 存活，继续尝试写回凭据")
+    print("[client-kill] 5s 后仍有客户端进程存活（%s），跳过任务迁移" % ", ".join(alive))
     return False
 
 
@@ -218,17 +230,22 @@ class AccountService:
             db.close()
 
         # 1. 关闭客户端（运行中会短暂独占凭据文件，先退场再写）
-        stop_client()
+        client_stopped = stop_client()
 
         # 1.5 切号后任务迁移（回调）：必须在 kill 之后、写回凭据与重启之前执行。
         #     此时客户端已退出（sidebar 快照 / db 无写入锁），且客户端凭据文件仍保存
         #     源账号登录态，可据此识别源账号。回调异常只记日志，不影响切号主流程。
+        #     客户端进程没退干净时绝不迁移：否则快照写入成功、sessions 写入被 WAL
+        #     锁挡下，会留下"快照与会话不一致"的半成品状态（TASK-0107）。
         task_migration = None
-        if callable(on_after_kill):
+        if callable(on_after_kill) and client_stopped:
             try:
                 task_migration = on_after_kill(account)
             except Exception as e:
                 print("[task-migrate] 切号后迁移回调异常（已忽略）：%s" % e)
+        elif callable(on_after_kill):
+            print("[task-migrate] 客户端未完全退出，跳过任务迁移")
+            task_migration = {"attempted": False, "reason": "CLIENT_NOT_STOPPED"}
 
         # 2. 原子写回凭据文件（客户端从未登录过时用标准路径构造）
         auth_file, _ = find_auth_file()

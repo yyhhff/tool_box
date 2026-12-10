@@ -171,6 +171,8 @@ WorkBuddy 客户端的「任务列表」（侧边栏会话）并不在本工具�
 
 **已知限制（v1.6.1 / TASK-0056）**：反编译客户端 `app.asar` 确认，本地 `sidebar-list-snapshot.json` 只是 seed（以 `wb:sidebar:seed` 事件注入并标记 `stale: true`），侧边栏权威列表来自云端 `GET /v2/as/conversations/`，启动后会覆盖 seed；客户端 `updateConversation` 只支持 title/visibility/status/extraInfo/expertId/locale，**没有改会话归属的接口**。因此本功能只能保证"本地快照已合并"，无法把云端会话从一个账号迁到另一个账号，也不保证迁移结果在客户端侧边栏持久可见。切号后工具延迟 6 秒只读校验：若迁移的任务已不在快照中，面板明确提示「客户端已从云端恢复列表，本次迁移仅本地生效（X/Y 条未保留）」，不再假装迁移已持久化。
 
+**进程与写锁约束（v1.7.1 / TASK-0107）**：客户端 5.12+ 会同时存在顶层启动壳 `WorkBuddy.exe` 与版本目录真二进制 `WorkBuddy-app.exe`（实测 6 个进程）。切号必须先确认**全部**退出再动 `~/.workbuddy/workbuddy.db`（WAL 模式），否则 `sessions.user_id` 写入会被锁挡下。`activate_account` 在 `stop_client()` 返回 False 时直接跳过迁移；会话写入一旦失败，已写好的目标快照会回滚，`ok=False` 并带 `error`，面板显示"原数据未改动"。迁移摘要里的 `sessions_updated` 是实际改动行数，可用于判断会话归属是否同步。
+
 ## 切号凭据写回（v1.5.0）
 
 迁移完成后才写回凭据并重启客户端。客户端自身原子写 `.info` 时也用固定名 `workbuddy-desktop.info.tmp`，两边撞名会报 `[Errno 13] Permission denied`（表现为"任务迁移成功但切换失败"）。实现要点：
@@ -307,6 +309,13 @@ workbuddy-multi-account/
 MIT License
 
 ## 更新日志
+
+### v1.7.1 (2026-12-07)
+- ✅ 根治"快照写了、会话归属没改"（TASK-0107）：5.12+ 顶层 `WorkBuddy.exe` 只是启动壳，真进程 `WorkBuddy-app.exe` 仍持有 `workbuddy.db` 的 WAL 写锁；`stop_client()` 原先只 kill 前者，导致 `copy_sessions_user_id()` 的 `OperationalError` 被吞成 0，快照却已落盘并报 `ok=True`
+- ✅ 进程名单收口到 `auth_helper.client_process_names()`（find_runtime 真实解析结果 + 已知名称兜底），kill / 启动 / 解密共用同一事实源；`stop_client()` 覆盖双进程名并轮询确认全部退出
+- ✅ 客户端未完全退出时**跳过迁移**（`reason: CLIENT_NOT_STOPPED`）；会话库写入异常改为向上抛出，由 `migrate_tasks()` 回滚目标快照并返回 `ok=False`；迁移摘要新增 `sessions_updated`，面板显示归属条数与跳过原因
+- ✅ 单测 47/47 通过（新增 8 例：进程名覆盖/退出判定/跳过迁移/失败回滚/异常不吞）；**已知限制**：TASK-0056 的云端覆盖结论不变，本修复只保证本地快照与会话库一致，不承诺侧边栏持久可见
+- ⚠️ 本次只改代码，**未回写客户端私有快照/会话库、未真机切号、未重启 8010 服务**；改动需重启服务后生效
 
 ### v1.7.0 (2026-12-06)
 - ✅ 修复客户端 5.12.3 升级后凭据助手 HELPER_PROTOCOL（TASK-0104）：`find_runtime()` 按用途区分——解密优先 `versions/*/WorkBuddy-app.exe`（真 Electron 二进制），重启 UI 仍走顶层启动壳；`WORKBUDDY_EXE` 最高优先
