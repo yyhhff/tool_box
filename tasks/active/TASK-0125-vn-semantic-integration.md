@@ -64,7 +64,7 @@
 - [x] SQL 结算设计：semantic_verdict 只做 ±1 微调 + redline 41010 拒绝；不碰 passed、不碰 L 级门槛；灰度三态默认 shadow（脚本草稿 + 21 golden + 7 模拟测试，未上云）
 - [x] 前端不持判定权；SW v13 预缓存就位；默认总开关关闭=线上零影响；三副本数据文件未受影响
 - [~] 真机：shadow 模式 start/step/state 闭环 + 语义观测落 trace（未做，需用户开浏览器窗口给验证码）；切 enforce 须用户拍板
-- [~] SQL 上云 DDL 须用户确认账号授权后执行（本期只产脚本）；两地图数据登记完成；任务归档待真机+上云后
+- [~] SQL 上云 DDL：2026-12-10 已从 12-08 上云原文精确生成完整可执行 SQL（6 函数/12 参 step/11 参 settle，结构自检+golden58/58+语义7/7）+ 拆 12 条单语句 + 执行手册；**执行被账号归属阻塞**（当前账号非云服务版 wbapp_Axofthq5Vhewj6RD0IncyL owner，18302），待用户切账号。详见 `docs/VN_SEMANTIC_SQL_EXEC_RUNBOOK.md`
 
 ## 变更记录
 
@@ -72,3 +72,4 @@
 - 2026-12-09 架构纠错：relay 代调 LLM 撞云服务 Forbidden Patterns，用户三次确认改合规变体（契约 4f8ac13）；脏话口径根因修复（提示词编码「按角色/情境」+ 补 E049 严谨角色样本 + 三处 prompt 一致性锁），B 91.67%→100%。
 - 2026-12-10 成员失败接手：fe-semantic / sql-semantic 因上游网关空流（502 ENETUNREACH，卡 713 分钟）失败且零落盘。主理人直接实施：判定下沉 api.js shim（vn.js 不改）、默认总开关关闭保线上零影响、SQL 脚本草稿明确未上云。全回归全绿。真机/上云/切 enforce 留待用户。
 - 实现偏离契约 §3.1/§3.3 的记录：判定从 `views/vn.js` 下沉到 `api.js` 的 `/api/vn/step` shim（llmText 本就在此可用，减少改动面）；character 用 `vn_frozen_slots` 一致映射表而非 evDef.character（更权威）；第 12 参仅判定非 null 时才传（保 11 参云端函数兼容、线上零影响）。合规本质不变：仍前端 SDK 调用 + 服务端 SQL 校验。
+- 2026-12-10 用户拍板「先推进 SQL 上云 DDL + 切 enforce，真机列待办」：只读探查发现当前账号非云服务版应用 owner（db 18302 / inspect unknown），SQL 执行与切 enforce 均被账号硬阻塞，按规则不换 ID 绕过、停等用户切账号。切账号后按 `VN_SEMANTIC_SQL_EXEC_RUNBOOK.md` §1-§4 执行（含 enforce 开关与前端 SEMANTIC_V2_ENABLED 同步+重发）。前端开关不提前改——避免传第 12 参给 11 参 RPC 造成线上异常。
