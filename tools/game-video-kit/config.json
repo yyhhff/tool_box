@@ -1,0 +1,16 @@
+{
+  "llm": {
+    "base_url": "https://api-inference.modelscope.cn/v1",
+    "model": "Qwen/Qwen3-32B",
+    "note": "可换成任意 OpenAI 兼容端点：SiliconFlow / 本地 Ollama / DeepSeek 等。留空则走本地模板兜底。环境变量 GAME_VIDEO_LLM_URL / GAME_VIDEO_LLM_MODEL / GAME_VIDEO_LLM_KEY 优先。"
+  },
+  "whisper": {
+    "model": "tiny",
+    "note": "faster-whisper 本地模型名：tiny/base/small/medium。首次运行会自动下载到 ~/.cache/huggingface。"
+  },
+  "highlights": {
+    "min_gap_sec": 3.0,
+    "max_clip_sec": 60.0,
+    "keyword_boost": ["救命", "撤", "出红了", "破防", "吃鸡", "赢了", "完了", "尖叫", "哈哈"]
+  }
+}

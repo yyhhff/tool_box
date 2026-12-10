@@ -1,0 +1,38 @@
+{
+  "version": "1.0",
+  "note": "30 条情侣向选题，三款游戏各 10 条。hook=前3秒钩子，conflict=冲突点，twist=反转/收尾，platform=首发平台建议。",
+  "topics": [
+    {"id": "J-01", "game": "饥困荒野", "title": "饥困荒野第一天：对象把营火建在牛棚里", "hook": "我刚说这把稳了，三秒后整个营地烧了", "conflict": "建家选址分歧：我要靠资源，对象要好看", "twist": "烧完 rebuilding 反而建出更合理的家", "platform": "douyin"},
+    {"id": "J-02", "game": "饥困荒野", "title": "情侣开荒最怕的不是怪物，是对象不会看地图", "hook": "带着对象找蜂巢，找到一头犀牛", "conflict": "导航能力差异，一个看坐标一个凭感觉", "twist": "误打误撞发现高级资源区", "platform": "bilibili"},
+    {"id": "J-03", "game": "饥困荒野", "title": "饥困荒野：对象饿死了，我继承了她全部家当", "hook": "她死前最后一句话：别吃我背包里的东西", "conflict": "生存资源分配 vs 情感原则", "twist": "我把东西全还给她，陪她重开", "platform": "douyin"},
+    {"id": "J-04", "game": "饥困荒野", "title": "SAN值见底时，对象开始跟我讲冷笑话", "hook": "疯癫值满格的那一刻，她开始唱歌", "conflict": "精神系统危机下的行为分歧", "twist": "靠搞笑撑过黑夜，反而是最佳解", "platform": "bilibili"},
+    {"id": "J-05", "game": "饥困荒野", "title": "第一次打BOSS，对象全程在旁边加油", "hook": "我单挑BOSS，她在后面喊『你可以的』", "conflict": "分工：一个冲一个怂", "twist": "她其实在偷偷奶我，救场", "platform": "douyin"},
+    {"id": "J-06", "game": "饥困荒野", "title": "饥困荒野家园装修大赛：对象把家装修成迷宫", "hook": "我回家找不到卧室了", "conflict": "审美分歧：实用派 vs 装饰派", "twist": "迷宫结构意外防住了怪物", "platform": "douyin"},
+    {"id": "J-07", "game": "饥困荒野", "title": "对象非要驯牛，我给她算了一晚上账", "hook": "她说这头牛值三套装备，我算完沉默了", "conflict": "投入产出比 vs 情绪价值", "twist": "驯牛失败但过程比结果快乐", "platform": "bilibili"},
+    {"id": "J-08", "game": "饥困荒野", "title": "饥困荒野新赛季，我们决定不开挂只开荒", "hook": "奥运金牌得主来了都要问我们怎么做到的", "conflict": "效率 vs 体验的分歧", "twist": "慢节奏反而玩出了新理解", "platform": "bilibili"},
+    {"id": "J-09", "game": "饥困荒野", "title": "对象第一次玩饥荒，把树种在了营火上", "hook": "她说这是『可持续发展』", "conflict": "新手操作 vs 老玩家经验", "twist": "歪打正着搞出了防御阵型", "platform": "douyin"},
+    {"id": "J-10", "game": "饥困荒野", "title": "饥困荒野生存100天：对象学会了先跑再说", "hook": "从见到兔子就尖叫，到面不改色秒杀猎犬", "conflict": "成长前后的强烈反差", "twist": "她开始反过来保护我", "platform": "bilibili"},
+
+    {"id": "S-01", "game": "三角洲行动", "title": "对象跑刀第一局就出了非洲之心", "hook": "她连保险箱密码都输错，然后摸出了大红", "conflict": "新手运气 vs 老玩家努力的荒诞", "twist": "我带她撤离时自己却倒了", "platform": "douyin"},
+    {"id": "S-02", "game": "三角洲行动", "title": "我在三角洲破产了，对象一句话让我破防", "hook": "券花光那天，她说『我养你』", "conflict": "经济系统崩盘带来的挫败", "twist": "她真的给我起了一把三十万的枪", "platform": "douyin"},
+    {"id": "S-03", "game": "三角洲行动", "title": "带对象打机密，她全程在捡花瓣", "hook": "我让她架枪，她在研究地图彩蛋", "conflict": "战术目标 vs 探索欲", "twist": "她找到了隐藏撤离点", "platform": "bilibili"},
+    {"id": "S-04", "game": "三角洲行动", "title": "对象第一次杀人机，回来跟我炫耀了十分钟", "hook": "『我杀人了！』『你打的是人机』", "conflict": "成就感来源的认知差异", "twist": "我认真夸了她，然后带她打真局", "platform": "douyin"},
+    {"id": "S-05", "game": "三角洲行动", "title": "三角洲最让人上头的不是出红，是有人等你撤离", "hook": "我倒在撤离点外，她一个人冲回来救我", "conflict": "撤离 vs 救人，零和抉择", "twist": "两个人都撤出去了", "platform": "bilibili"},
+    {"id": "S-06", "game": "三角洲行动", "title": "对象说我菜，然后一穿三把我打服了", "hook": "『菜就多练』——她转身灭了满编队", "conflict": "嘴上嫌弃 vs 实力碾压", "twist": "她回来第一句是『刚才那把稳了』", "platform": "douyin"},
+    {"id": "S-07", "game": "三角洲行动", "title": "我们立了规矩：谁先舔包谁请奶茶", "hook": "一局下来，对象欠我三杯", "conflict": "战利品分配的小心机", "twist": "她故意让给我，其实想喝奶茶", "platform": "douyin"},
+    {"id": "S-08", "game": "三角洲行动", "title": "三角洲跑刀路线之争：她要稳我要莽", "hook": "我们为一条路线吵了整整一局", "conflict": "风险偏好的根本分歧", "twist": "两条路线最后在同一撤离点相遇", "platform": "bilibili"},
+    {"id": "S-09", "game": "三角洲行动", "title": "被蹲了三局后，对象想出了反蹲套路", "hook": "『这次换我们当老六』", "conflict": "被压制后的策略反转", "twist": "反蹲成功但对象紧张到手抖", "platform": "douyin"},
+    {"id": "S-10", "game": "三角洲行动", "title": "情侣三角洲：出大红那一刻我们在打电话", "hook": "电话那头突然一声尖叫，我以为出事了", "conflict": "异地/同屏的沟通错位", "twist": "是她摸出了曼德尔砖", "platform": "bilibili"},
+
+    {"id": "H-01", "game": "和平精英", "title": "对象跳伞非要跳最歪的地方", "hook": "飞机上她说『相信我』，落地我们周围十个人", "conflict": "落点选择的冒险 vs 稳妥", "twist": "竟然活着进了决赛圈", "platform": "douyin"},
+    {"id": "H-02", "game": "和平精英", "title": "我给她当了一整局的人体盾牌", "hook": "她全程躲在后面，最后拿了个击杀王", "conflict": "保护者与被保护者的角色错位", "twist": "决赛圈她反过来挡在我前面", "platform": "bilibili"},
+    {"id": "H-03", "game": "和平精英", "title": "对象抢空投比抢红包还积极", "hook": "空投还没落地，她已经开车冲出去了", "conflict": "贪心 vs 安全", "twist": "空投箱里正好缺她要的物资", "platform": "douyin"},
+    {"id": "H-04", "game": "和平精英", "title": "和平精英载具之争：她只开三轮摩托", "hook": "我说换车，她说『这叫信仰』", "conflict": "载具审美的荒诞分歧", "twist": "三轮车真的带我们吃鸡了", "platform": "douyin"},
+    {"id": "H-05", "game": "和平精英", "title": "对象伏地伏到睡着了", "hook": "决赛圈我喊她，麦里只剩呼吸声", "conflict": "苟分战术的极端执行", "twist": "她居然是靠一动不动躲过了轰炸", "platform": "bilibili"},
+    {"id": "H-06", "game": "和平精英", "title": "我们约定：谁先倒地谁请夜宵", "hook": "一局下来，我欠了她两顿烧烤", "conflict": "战损带来的小赌注", "twist": "她故意卖我，为了夜宵", "platform": "douyin"},
+    {"id": "H-07", "game": "和平精英", "title": "对象第一次吃鸡，哭着说再来一把", "hook": "『我吃鸡了！』——然后真的哭了", "conflict": "情绪爆发的真实瞬间", "twist": "第二把落地成盒，哭笑切换", "platform": "douyin"},
+    {"id": "H-08", "game": "和平精英", "title": "双排最怕的不是敌人，是对象报点说东南西北", "hook": "『他在我左边！』『你的左边是哪边』", "conflict": "空间表达能力的差异", "twist": "我们干脆发明了专属报点暗号", "platform": "bilibili"},
+    {"id": "H-09", "game": "和平精英", "title": "我把最后一瓶药让给了对象", "hook": "『你先走，我断后』", "conflict": "资源让渡的抉择", "twist": "她中途杀回来救我", "platform": "bilibili"},
+    {"id": "H-10", "game": "和平精英", "title": "对象说她能一打四，结果我全程在捡她的盒子", "hook": "『看我操作』——三秒后『救我救我』", "conflict": "flag 与现实的落差", "twist": "我从她盒子里捡到了她留给我的药", "platform": "douyin"}
+  ]
+}

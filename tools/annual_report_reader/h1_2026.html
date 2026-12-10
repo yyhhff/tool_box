@@ -86,10 +86,288 @@
   .sync-status.sdk { background:#e8f7ee; color:#177245; border-color:#bfe6cd; }
   .sync-status.mixed { background:#eef3ff; color:#2f6fed; border-color:#c9d9ff; }
   @media (max-width:720px){ .globalbar .row > div { min-width:110px; } .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  /* v1.1 零基础引导层（TASK-0086）：beginner-mode 下隐藏六板块/KPI/筛选，只留引导卡 + 路线图 */
+  body.beginner-mode .kpi-grid, body.beginner-mode .topnav, body.beginner-mode .globalbar,
+  body.beginner-mode section.card[id^=s], body.beginner-mode .sync-status { display:none; }
+  .onboard-card { background:linear-gradient(135deg,#f0f6ff,#f8fbff); border:1px solid #c9d9ff; border-radius:12px; padding:20px 22px; margin-bottom:16px; }
+  .onboard-card h2 { font-size:18px; margin:0 0 6px; color:#1d3f7a; }
+  .onboard-card .lead { font-size:13px; color:#4a5568; line-height:1.7; margin:0 0 14px; }
+  .onboard-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .onboard-card button.primary { background:var(--brand); color:#fff; border:0; border-radius:8px; padding:10px 18px; font-size:14px; cursor:pointer; }
+  .onboard-card button.ghost2 { background:#fff; color:#42526e; border:1px solid #c9d9ff; border-radius:8px; padding:9px 16px; font-size:13px; cursor:pointer; }
+  .quiz { display:none; margin-top:16px; padding-top:14px; border-top:1px solid #d8e4fb; }
+  .quiz.open { display:block; }
+  .quiz .q { margin-bottom:14px; font-size:13px; }
+  .quiz .q .qt { font-weight:600; color:#23364f; margin-bottom:6px; line-height:1.6; }
+  .quiz .q label { display:block; padding:6px 10px; margin:3px 0; border:1px solid #e1e8f5; border-radius:6px; cursor:pointer; line-height:1.5; background:#fff; }
+  .quiz .q label:hover { border-color:var(--brand); }
+  .quiz .q input { margin-right:8px; }
+  .quiz .result { display:none; background:#eef7f0; border:1px solid #bfe6cd; border-radius:8px; padding:12px 14px; font-size:13px; line-height:1.7; color:#1c5e3a; margin-top:8px; }
+  .quiz .result.show { display:block; }
+  .starter { margin-top:14px; }
+  .starter h3 { font-size:14px; margin:0 0 8px; color:#23364f; }
+  .starter .tip { font-size:12px; color:#5a6a80; line-height:1.7; margin:0 0 10px; }
+  .starter-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+  .starter-item { background:#fff; border:1px solid #e1e8f5; border-radius:8px; padding:10px; min-width:0; }
+  .starter-item .nm { font-size:12px; font-weight:600; color:#23364f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .starter-item .cd { font-size:11px; color:#8894a6; }
+  .starter-item .np { font-size:14px; font-weight:700; margin-top:5px; }
+  .starter-item .np small { font-size:11px; font-weight:400; color:#8894a6; }
+  @media (max-width:720px){ .starter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .roadmap-card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:16px; }
+  .roadmap-card h2 { font-size:14px; margin:0 0 4px; }
+  .roadmap-card .rm-sub { font-size:12px; color:var(--sub); margin:0 0 12px; }
+  .rm-track { display:flex; gap:6px; flex-wrap:wrap; }
+  .rm-node { flex:1 1 118px; min-width:108px; border:1px solid #e1e8f5; border-radius:8px; padding:9px 10px; background:#fafbfc; }
+  .rm-node .v { font-size:12px; font-weight:600; color:#8894a6; }
+  .rm-node .t { font-size:11px; color:#8894a6; margin-top:3px; line-height:1.5; }
+  .rm-node.done { background:#e8f7ee; border-color:#bfe6cd; }
+  .rm-node.done .v,.rm-node.done .t { color:#177245; }
+  .rm-node.doing { background:#fff6e6; border-color:#f0dcae; }
+  .rm-node.doing .v,.rm-node.doing .t { color:#a86a00; }
+  /* v1.2 视图化（TASK-0088）：真 Tab + KPI 折叠 + 筛选收起 + 全景模式 */
+  body.tab-mode section.card[id^=s] { display:none; }
+  body.tab-mode section.card[id^=s].tab-on { display:block; }
+  body.beginner-mode section.card[id^=s],
+  body.beginner-mode section.card[id^=s].tab-on { display:none !important; }
+  .viewbar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:14px; }
+  .viewbar .vb-label { font-size:12px; color:var(--sub); margin-right:2px; }
+  .viewbar button.vb { background:#fff; color:var(--sub); border:1px solid var(--line); padding:6px 11px; font-size:12px; border-radius:6px; }
+  .viewbar button.vb:hover { border-color:var(--brand); color:var(--brand); }
+  .viewbar button.vb.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+  .viewbar .vb-hint { margin-left:auto; font-size:12px; color:var(--sub); }
+  body.beginner-mode .viewbar { display:none; }
+  .kpi-extra { display:none; }
+  body.kpi-expanded .kpi-extra { display:block; }
+  .globalbar.folded .row, .globalbar.folded .bar-actions { display:none; }
+  .globalbar h2 .fold-toggle { float:right; font-size:12px; font-weight:400; color:var(--brand); background:none; border:0; padding:0; }
+  /* v1.3 公司详情侧滑抽屉（TASK-0089）：榜单留原位，右侧钻取公司档案 */
+  .drawer-mask { display:none; position:fixed; inset:0; background:rgba(20,28,40,.42); z-index:90; }
+  .drawer-mask.open { display:block; }
+  .company-drawer { position:fixed; top:0; right:0; width:min(460px,92vw); height:100%; background:#fff; z-index:91;
+    transform:translateX(100%); transition:transform .22s ease; box-shadow:-4px 0 24px rgba(20,28,40,.16);
+    overflow-y:auto; padding:20px 22px 40px; }
+  .company-drawer.open { transform:translateX(0); }
+  .company-drawer .dw-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+  .company-drawer .dw-title { font-size:18px; font-weight:600; color:var(--txt); margin:0 0 2px; }
+  .company-drawer .dw-sub { font-size:12px; color:var(--sub); line-height:1.6; }
+  .company-drawer .dw-close { flex:0 0 auto; background:#f0f4ff; color:var(--brand); border:0; border-radius:8px; padding:6px 11px; font-size:13px; }
+  .company-drawer .dw-sec { margin-top:16px; }
+  .company-drawer .dw-sec h4 { font-size:13px; margin:0 0 8px; color:var(--brand); border-bottom:1px solid var(--line); padding-bottom:5px; }
+  .company-drawer .dw-id { display:flex; gap:8px; flex-wrap:wrap; font-size:12px; }
+  .company-drawer .dw-id span { background:#f5f7fa; border:1px solid var(--line); border-radius:6px; padding:4px 8px; color:var(--txt); }
+  .company-drawer .dw-kv { display:grid; grid-template-columns:1fr auto; gap:0; font-size:13px; }
+  .company-drawer .dw-kv .k { padding:7px 0; border-bottom:1px solid #f0f2f5; color:var(--sub); }
+  .company-drawer .dw-kv .v { padding:7px 0; border-bottom:1px solid #f0f2f5; text-align:right; color:var(--txt); font-weight:500; }
+  .company-drawer .dw-note { font-size:12px; color:var(--sub); line-height:1.7; background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-top:8px; }
+  .company-drawer .dw-jump { margin-top:18px; width:100%; }
+  .company-drawer tbody tr { cursor:pointer; }
+  .tab-lead { font-size:11px; color:var(--sub); font-weight:400; margin-left:6px; }
+  /* ===== v2.0 财报语言（TASK-0091）：概念卡 + SM-2 复习 ===== */
+  .concept-panel { margin-bottom:14px; }
+  .concept-panel .cp-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .concept-panel .cp-head h2 { margin:0; }
+  .cp-badge { background:#fff0d8; color:#a86a00; border:1px solid #f0dcae; border-radius:14px; padding:3px 10px; font-size:12px; font-weight:500; }
+  .cp-badge.zero { background:#eef7f0; color:#177245; border-color:#bfe6cd; }
+  .cp-entry { background:var(--brand); color:#fff; border:0; border-radius:7px; padding:7px 13px; font-size:12px; cursor:pointer; }
+  .cp-entry:hover { filter:brightness(.94); }
+  .cp-lvtag { font-size:11px; color:var(--sub); border:1px solid var(--line); border-radius:10px; padding:3px 9px; }
+  .concept-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; margin-top:12px; }
+  .ccard { border:1px solid var(--line); border-radius:10px; padding:13px 14px; background:#fff; }
+  .ccard.due { border-color:#f0dcae; background:#fffdf7; }
+  .ccard .cc-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .ccard .cc-term { font-size:14px; font-weight:600; color:var(--txt); }
+  .ccard .cc-lv { font-size:10px; color:var(--sub); border:1px solid var(--line); border-radius:8px; padding:2px 7px; flex:0 0 auto; }
+  .ccard .cc-def { font-size:12.5px; color:var(--txt); line-height:1.7; margin-top:8px; }
+  .ccard .cc-ex { font-size:12px; color:var(--sub); line-height:1.7; margin-top:8px; background:#f8fafc; border-left:3px solid var(--brand); padding:7px 10px; border-radius:0 6px 6px 0; }
+  .ccard .cc-ex b { color:var(--txt); }
+  .ccard .cc-quiz { margin-top:10px; border-top:1px dashed var(--line); padding-top:9px; }
+  .ccard .cc-q { font-size:12px; color:var(--txt); line-height:1.6; margin-bottom:6px; }
+  .ccard .cc-q .qlab { color:var(--brand); font-weight:600; margin-right:4px; }
+  .ccard .cc-opt { display:block; font-size:12px; color:var(--sub); padding:4px 8px; margin:2px 0; border:1px solid #eef1f6; border-radius:5px; cursor:pointer; }
+  .ccard .cc-opt:hover { border-color:var(--brand); }
+  .ccard .cc-opt.right { border-color:#8fd3a8; background:#eef7f0; color:#177245; }
+  .ccard .cc-opt.wrong { border-color:#e8a9a9; background:#fdf0f0; color:#b23b3b; }
+  .ccard .cc-fb { font-size:12px; line-height:1.6; margin-top:7px; display:none; border-radius:6px; padding:7px 9px; }
+  .ccard .cc-fb.show { display:block; }
+  .ccard .cc-fb.ok { background:#eef7f0; color:#177245; }
+  .ccard .cc-fb.no { background:#fdf0f0; color:#b23b3b; }
+  .ccard .cc-rate { display:flex; gap:5px; margin-top:9px; flex-wrap:wrap; }
+  .ccard .cc-rate button { flex:1 1 auto; min-width:56px; font-size:11px; padding:5px 4px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--sub); cursor:pointer; }
+  .ccard .cc-rate button:hover { border-color:var(--brand); color:var(--brand); }
+  .ccard .cc-rate .r1 { color:#b23b3b; } .ccard .cc-rate .r4 { color:#177245; }
+  .ccard .cc-meta { font-size:11px; color:var(--sub); margin-top:8px; }
+  .ccard .cc-disclaimer { font-size:10.5px; color:#8894a6; line-height:1.5; margin-top:8px; }
+  .cp-empty { font-size:13px; color:var(--sub); padding:14px; text-align:center; background:#f8fafc; border:1px dashed var(--line); border-radius:8px; margin-top:12px; }
+  /* ===== v2.2 看懂一个行业（TASK-0092）：行业地图子视图 ===== */
+  .im-toggle { display:inline-flex; gap:4px; margin:2px 0 12px; }
+  .im-toggle button { font-size:12px; padding:6px 12px; border:1px solid var(--line); background:#fff; color:var(--sub); border-radius:6px; cursor:pointer; }
+  .im-toggle button.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+  .industry-map { display:none; }
+  .industry-map.on { display:block; }
+  .chain-tab { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .chain-tab button { font-size:12px; padding:6px 12px; border:1px solid var(--line); background:#fff; color:var(--sub); border-radius:14px; cursor:pointer; }
+  .chain-tab button.on { background:#eef7f0; color:#177245; border-color:#8fd3a8; }
+  .im-flow { display:flex; align-items:stretch; gap:0; flex-wrap:wrap; margin:14px 0; }
+  .im-stage { flex:1 1 150px; min-width:140px; border:1px solid var(--line); border-radius:9px; padding:11px 12px; background:#fff; position:relative; }
+  .im-stage .st-pos { font-size:10px; color:var(--brand); font-weight:600; letter-spacing:.5px; }
+  .im-stage .st-link { font-size:13px; font-weight:600; color:var(--txt); margin:3px 0 6px; }
+  .im-stage .st-num { font-size:11px; color:var(--sub); line-height:1.7; }
+  .im-stage .st-num b { color:var(--txt); }
+  .im-stage .st-loss { color:#b23b3b; }
+  .im-stage .st-why { font-size:11px; color:var(--sub); line-height:1.6; margin-top:7px; border-top:1px dashed var(--line); padding-top:6px; }
+  .im-arrow { flex:0 0 22px; align-self:center; text-align:center; color:#b6c2d2; font-size:17px; }
+  .im-checklist { background:#f8fafc; border:1px solid var(--line); border-radius:9px; padding:12px 14px; margin-top:8px; }
+  .im-checklist h4 { margin:0 0 8px; font-size:13px; color:var(--brand); }
+  .im-checklist label { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--txt); line-height:1.6; padding:4px 0; cursor:pointer; }
+  .im-checklist label input { margin-top:3px; flex:0 0 auto; }
+  .im-checklist label.done span { color:#8894a6; text-decoration:line-through; }
+  .im-export { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .im-export button { font-size:12px; padding:7px 13px; border:1px solid var(--brand); background:var(--brand); color:#fff; border-radius:7px; cursor:pointer; }
+  .im-export button.ghost { background:#fff; color:var(--brand); }
+  .im-export .im-note { font-size:11px; color:#8894a6; }
+  .im-print-only { display:none; }
+  @media print {
+    body > *:not(#print-area) { display:none !important; }
+    #print-area { display:block !important; position:static; }
+    .im-print-only { display:block; }
+  }
+  /* v2.1 故事化带读 + 可追问（TASK-0093） */
+  .company-drawer .cs-sec { margin-top:16px; }
+  .company-drawer .cs-sec h4 { font-size:13px; margin:0 0 8px; color:var(--brand); border-bottom:1px solid var(--line); padding-bottom:5px; }
+  .company-drawer .cs-oneline { font-size:13px; line-height:1.75; color:var(--txt); background:#f0f4ff; border-left:3px solid var(--brand); border-radius:0 8px 8px 0; padding:10px 12px; }
+  .company-drawer .cs-oneline b { color:var(--brand); }
+  .company-drawer .cs-qa { font-size:12px; line-height:1.7; }
+  .company-drawer .cs-qa .cs-q { color:var(--sub); margin:8px 0 2px; font-weight:600; }
+  .company-drawer .cs-qa .cs-a { color:var(--txt); background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:6px; }
+  .company-drawer .cs-qa .cs-a .cs-clue { display:block; color:#a86a00; font-size:11px; margin-top:4px; }
+  .company-drawer .cs-askbox { margin-top:8px; border:1px solid var(--line); border-radius:10px; padding:10px; background:#fff; }
+  .company-drawer .cs-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .company-drawer .cs-chip { font-size:11px; color:var(--brand); background:#f0f4ff; border:1px solid #d7e0ff; border-radius:14px; padding:5px 10px; cursor:pointer; }
+  .company-drawer .cs-chip:hover { background:#e3ebff; }
+  .company-drawer .cs-inputrow { display:flex; gap:6px; }
+  .company-drawer .cs-inputrow input { flex:1; min-width:0; font-size:12px; padding:7px 9px; border:1px solid var(--line); border-radius:8px; }
+  .company-drawer .cs-inputrow button { font-size:12px; padding:7px 12px; border:0; border-radius:8px; background:var(--brand); color:#fff; cursor:pointer; }
+  .company-drawer .cs-answer { margin-top:9px; font-size:12px; line-height:1.75; border-radius:8px; padding:10px 12px; display:none; }
+  .company-drawer .cs-answer.show { display:block; }
+  .company-drawer .cs-answer.hit { background:#eef8f1; border:1px solid #bfe3cd; color:#14432a; }
+  .company-drawer .cs-answer.miss { background:#fff7e8; border:1px solid #f0dcae; color:#6b4a00; }
+  .company-drawer .cs-answer .cs-src { display:block; font-size:11px; opacity:.75; margin-top:6px; }
+  .company-drawer .cs-answer .cs-entry { margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; }
+  .company-drawer .cs-answer .cs-entry button { font-size:11px; padding:5px 9px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--brand); cursor:pointer; }
+  .company-drawer .cs-disclaimer { font-size:11px; color:#8894a6; margin-top:8px; line-height:1.6; }
+  /* v3.0 每天十分钟（TASK-0098）：今日任务 + 连续天数/XP/成就 + 六维成长雷达 */
+  .daily-card { background:linear-gradient(135deg,#f7fbff,#fff); border:1px solid #c9d9ff; }
+  .dc-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .dc-head h2 { margin:0; font-size:15px; }
+  .dc-streak { font-size:12px; color:#a86a00; background:#fff6e6; border:1px solid #f0dcae; border-radius:14px; padding:5px 12px; }
+  .dc-streak.hot { color:#177245; background:#e8f7ee; border-color:#bfe6cd; }
+  .dc-tasks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:12px; }
+  .dc-task { border:1px solid var(--line); border-radius:9px; padding:11px 12px; background:#fff; display:flex; flex-direction:column; gap:6px; }
+  .dc-task.done { background:#f2fbf5; border-color:#bfe6cd; }
+  .dc-task .dt-top { display:flex; align-items:center; gap:7px; }
+  .dc-task .dt-check { width:18px; height:18px; border:1.5px solid #b6c2d2; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:11px; color:#fff; flex:0 0 auto; }
+  .dc-task.done .dt-check { background:#159957; border-color:#159957; }
+  .dc-task .dt-name { font-size:13px; font-weight:600; color:var(--txt); }
+  .dc-task .dt-xp { margin-left:auto; font-size:11px; color:var(--brand); }
+  .dc-task .dt-hint { font-size:11px; color:var(--sub); line-height:1.6; }
+  .dc-task button { align-self:flex-start; font-size:11px; padding:5px 10px; border:1px solid #c9d9ff; background:#fff; color:var(--brand); border-radius:6px; cursor:pointer; }
+  .dc-task button:hover { border-color:var(--brand); }
+  .dc-task.done button { color:#177245; border-color:#bfe6cd; background:#f2fbf5; }
+  .dc-bottom { display:grid; grid-template-columns:230px 1fr; gap:16px; margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; }
+  .dc-radar-wrap { text-align:center; }
+  .dc-radar-wrap svg { width:220px; height:200px; }
+  .dc-radar-cap { font-size:11px; color:var(--sub); }
+  .dc-growth h3 { font-size:13px; margin:0 0 7px; color:var(--brand); }
+  .dc-notes { font-size:12px; color:var(--sub); line-height:1.8; }
+  .dc-notes b { color:var(--txt); }
+  .dc-badges { display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
+  .dc-badge { font-size:11px; padding:4px 9px; border-radius:12px; border:1px solid var(--line); background:#fafbfc; color:#8894a6; }
+  .dc-badge.got { background:#fff6e6; border-color:#f0dcae; color:#a86a00; }
+  .dc-foot { font-size:11px; color:#8894a6; line-height:1.7; margin-top:9px; }
+  @media (max-width:720px){ .dc-tasks { grid-template-columns:1fr; } .dc-bottom { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <div class="wrap">
+
+  <!-- v1.1 版本路线图（TASK-0086）：文档权威见 MASTER_PLAN.md，此处灰态点亮 -->
+  <div class="roadmap-card" id="roadmap-card">
+    <h2>产品路线图 <span class="hint" style="font-weight:normal;color:var(--sub);font-size:12px;margin-left:8px;">从「看懂数据」到「学会分析」</span></h2>
+    <p class="rm-sub">已完成 v1.0→v3.0（含 v2.x 全线），下一站 v3.1。点亮状态随版本推进更新，完整方案见 MASTER_PLAN.md。</p>
+    <div class="rm-track">
+      <div class="rm-node done"><div class="v">v1.0 数据地基</div><div class="t">带读器 + 六板块分析台</div></div>
+      <div class="rm-node done"><div class="v">v1.1 第一天不懵</div><div class="t">定级 + 首屏降噪</div></div>
+      <div class="rm-node done"><div class="v">v2.0 财报语言</div><div class="t">概念卡 + 复习</div></div>
+      <div class="rm-node done"><div class="v">v2.2 看懂行业</div><div class="t">行业地图</div></div>
+      <div class="rm-node done"><div class="v">v2.1 公司干嘛的</div><div class="t">故事化带读 + 可追问</div></div>
+      <div class="rm-node done"><div class="v">v3.0 每天十分钟</div><div class="t">今日任务 + 成长雷达</div></div>
+      <div class="rm-node doing"><div class="v">v3.1 读得懂了吗</div><div class="t">阅读测评（下一站）</div></div>
+      <div class="rm-node"><div class="v">v4.0 随身带读</div><div class="t">移动 + 保鲜</div></div>
+    </div>
+  </div>
+
+  <!-- v1.1 零基础引导层（TASK-0086） -->
+  <div class="onboard-card" id="onboarding">
+    <h2>第一次来？先用 3 分钟找准起点</h2>
+    <p class="lead">这里是一份 A 股半年报数据台。若你刚接触理财，直接看 67 家公司 × 17 列会有点懵。<br>先做 5 道小测验，我按你的水平挑一家公司带你入门——不用注册，答案只记在本机浏览器。</p>
+    <div class="onboard-row">
+      <button class="primary" id="ob-start" type="button">开始 3 分钟定级</button>
+      <button class="ghost2" id="ob-skip" type="button">跳过引导，直接看全部数据</button>
+      <button class="ghost2" id="ob-reset" type="button" style="display:none;">重新定级</button>
+    </div>
+
+    <div class="quiz" id="ob-quiz">
+      <div class="q"><div class="qt">1 / 5　「经营活动现金流净额」主要看什么？</div>
+        <label><input type="radio" name="q1" value="1"> 公司卖货真正收到、能自由支配的现金</label>
+        <label><input type="radio" name="q1" value="0"> 公司账面上算出来的利润</label>
+        <label><input type="radio" name="q1" value="0"> 股票今天的涨跌</label></div>
+      <div class="q"><div class="qt">2 / 5　ROE（净资产收益率）衡量什么？</div>
+        <label><input type="radio" name="q2" value="1"> 用股东的钱赚钱的效率</label>
+        <label><input type="radio" name="q2" value="0"> 公司欠了多少钱</label>
+        <label><input type="radio" name="q2" value="0"> 公司有多少员工</label></div>
+      <div class="q"><div class="qt">3 / 5　本工具里「营收」用的是哪个口径？</div>
+        <label><input type="radio" name="q3" value="1"> 营业总收入（含其他业务收入）</label>
+        <label><input type="radio" name="q3" value="0"> 营业收入（窄口径）</label>
+        <label><input type="radio" name="q3" value="0"> 净利润</label></div>
+      <div class="q"><div class="qt">4 / 5　公司 ROE（半年度未年化）能和行业 ROE（TTM）直接比大小吗？</div>
+        <label><input type="radio" name="q4" value="1"> 不能，两者口径不同</label>
+        <label><input type="radio" name="q4" value="0"> 能，都是 ROE</label></div>
+      <div class="q"><div class="qt">5 / 5　「毛利率」下降通常说明什么？</div>
+        <label><input type="radio" name="q5" value="1"> 产品本身的赚钱空间变小</label>
+        <label><input type="radio" name="q5" value="0"> 公司一定亏损了</label>
+        <label><input type="radio" name="q5" value="0"> 股价马上下跌</label></div>
+      <button class="primary" id="ob-submit" type="button">看我的起点建议</button>
+      <div class="result" id="ob-result"></div>
+    </div>
+
+    <div class="starter" id="ob-starter">
+      <h3>今天读 1 家：2026 上半年最赚钱的 5 家公司</h3>
+      <p class="tip">先只看「归母净利润」这一列——它家公司真正属于股东的利润。单位：亿元，红色为同比增长、绿色为下滑（数据为 2026H1 累计快照）。点公司名可去总榜查它的完整数据。</p>
+      <div class="starter-grid" id="ob-starter-grid"></div>
+    </div>
+  </div>
+
+  <!-- v3.0 每天十分钟（TASK-0098）：学习闭环，只追踪习惯不追踪投资收益 -->
+  <div class="card daily-card" id="daily-card">
+    <div class="dc-head">
+      <h2>每天十分钟 <span class="hint" style="font-weight:normal;color:var(--sub);font-size:12px;margin-left:8px;">3 件小事，攒出读年报的手感</span></h2>
+      <div class="dc-streak" id="dc-streak">连续 0 天 · 0 XP</div>
+    </div>
+    <div class="dc-tasks" id="dc-tasks"></div>
+    <div class="dc-bottom">
+      <div class="dc-radar-wrap">
+        <svg id="dc-radar" viewBox="0 0 220 200" role="img" aria-label="六维成长雷达"></svg>
+        <div class="dc-radar-cap" id="dc-radar-cap">完成任一任务后开始积累</div>
+      </div>
+      <div class="dc-growth">
+        <h3>我的成长（只统计真实行为）</h3>
+        <div class="dc-notes" id="dc-notes"></div>
+        <div class="dc-badges" id="dc-badges"></div>
+        <p class="dc-foot">XP 来自任务完成，不来自投资收益；断签不惩罚——连续天数重新起算，XP 与成就永不清零。数据只存本机浏览器，不上传、不做排行榜。</p>
+      </div>
+    </div>
+  </div>
 
   <div class="head-row">
     <h1><span class="dot">&#9679;</span> 2026 A股半年报分析台</h1>
@@ -99,12 +377,12 @@
 
   <div class="card kpi-grid" id="kpi-grid">
     <div class="kpi-item" data-sp-bindable="database" data-sp-database-id="jezLWgpJEnpUX9BlKQScBD"><div class="label">覆盖公司数</div><div class="val" id="kpi-count">&mdash;</div><div class="note">全市场正式总榜</div></div>
-    <div class="kpi-item" data-sp-bindable="database" data-sp-database-id="jezLWgpJEnpUX9BlKQScBD"><div class="label">全市场样本</div><div class="val small" id="kpi-sample">&mdash;</div><div class="note">样本说明</div></div>
+    <div class="kpi-item kpi-extra" data-sp-bindable="database" data-sp-database-id="jezLWgpJEnpUX9BlKQScBD"><div class="label">全市场样本</div><div class="val small" id="kpi-sample">&mdash;</div><div class="note">样本说明</div></div>
     <div class="kpi-item" data-sp-bindable="database" data-sp-database-id="jezLWgpJEnpUX9BlKQScBD"><div class="label">样本合计营收</div><div class="val" id="kpi-rev">&mdash;</div><div class="note">2026H1 累计</div></div>
     <div class="kpi-item" data-sp-bindable="database" data-sp-database-id="jezLWgpJEnpUX9BlKQScBD"><div class="label">样本合计归母净利</div><div class="val" id="kpi-np">&mdash;</div><div class="note">2026H1 累计</div></div>
-    <div class="kpi-item" data-sp-bindable="database" data-sp-database-id="jezLWgpJEnpUX9BlKQScBD"><div class="label">营收/净利双增公司数</div><div class="val" id="kpi-double">&mdash;</div><div class="note">双增榜入榜数</div></div>
-    <div class="kpi-item" data-sp-bindable="database" data-sp-database-id="jezLWgpJEnpUX9BlKQScBD"><div class="label">双增入榜重叠</div><div class="val" id="kpi-ratio">&mdash;</div><div class="note">双增榜中同时进入总榜</div></div>
-    <div class="kpi-item"><div class="label">数据时点 / 口径</div><div class="val small" id="kpi-asof">&mdash;</div><div class="note">2026H1 累计口径</div></div>
+    <div class="kpi-item kpi-extra" data-sp-bindable="database" data-sp-database-id="jezLWgpJEnpUX9BlKQScBD"><div class="label">营收/净利双增公司数</div><div class="val" id="kpi-double">&mdash;</div><div class="note">双增榜入榜数</div></div>
+    <div class="kpi-item kpi-extra" data-sp-bindable="database" data-sp-database-id="jezLWgpJEnpUX9BlKQScBD"><div class="label">双增入榜重叠</div><div class="val" id="kpi-ratio">&mdash;</div><div class="note">双增榜中同时进入总榜</div></div>
+    <div class="kpi-item kpi-extra"><div class="label">数据时点 / 口径</div><div class="val small" id="kpi-asof">&mdash;</div><div class="note">2026H1 累计口径</div></div>
   </div>
 
   <nav class="topnav" id="topnav">
@@ -116,9 +394,31 @@
     <a href="#s6" data-section="macro">⑥ 宏观行业对照</a>
   </nav>
 
+  <!-- v1.2 视图切换条（TASK-0088）：Tab 单板块 / 全景展开 / 更多指标 -->
+  <div class="viewbar" id="viewbar">
+    <span class="vb-label">视图</span>
+    <button class="vb on" id="view-mode-tab" type="button">单板块 Tab</button>
+    <button class="vb" id="view-mode-pano" type="button">全景展开全部</button>
+    <button class="vb" id="view-kpi-toggle" type="button">更多指标</button>
+    <button class="vb" id="cp-toggle" type="button">📖 概念卡 <span class="cp-badge" id="cp-due-badge">今日待复习 0 张</span></button>
+    <span class="vb-hint" id="view-hint">当前板块：全市场总榜</span>
+  </div>
+
+  <!-- v2.0 财报语言（TASK-0091）：概念卡面板（学习子系统，独立于六板块 Tab） -->
+  <div class="card concept-panel" id="concept-panel" style="display:none;">
+    <div class="cp-head">
+      <h2>📖 财报语言 · 概念卡 <span class="hint">白话定义 → 真实公司举例 → 2 题小测；按记忆曲线复习</span></h2>
+      <span class="cp-lvtag" id="cp-lvtag">你的起点：未定级</span>
+      <button class="cp-entry" id="cp-review" type="button">开始今日复习</button>
+    </div>
+    <div class="cp-note" id="cp-note" style="font-size:12px;color:var(--sub);line-height:1.7;margin-top:9px;"></div>
+    <div class="concept-grid" id="concept-grid"></div>
+    <div class="cp-empty" id="cp-empty" style="display:none;"></div>
+  </div>
+
   <!-- 全局联动筛选栏 -->
-  <div class="card globalbar">
-    <h2>全局筛选 <span class="hint">产业链 &rarr; 环节 &rarr; 板块类型 &rarr; 排序 &rarr; 关键词，切换后所有板块联动刷新</span></h2>
+  <div class="card globalbar folded" id="globalbar">
+    <h2>全局筛选 <button class="fold-toggle" id="filter-toggle" type="button">展开筛选 ▾</button> <span class="hint">产业链 &rarr; 环节 &rarr; 板块类型 &rarr; 排序 &rarr; 关键词，切换后所有板块联动刷新</span></h2>
     <div class="row">
       <div><label>产业链</label><select id="f-chain"></select></div>
       <div><label>环节</label><select id="f-link"></select></div>
@@ -174,6 +474,21 @@
   <section class="card" id="s2">
     <h2>② 产业链环节赚钱榜 <span class="hint">选产业链自动联动环节；按环节汇总，显示环节净利增速与代表公司</span></h2>
     <div class="meta">粒度为「产业链 &times; 环节」聚合；赚钱能力排名按环节归母净利合计降序；ROE 为环节平均（半年度未年化）。</div>
+    <div class="im-toggle" id="im-toggle">
+      <button type="button" class="on" data-im="map">🗺️ 看懂行业（地图）</button>
+      <button type="button" data-im="table">📊 环节榜（数据）</button>
+    </div>
+    <!-- v2.2 行业地图（TASK-0092）：上中下游 + 为什么赚钱 + checklist + 一页纸导出 -->
+    <div class="industry-map on" id="industry-map">
+      <div class="chain-tab" id="im-chain-tabs"></div>
+      <div class="im-flow" id="im-flow"></div>
+      <div class="im-checklist" id="im-checklist"></div>
+      <div class="im-export">
+        <button type="button" id="im-export-btn">导出「行业一页纸」</button>
+        <span class="im-note">结构完整可打印/另存；仅教学示意，非投资建议</span>
+      </div>
+    </div>
+    <div class="im-table-view" id="im-table-view" style="display:none;">
     <div class="scroll">
       <table data-section="chain" data-sp-bindable="database" data-sp-database-id="IuP8NTDiQiln20Mbh0iqZG" id="t-chain">
         <thead><tr>
@@ -193,6 +508,7 @@
         <tbody></tbody>
       </table>
     </div>
+    </div><!-- /im-table-view -->
     <div class="bar-actions"><button class="ghost exp-one" data-section="chain">导出当前结果</button></div>
   </section>
 
@@ -340,6 +656,19 @@
     <div class="src-body" id="source-body"></div>
   </div>
 </div>
+
+<!-- v1.3 公司详情侧滑抽屉（TASK-0089）：榜单留原位，只读 DATA 不编造 -->
+<div class="drawer-mask" id="drawer-mask"></div>
+<aside class="company-drawer" id="company-drawer" role="dialog" aria-modal="true" aria-label="公司详情" tabindex="-1">
+  <div class="dw-head">
+    <div>
+      <p class="dw-title" id="dw-title">公司详情</p>
+      <p class="dw-sub" id="dw-sub">&mdash;</p>
+    </div>
+    <button class="dw-close" id="dw-close" type="button" aria-label="关闭">关闭 ✕</button>
+  </div>
+  <div id="dw-body"></div>
+</aside>
 
 <div class="disclaimer">以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。</div>
 
@@ -893,7 +1222,7 @@ function renderMarket(){
   tb.innerHTML='';
   if(!rows.length){ emptyRow(tb,13,DB.market); return; }
   for(i=0;i<rows.length;i++){
-    r=rows[i]; tr=document.createElement('tr');
+    r=rows[i]; tr=document.createElement('tr'); tr.setAttribute('data-dw-code',String(r.code));
     tr.appendChild(cell(DB.market,String(i+1)));
     tr.appendChild(cell(DB.market,cellText(r.code)));
     tr.appendChild(cell(DB.market,cellText(r.name)));
@@ -940,7 +1269,7 @@ function renderGrowth(){
   tb.innerHTML='';
   if(!rows.length){ emptyRow(tb,13,DB.growth); return; }
   for(i=0;i<rows.length;i++){
-    r=rows[i]; tr=document.createElement('tr');
+    r=rows[i]; tr=document.createElement('tr'); tr.setAttribute('data-dw-code',String(r.code));
     tr.appendChild(cell(DB.growth,String(i+1)));
     tr.appendChild(cell(DB.growth,cellText(r.code)));
     tr.appendChild(cell(DB.growth,cellText(r.name)));
@@ -968,7 +1297,7 @@ function renderCompare(){
   tb.innerHTML='';
   if(!rows.length){ emptyRow(tb,17,DB.compare); renderCompareBox(rows); return; }
   for(i=0;i<rows.length;i++){
-    r=rows[i]; tr=document.createElement('tr');
+    r=rows[i]; tr=document.createElement('tr'); tr.setAttribute('data-dw-code',String(r.code));
     var code=String(r.code);
     if(SELECTED_COMPARE[code]) tr.className='hl';
     var cb=document.createElement('input');
@@ -1060,7 +1389,7 @@ function renderWatch(){
     return;
   }
   for(i=0;i<rows.length;i++){
-    r=rows[i]; tr=document.createElement('tr');
+    r=rows[i]; tr=document.createElement('tr'); tr.setAttribute('data-dw-code',String(r.code));
     tr.appendChild(cell(DB.watch,cellText(r.code)));
     tr.appendChild(cell(DB.watch,cellText(r.name)));
     tr.appendChild(cell(DB.watch,cellText(r.chain)));
@@ -1398,7 +1727,7 @@ function bindEvents(){
   var links=$('topnav').querySelectorAll('a');
   for(i=0;i<links.length;i++){
     (function(a){
-      a.addEventListener('click',function(){ ACTIVE=a.getAttribute('data-section'); setActiveNav(ACTIVE); refreshSortOptions(); });
+      a.addEventListener('click',function(e){ viewSelect(a.getAttribute('data-section'), e); });
     })(links[i]);
   }
   $('f-chain').addEventListener('change',function(){ FILTER.chain=this.value; refreshLinkOptions(); FILTER.link=$('f-link').value; renderAll(); });
@@ -1441,12 +1770,927 @@ function bindEvents(){
   }
 }
 
+/* =========================================================
+   v1.1 零基础引导层（TASK-0086）
+   纯前端、localStorage、只读 SNAPSHOT.market，不改数据层
+   ========================================================= */
+var OB_KEY = 'arr_beginner_profile';
+function obGet(){ try { return JSON.parse(localStorage.getItem(OB_KEY)||'null'); } catch(e){ return null; } }
+function obSet(v){ try { localStorage.setItem(OB_KEY, JSON.stringify(v)); } catch(e){} }
+function obFmtYi(n){
+  if(typeof n !== 'number' || isNaN(n)) return '—';
+  return (n/1e8).toFixed(1) + ' 亿';
+}
+function obRenderStarter(){
+  var grid = document.getElementById('ob-starter-grid');
+  if(!grid || !SNAPSHOT || !SNAPSHOT.market) return;
+  var arr = SNAPSHOT.market.slice().filter(function(x){ return typeof x.netProfit === 'number'; })
+    .sort(function(a,b){ return b.netProfit - a.netProfit; }).slice(0,5);
+  var html = '';
+  for(var i=0;i<arr.length;i++){
+    var c = arr[i], yoy = c.netProfitYoy;
+    var cls = (typeof yoy === 'number') ? (yoy>0?'up':(yoy<0?'down':'flat')) : 'flat';
+    var yoyTxt = (typeof yoy === 'number') ? ((yoy>0?'+':'')+yoy.toFixed(1)+'%') : '待填';
+    html += '<div class="starter-item"><div class="nm">'+c.name+'</div><div class="cd">'+c.code+'</div>'
+         + '<div class="np">'+obFmtYi(c.netProfit)+'</div><div class="cd '+cls+'">同比 '+yoyTxt+'</div></div>';
+  }
+  grid.innerHTML = html;
+}
+function obApplyMode(){
+  var p = obGet();
+  var beginner = !p || p.mode === 'beginner';
+  document.body.classList.toggle('beginner-mode', beginner);
+  var reset = document.getElementById('ob-reset');
+  if(reset) reset.style.display = (p && p.mode === 'beginner') ? '' : 'none';
+}
+function obInit(){
+  obRenderStarter();
+  obApplyMode();
+  var p = obGet();
+  if(p && p.mode === 'beginner' && p.level){
+    var r = document.getElementById('ob-result');
+    if(r){ r.innerHTML = obAdvice(p.score, p.level); r.className = 'result show'; }
+    var q = document.getElementById('ob-quiz'); if(q) q.classList.remove('open');
+  }
+  var start = document.getElementById('ob-start');
+  if(start) start.addEventListener('click', function(){
+    var q = document.getElementById('ob-quiz'); if(q) q.classList.add('open');
+    this.style.display = 'none';
+  });
+  var skip = document.getElementById('ob-skip');
+  if(skip) skip.addEventListener('click', function(){
+    obSet({mode:'full', date:new Date().toISOString().slice(0,10)});
+    document.body.classList.remove('beginner-mode');
+  });
+  var reset = document.getElementById('ob-reset');
+  if(reset) reset.addEventListener('click', function(){
+    obSet(null); obApplyMode();
+    var q = document.getElementById('ob-quiz'); if(q){ q.classList.remove('open'); var rr=q.querySelectorAll('input'); for(var i=0;i<rr.length;i++) rr[i].checked=false; }
+    var r = document.getElementById('ob-result'); if(r){ r.className='result'; r.innerHTML=''; }
+    var s = document.getElementById('ob-start'); if(s) s.style.display='';
+    this.style.display='none';
+  });
+  var submit = document.getElementById('ob-submit');
+  if(submit) submit.addEventListener('click', function(){
+    var score = 0, answered = 0, ok = true;
+    for(var i=1;i<=5;i++){
+      var sel = document.querySelector('input[name="q'+i+'"]:checked');
+      if(!sel){ ok = false; break; }
+      answered++; score += parseInt(sel.value,10);
+    }
+    var r = document.getElementById('ob-result');
+    if(!ok){ r.innerHTML='还有 '+(5-answered)+' 题没作答，请答完再看建议。'; r.className='result show'; r.style.background='#fff6e6'; r.style.borderColor='#f0dcae'; r.style.color='#a86a00'; return; }
+    r.style.background=''; r.style.borderColor=''; r.style.color='';
+    var level = score>=4 ? '有基础' : (score>=2 ? '入门' : '零基础');
+    obSet({mode:'beginner', score:score, level:level, date:new Date().toISOString().slice(0,10)});
+    r.innerHTML = obAdvice(score, level); r.className='result show';
+    var s = document.getElementById('ob-start'); if(s) s.style.display='none';
+    var rs = document.getElementById('ob-reset'); if(rs) rs.style.display='';
+    document.body.classList.add('beginner-mode');
+  });
+}
+function obAdvice(score, level){
+  var head = '答对 <b>'+score+'/5</b> 题，你在「'+level+'」这一档。';
+  var body = {
+    '零基础': '建议先看下面「今天读 1 家」，只用看懂<b>归母净利润</b>这一列；然后按路线图进入 v2.0 概念卡学术语。',
+    '入门': '你已认识核心指标。建议点「跳过引导」进入六板块，先看<b>② 产业链环节赚钱榜</b>找最赚钱的环节，再用<b>④ 勾选对比</b>比两家公司。',
+    '有基础': '可以直接进六板块了。留意<b>口径</b>：公司 ROE 是半年度未年化、行业 ROE 是 TTM，两者别直接比大小。'
+  }[level] || '';
+  return head + '<br>' + body + '<br><span style="font-size:12px;color:#5a6a80;">本结果仅存本机浏览器，不上传、不构成投资建议。</span>';
+}
+
+/* =========================================================
+   v1.2 视图化（TASK-0088）
+   Tab 单板块 / 全景展开 / KPI 折叠 / 筛选收起，localStorage 记忆
+   纯前端、不动 SNAPSHOT 与渲染逻辑
+   ========================================================= */
+var VIEW_KEY = 'arr_view_state';
+var VIEW_SECTION_ID = { market:'s1', chain:'s2', growth:'s3', compare:'s4', watch:'s5', macro:'s6' };
+var VIEW_SECTION_NAME = { market:'全市场总榜', chain:'产业链环节赚钱榜', growth:'双增公司榜', compare:'产业链内公司对比', watch:'业绩预告/观察区', macro:'宏观行业对照' };
+function viewGet(){
+  try { return JSON.parse(localStorage.getItem(VIEW_KEY)||'null'); } catch(e){ return null; }
+}
+function viewSave(){
+  try { localStorage.setItem(VIEW_KEY, JSON.stringify(viewState)); } catch(e){}
+}
+var viewState = viewGet() || { mode:'tab', active:'market', kpi:false, filter:false };
+function viewApplyTab(section){
+  var secs=document.querySelectorAll('section.card[id^=s]'), i;
+  var id=VIEW_SECTION_ID[section]||'s1';
+  for(i=0;i<secs.length;i++) secs[i].classList.toggle('tab-on', secs[i].id===id);
+  var hint=$('view-hint');
+  if(hint) hint.textContent='当前板块：'+(VIEW_SECTION_NAME[section]||section);
+}
+function viewApply(){
+  document.body.classList.toggle('tab-mode', viewState.mode==='tab');
+  document.body.classList.toggle('kpi-expanded', !!viewState.kpi);
+  var gb=$('globalbar'); if(gb) gb.classList.toggle('folded', !viewState.filter);
+  var bt=$('view-mode-tab'), bp=$('view-mode-pano'), bk=$('view-kpi-toggle'), ft=$('filter-toggle');
+  if(bt) bt.className='vb'+(viewState.mode==='tab'?' on':'');
+  if(bp) bp.className='vb'+(viewState.mode==='pano'?' on':'');
+  if(bk) bk.className='vb'+(viewState.kpi?' on':'');
+  if(ft) ft.textContent=viewState.filter?'收起筛选 ▴':'展开筛选 ▾';
+  if(viewState.mode==='tab') viewApplyTab(viewState.active||'market');
+  else {
+    var secs=document.querySelectorAll('section.card[id^=s]'), i;
+    for(i=0;i<secs.length;i++) secs[i].classList.remove('tab-on');
+  }
+}
+function viewSelect(section, ev){
+  ACTIVE=section;
+  setActiveNav(section);
+  refreshSortOptions();
+  if(viewState.mode==='tab' && ev) ev.preventDefault();
+  viewApplyTab(section);
+  viewState.active=section;
+  viewSave();
+}
+function viewInit(){
+  viewApply();
+  var bt=$('view-mode-tab'), bp=$('view-mode-pano'), bk=$('view-kpi-toggle'), ft=$('filter-toggle');
+  if(bt) bt.addEventListener('click',function(){ viewState.mode='tab'; viewSave(); viewApply(); });
+  if(bp) bp.addEventListener('click',function(){ viewState.mode='pano'; viewSave(); viewApply(); window.scrollTo(0,0); });
+  if(bk) bk.addEventListener('click',function(){ viewState.kpi=!viewState.kpi; viewSave(); viewApply(); });
+  if(ft) ft.addEventListener('click',function(){ viewState.filter=!viewState.filter; viewSave(); viewApply(); });
+}
+
+/* =========================================================
+   v1.3 公司详情侧滑抽屉（TASK-0089）
+   只读 DATA 内存表，不改数据/渲染/筛选链路
+   ========================================================= */
+var DW_SECTIONS = { market:'全市场总榜', growth:'双增公司榜', compare:'产业链内公司对比', watch:'业绩预告/观察区' };
+var dwLastFocus = null;
+function dwVal(v, fmt){
+  if(v===null||v===undefined||v===''||String(v)==='待填') return '<span style="color:#8894a6;">待填</span>';
+  if(fmt==='money') return fmtMoney(v);
+  if(fmt==='pct') return fmtPct(v);
+  if(fmt==='num2') return fmtNum(v,2)+'%';
+  return esc(v);
+}
+function dwFind(code, prefer){
+  var order=[], k;
+  if(prefer && has(DW_SECTIONS,prefer)) order.push(prefer);
+  for(k in DW_SECTIONS) if(has(DW_SECTIONS,k) && order.indexOf(k)<0) order.push(k);
+  for(var j=0;j<order.length;j++){
+    var arr=DATA[order[j]]||[];
+    for(var i=0;i<arr.length;i++) if(String(arr[i].code)===code) return { row:arr[i], section:order[j] };
+  }
+  return null;
+}
+function drawerOpen(code, prefer){
+  var found=dwFind(code, prefer), box=$('company-drawer'), body=$('dw-body');
+  if(!found){ body.innerHTML='<div class="dw-note">未找到该公司数据（可能已被筛选或数据未加载）。</div>'; }
+  else {
+    var r=found.row, sec=found.section;
+    $('dw-title').textContent=(r.name||code)+'（'+code+'）';
+    $('dw-sub').innerHTML='来源板块：'+esc(DW_SECTIONS[sec])+'　·　口径：2026H1 累计快照（非单季、非年化）';
+    var id='<div class="dw-sec"><h4>身份与归属</h4><div class="dw-id">'+
+      '<span>代码 '+esc(r.code||'待填')+'</span><span>产业链 '+esc(r.chain||'待填')+'</span>'+
+      '<span>环节 '+esc(r.link||'待填')+'</span><span>申万行业 '+esc(r.swIndustry||'待填')+'</span></div></div>';
+    var fin='<div class="dw-sec"><h4>核心财务指标（2026H1 累计）</h4><div class="dw-kv">'+
+      '<div class="k">营业总收入</div><div class="v">'+dwVal(r.revenue,'money')+'</div>'+
+      '<div class="k">营收同比</div><div class="v">'+dwVal(r.revenueYoy,'pct')+'</div>'+
+      '<div class="k">归母净利润</div><div class="v">'+dwVal(r.netProfit,'money')+'</div>'+
+      '<div class="k">净利同比</div><div class="v">'+dwVal(r.netProfitYoy,'pct')+'</div>'+
+      '<div class="k">扣非归母净利</div><div class="v">'+dwVal(r.deductNetProfit,'money')+'</div>'+
+      '<div class="k">经营活动现金流净额</div><div class="v">'+dwVal(r.ocf,'money')+'</div>'+
+      '<div class="k">ROE（加权 · 未年化）</div><div class="v">'+dwVal(r.roe,'num2')+'</div>'+
+      '<div class="k">销售毛利率</div><div class="v">'+dwVal(r.grossMargin,'num2')+'</div>'+
+      '<div class="k">资产负债率</div><div class="v">'+dwVal(r.debtToAssetRatio,'num2')+'</div>'+
+      '</div></div>';
+    var extra='';
+    if(sec==='watch'){
+      extra='<div class="dw-sec"><h4>预告 / 观察信息</h4><div class="dw-kv">'+
+        '<div class="k">预告类型</div><div class="v">'+dwVal(r.forecastType)+'</div>'+
+        '<div class="k">披露状态</div><div class="v">'+dwVal(r.discloseStatus)+'</div>'+
+        '<div class="k">计划披露日</div><div class="v">'+dwVal(r.scheduledDate)+'</div>'+
+        '<div class="k">是否转正入榜</div><div class="v">'+(boolTrue(r.enteredOfficial)?'已转正入榜':'观察中')+'</div>'+
+        '</div></div>';
+    }
+    if(sec==='compare'){
+      extra='<div class="dw-sec"><h4>行情快照（盘中 · 与财务口径不同）</h4><div class="dw-kv">'+
+        '<div class="k">最新价</div><div class="v">'+dwVal(r.price,'num2')+'</div>'+
+        '<div class="k">涨跌幅</div><div class="v">'+dwVal(r.changePercent,'pct')+'</div>'+
+        '<div class="k">行情日期</div><div class="v">'+dwVal(r.quoteDate)+'</div>'+
+        '</div><div class="dw-note">行情为盘中快照，与 2026H1 财务累计口径不同，不可混算；缺失一律显示「待填」。</div></div>';
+    }
+    var note='<div class="dw-sec"><h4>数据来源与口径</h4><div class="dw-note">'+
+      '来源：'+esc(r.source||'待填')+'　·　数据时点：'+esc(r.asOf||'待填')+
+      '<br>本档案直接取自分析台内置快照，字段缺失显示「待填」，不以 0 冒充。金额单位按原表换算为亿元；同比为百分比。仅为数据查看，不构成投资建议。</div></div>';
+    var jump='<button class="dw-jump" id="dw-jump" type="button">在全市场总榜中定位</button>';
+    body.innerHTML=id+fin+extra+note+jump;
+    if(typeof CompanyStory!=='undefined'&&CompanyStory.mount) CompanyStory.mount(r,sec,code);
+    var jb=$('dw-jump');
+    if(jb) jb.addEventListener('click',function(){
+      if(viewState.mode==='pano'){ viewState.mode='tab'; viewSave(); viewApply(); }
+      viewSelect('market',null); drawerClose();
+    });
+  }
+  dwLastFocus=document.activeElement;
+  $('drawer-mask').classList.add('open');
+  box.classList.add('open');
+  box.focus();
+  if(found&&typeof DailySystem!=='undefined') DailySystem.mark('read');
+}
+function drawerClose(){
+  $('drawer-mask').classList.remove('open');
+  $('company-drawer').classList.remove('open');
+  if(dwLastFocus&&dwLastFocus.focus) dwLastFocus.focus();
+}
+function drawerInit(){
+  $('drawer-mask').addEventListener('click',drawerClose);
+  $('dw-close').addEventListener('click',drawerClose);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') drawerClose(); });
+  ['market','growth','compare','watch'].forEach(function(k){
+    var tbl=$('t-'+k);
+    if(!tbl) return;
+    tbl.addEventListener('click',function(e){
+      var tr=e.target.closest('tr[data-dw-code]');
+      if(!tr) return;
+      if(e.target.closest('.chk')) return;
+      drawerOpen(tr.getAttribute('data-dw-code'), k);
+    });
+  });
+}
+
+/* ============================================================
+   v2.0 财报语言（TASK-0091）：概念卡 + SM-2 复习（独立 IIFE，不碰既有链路）
+   口径遵循 CONTRACT：营收=营业总收入、ROE 半年度未年化、毛利率=(营收−营业成本)/营收、金融类不适用
+   ============================================================ */
+var CONCEPTS = (function(){
+  function cNum(v,d){ d=(d===undefined)?2:d; return (typeof v==='number'&&isFinite(v))?v.toFixed(d):'—/待填'; }
+  function byCode(code){ for(var i=0;i<DATA.market.length;i++) if(String(DATA.market[i].code)===String(code)) return DATA.market[i]; return null; }
+  function firstWith(field){ for(var i=0;i<DATA.market.length;i++){ var v=DATA.market[i][field]; if(typeof v==='number'&&isFinite(v)) return DATA.market[i]; } return null; }
+  function src(r){ return '（来源：SNAPSHOT.market '+(r?r.code:'')+'，asOf '+(r?r.asOf:'2026-11-18')+'，2026H1 累计快照）'; }
+  function exWith(field, phrase, d){
+    var r=firstWith(field);
+    if(!r) return '本快照该字段暂无可用示例，按「不编造」原则留白。';
+    return '<b>'+esc(r.name)+'（'+esc(r.code)+'）</b> '+phrase.replace('{v}',cNum(r[field],d))+src(r);
+  }
+  var cards=[
+    {id:'np',term:'归母净利润',lv:'B',def:'公司这半年赚的钱里，真正属于母公司股东的那部分。看一家公司「到底赚没赚钱」，先看它。',
+     ex:function(){var r=byCode('600519');return '<b>贵州茅台（600519）</b> 2026H1 归母净利润 '+cNum(r&&r.netProfit/1e8)+' 亿元，即归属母公司股东的利润'+src(r);},
+     quiz:[{q:'归母净利润主要回答哪个问题？',o:[['公司这期属于股东赚了多少',1],['公司今天股价涨多少',0]],fb:'归母净利润=归属母公司股东的净利润，衡量「赚没赚钱」。'},
+           {q:'本工具「净利」一列用的是哪个口径？',o:[['归母净利润',1],['利润总额',0]],fb:'分析台口径为归母净利润（见 CONTRACT）。'}]},
+    {id:'rev',term:'营业收入（营业总收入）',lv:'B',def:'公司卖货、提供服务半年收到的总收入。本工具用的是「营业总收入」——比窄口径的「营业收入」多含其他业务收入。',
+     ex:function(){var r=byCode('601138');return '<b>工业富联（601138）</b> 2026H1 营业总收入 '+cNum(r&&r.revenue/1e8)+' 亿元；口径为营业总收入'+src(r);},
+     quiz:[{q:'本工具「营收」指？',o:[['营业总收入（含其他业务收入）',1],['营业收入（窄口径）',0]],fb:'CONTRACT 明确：营收=营业总收入。'},
+           {q:'营收增长一定等同于更赚钱吗？',o:[['不一定，还要看成本和费用',1],['一定，营收涨就赚钱',0]],fb:'营收是收入端；利润要看毛利率、费用等，不能画等号。'}]},
+    {id:'gm',term:'毛利率',lv:'B',def:'（营业收入−营业成本）/营业收入。每卖 100 元，扣掉直接成本后剩下的「毛利空间」。越高通常说明产品本身越有定价权。金融类不适用。',
+     ex:function(){var r=byCode('600519');return '<b>贵州茅台（600519）</b> 2026H1 毛利率 '+cNum(r&&r.grossMargin)+'%，即每 100 元收入约剩 '+cNum(r&&r.grossMargin)+' 元毛利'+src(r);},
+     quiz:[{q:'毛利率下降通常说明什么？',o:[['产品本身赚钱空间变小',1],['公司一定亏损',0]],fb:'毛利率降=毛利空间收窄，不等于亏损（还要看费用）。'},
+           {q:'一家银行的毛利率在本工具里为何常为空？',o:[['金融类不适用该口径',1],['银行不赚钱',0]],fb:'CONTRACT：金融类毛利率不适用，留空不填 0。'}]},
+    {id:'roe',term:'ROE 净资产收益率',lv:'B',def:'净利润/净资产，股东每投 100 元半年赚回多少。本工具公司级 ROE 是加权平均、半年度未年化，不能和行业 TTM ROE 直接比大小。',
+     ex:function(){var r=byCode('300750');return '<b>宁德时代（300750）</b> 2026H1 ROE '+cNum(r&&r.roe)+'%（半年度未年化）'+src(r);},
+     quiz:[{q:'ROE 衡量什么？',o:[['用股东的钱赚钱的效率',1],['公司有多少员工',0]],fb:'ROE=净利润/净资产，衡量股东资金的使用效率。'},
+           {q:'公司 ROE（半年度未年化）能和行业 ROE（TTM）直接比吗？',o:[['不能，口径不同',1],['能，都是 ROE',0]],fb:'半年度未年化 vs TTM 滚动12个月，口径不同不可直接比。'}]},
+    {id:'ocf',term:'经营活动现金流净额',lv:'B',def:'主业真正收到、可自由支配的现金净额。利润是「算出来的」，现金流是「收进来的」——两者差距能提示利润质量。',
+     ex:function(){var r=byCode('601138');return '<b>工业富联（601138）</b> 2026H1 经营活动现金流净额 '+cNum(r&&r.ocf/1e8)+' 亿元'+src(r);},
+     quiz:[{q:'经营现金流主要看什么？',o:[['卖货真正收到、能支配的现金',1],['账面上算出来的利润',0]],fb:'现金流看「收到的钱」，净利润看「算出的钱」。'},
+           {q:'净利润高但经营现金流长期为负，值得警惕吗？',o:[['值得，利润可能没变成现金',1],['完全不用管',0]],fb:'这是利润质量的常见观察点（教学示意，非买卖建议）。'}]},
+    {id:'dar',term:'资产负债率',lv:'B',def:'总负债/总资产。每 100 元资产里有多少是借来的。高杠杆放大收益也放大风险，不同行业合理区间不同。',
+     ex:function(){var r=byCode('600519');return '<b>贵州茅台（600519）</b> 2026H1 资产负债率 '+cNum(r&&r.debtToAssetRatio)+'%' +src(r);},
+     quiz:[{q:'资产负债率 70% 意味着？',o:[['资产中约 70% 由负债形成',1],['公司有 70% 现金',0]],fb:'负债率=负债/资产，反映杠杆水平。'},
+           {q:'负债率越高越好吗？',o:[['不一定，行业差异大且放大风险',1],['越高越好',0]],fb:'不同商业模式合理区间不同，须结合行业看。'}]},
+    {id:'deduct',term:'扣非净利润',lv:'A',def:'扣除非经常性损益后的净利润，剔除卖资产、政府补贴等偶然项目，更接近主业真实赚钱能力。',
+     ex:function(){return exWith('deductNetProfit','2026H1 扣非净利润 {v} 亿元，剔除非经常性项目后的主业利润');},
+     quiz:[{q:'扣非净利润相比净利润？',o:[['剔除偶然项目，更看主业',1],['一定比净利润高',0]],fb:'扣非=净利润−非经常性损益，未必更高。'},
+           {q:'净利润主要靠卖资产撑起，看哪个更实在？',o:[['扣非净利润',1],['净利润',0]],fb:'这种情形下扣非更能反映主业。'}]},
+    {id:'revyoy',term:'营收同比',lv:'A',def:'本期营业收入与去年同期相比的增减。看公司是扩张还是收缩。本快照仅部分公司有同比数据，缺失显示「待填」。',
+     ex:function(){return exWith('revenueYoy','2026H1 营收同比 {v}%（有同比数据的样本公司）');},
+     quiz:[{q:'营收同比 +20% 表示？',o:[['比去年同期多 20%',1],['比去年全年多 20%',0]],fb:'同比=与去年同期比，不是比去年全年。'},
+           {q:'本工具里同比列显示「待填」是什么意思？',o:[['数据源缺该字段，不编造',1],['同比增长为 0',0]],fb:'待填=缺失，绝非 0（CONTRACT 不编造原则）。'}]},
+    {id:'npyoy',term:'净利同比',lv:'A',def:'本期归母净利润与去年同期相比的增减。比营收同比波动更大，因为成本、费用、一次性项目都会放大它。',
+     ex:function(){return exWith('netProfitYoy','2026H1 归母净利同比 {v}%（有同比数据的样本公司）');},
+     quiz:[{q:'净利同比通常比营收同比波动更大，因为？',o:[['成本和一次性项目会放大利润变化',1],['利润表比收入表短',0]],fb:'利润受多重因素影响，弹性大于收入。'},
+           {q:'净利同比为负代表？',o:[['比去年同期少赚',1],['公司一定资不抵债',0]],fb:'负同比=利润同比下降，不等于资不抵债。'}]},
+    {id:'netmargin',term:'净利率',lv:'A',def:'净利润/营业收入。每 100 元收入最终留下多少净利。与毛利率搭配看，能分辨「毛利高但费用吞掉」的情况。',
+     ex:function(){var r=byCode('601138');var nm=(r&&isNum(r.netProfit)&&isNum(r.revenue))?r.netProfit/r.revenue*100:null;return '<b>工业富联（601138）</b> 净利率约 '+cNum(nm)+'%（由归母净利/营业总收入计算）'+src(r);},
+     quiz:[{q:'净利率比毛利率？',o:[['更低，因为扣了费用税费',1],['一定更高',0]],fb:'净利率=净利润/收入，毛利还要扣费用税费才到净利。'},
+           {q:'毛利率高、净利率低，可能说明？',o:[['期间费用较高',1],['公司一定造假',0]],fb:'费用吞噬毛利是常见原因，不能据此断定造假。'}]},
+    {id:'chain',term:'产业链与环节',lv:'A',def:'一条产业链是「从原材料到最终产品」的一串环节。看公司先定位它在哪一环——不同环节赚钱逻辑完全不同。',
+     ex:function(){var r=byCode('601138');return '<b>工业富联（601138）</b> 在本快照归入「'+esc(r&&r.chain||'AI算力')+'」产业链；同链还有存储、光模块、晶圆制造等环节'+src(r);},
+     quiz:[{q:'看一家公司先定位什么？',o:[['它在产业链的哪个环节',1],['它股价多少',0]],fb:'环节决定商业模式，是理解的起点。'},
+           {q:'同一产业链不同环节赚钱逻辑？',o:[['差别很大',1],['完全一样',0]],fb:'上下游议价能力、资本开支、周期都不同。'}]},
+    {id:'profitsum',term:'环节净利合计',lv:'A',def:'把同一环节内样本公司的归母净利润加总，看这条链上「哪个环节最赚钱」。注意是样本口径，不是全市场。',
+     ex:function(){var r=DATA.chain.slice().sort(function(a,b){return (b.netProfitSum||0)-(a.netProfitSum||0);})[0];return '<b>'+esc(r.chain)+'·'+esc(r.link)+'</b> 环节样本净利合计 '+cNum((r.netProfitSum||0)/1e8)+' 亿元，为榜内最高（来源：SNAPSHOT.chain，asOf '+r.asOf+'）';},
+     quiz:[{q:'环节净利合计是？',o:[['样本内该环节公司净利之和',1],['全市场该环节利润',0]],fb:'是样本池口径，不代表全市场。'},
+           {q:'某环节净利合计为负说明？',o:[['样本内该环节整体亏损',1],['数据错误',0]],fb:'如光伏硅料硅片环节本快照整体亏损，如实呈现。'}]},
+    {id:'caliber',term:'口径：TTM 与半年度未年化',lv:'A',def:'TTM=滚动最近 12 个月；半年度未年化=只算半年、不乘 2。两者数值不可直接比大小——这是读财报最常踩的坑。',
+     ex:function(){return '<b>公司级 ROE</b> 为加权平均·半年度未年化；<b>行业级 ROE</b> 多为 TTM 滚动12个月（来源：SNAPSHOT.market / macro 口径标注）。两者不可混排比较。';},
+     quiz:[{q:'半年度 ROE 与 TTM ROE 能直接比大小吗？',o:[['不能，口径不同',1],['能',0]],fb:'必须统一口径再比。'},
+           {q:'TTM 指？',o:[['滚动最近 12 个月',1],['自然年度全年',0]],fb:'TTM=Trailing Twelve Months，滚动12个月。'}]},
+    {id:'sample',term:'样本池与排名',lv:'A',def:'本工具的「榜单」基于 67 家龙头样本，不是 A 股全市场；双增榜另有独立样本池。看「占比/排名」先问「分母是谁」。',
+     ex:function(){return '总榜样本 '+DATA.market.length+' 家、双增池 '+DATA.growth.length+' 家，两者样本池不同（来源：SNAPSHOT.market / growth）。';},
+     quiz:[{q:'本工具榜单覆盖？',o:[['龙头样本，非全市场',1],['全部 A 股',0]],fb:'样本口径，防「全市场」错觉。'},
+           {q:'看到「排名第一」应先确认？',o:[['在什么样本池里排的',1],['股价多少',0]],fb:'排名须绑定样本池才有意义。'}]},
+    {id:'disclose',term:'披露日与数据时点',lv:'A',def:'asOf 是数据整理日（快照时点），discloseDate 是公司财报披露日。财报披露有滞后，你看到的永远是历史快照。',
+     ex:function(){var r=byCode('600519');return '<b>贵州茅台（600519）</b> 披露日 '+esc(r&&r.discloseDate||'待填')+'；分析台数据时点 asOf 2026-11-18'+src(r);},
+     quiz:[{q:'分析台的数据是？',o:[['历史快照，披露有滞后',1],['实时行情',0]],fb:'这是静态快照，不是实时数据。'},
+           {q:'asOf 与 discloseDate？',o:[['整理日 vs 公司披露日，不同',1],['是同一天',0]],fb:'两者含义不同，不能混为一谈。'}]},
+    {id:'forecast',term:'业绩预告',lv:'A',def:'公司正式财报前对业绩区间的事先披露（预增/预减等）。是预计，不是最终结果；观察区单列，不与正式榜混算。',
+     ex:function(){var r=DATA.watch.filter(function(x){return x.forecastType;})[0];return r?'<b>'+esc(r.name)+'（'+esc(r.code)+'）</b> 预告类型「'+esc(r.forecastType)+'」，为预计区间非最终业绩（来源：SNAPSHOT.watch）':'本快照暂无预告类型示例，按不编造原则留白。';},
+     quiz:[{q:'业绩预告是？',o:[['预计区间，非最终结果',1],['审计后的确定数字',0]],fb:'预告是先期估计，正式财报为准。'},
+           {q:'观察区公司能直接和正式榜比净利吗？',o:[['不能，口径不同要分开',1],['能，都是净利',0]],fb:'预告区间与正式净利不可混算。'}]},
+    {id:'quote',term:'行情快照（观察性数据）',lv:'A',def:'最新价/涨跌幅/资金流等带交易日 quoteDate 的观察数据，与半年报财务口径分开。本工具只做客观摘要，不预测涨跌、不给买卖点。',
+     ex:function(){var r=DATA.compare.filter(function(x){return x.price;})[0];return r?'<b>'+esc(r.name)+'（'+esc(r.code)+'）</b> 行情快照含最新价、涨跌幅，交易日 '+esc(r.quoteDate||'待填')+'，与 asOf 2026-11-18 区分（来源：SNAPSHOT.compare）':'本快照暂无行情示例。';},
+     quiz:[{q:'行情快照与半年报财务数据？',o:[['口径不同，分开看',1],['可以混在一起算',0]],fb:'行情带交易日、财报带报告期，不可混算。'},
+           {q:'本工具对行情的态度？',o:[['客观摘要，不预测不荐股',1],['给买卖点',0]],fb:'守住学习定位与合规，不做买卖建议。'}]},
+    {id:'moat',term:'护城河（定性判断）',lv:'A',def:'让公司长期守住利润的结构性优势：品牌、成本、网络效应、牌照等。财报里没有「护城河」这一行，要结合毛利率、ROE 稳定性等信号推断，属定性判断。',
+     ex:function(){return '<b>观察思路</b>：毛利率长期高于同业 + ROE 稳定 = 可能有护城河信号；但单一半年快照不足以定论，需看多年（教学示意，非投资建议）。';},
+     quiz:[{q:'财报里有「护城河」这个科目吗？',o:[['没有，需结合多指标推断',1],['有，第 8 行',0]],fb:'护城河是定性判断，不是报表科目。'},
+           {q:'单期高毛利率能证明护城河吗？',o:[['不能，需看持续性',1],['能，一次就够',0]],fb:'要看多年稳定性与同业对比。'}]},
+    {id:'sw',term:'申万行业分类',lv:'A',def:'申万行业是把公司按主营业务贴上的标准行业标签，用来把同类公司放在一起比较。它和「产业链环节」是两套视角：前者是分类标准，后者是分析框架。',
+     ex:function(){var r=byCode('300750');return '<b>宁德时代（300750）</b> 本快照申万行业「'+esc(r&&r.swIndustry||'待填')+'」，产业链归「'+esc(r&&r.chain||'待填')+'」——两种视角各有用途'+src(r);},
+     quiz:[{q:'申万行业与产业链环节是？',o:[['两套不同视角的分类',1],['完全一回事',0]],fb:'申万行业是分类标准，产业链是分析框架。'},
+           {q:'行业分类主要用来？',o:[['找同类公司做对比',1],['预测股价',0]],fb:'分类服务于可比性，不预测涨跌。'}]},
+    {id:'goodwill',term:'商誉（本快照无字段）',lv:'A',def:'收购别人时付出的、超过对方净资产公允价值的溢价，记为商誉。若被收购方业绩不及预期，可能计提减值、冲击利润。本快照无该字段，按「不编造」原则不给数字。',
+     ex:function(){return 'SNAPSHOT.market 未收录商誉字段，按不编造原则不给示例数字。读真实年报时可在资产负债表「非流动资产」项下找「商誉」，并看附注减值测试（教学示意，非投资建议）。';},
+     quiz:[{q:'商誉通常怎么形成？',o:[['收购溢价',1],['自建厂房',0]],fb:'商誉=收购对价−被收购方可辨认净资产公允价值。'},
+           {q:'商誉减值对利润的影响？',o:[['可能大幅冲击当期利润',1],['完全没有影响',0]],fb:'减值计入当期损益，会直接减少利润。'}]},
+    {id:'pe',term:'市盈率 PE（本快照无法计算）',lv:'A',def:'市值/归母净利润，也可写作股价/每股收益。可理解为「按当前利润水平，多少年回本」的粗略尺子；不同行业合理区间差别极大，亏损时没有意义。本快照无总市值与每股收益字段，按不编造原则不给数字。',
+     ex:function(){return 'SNAPSHOT.market 未收录总市值与每股收益，无法计算 PE。读真实年报/行情页时，先确认「净利润用的是哪一期、是否年化、是否扣非」，否则 PE 不可比（教学示意，非投资建议）。';},
+     quiz:[{q:'不同行业能直接比 PE 高低吗？',o:[['不能，商业模式与增长不同',1],['能，数字越小越该买',0]],fb:'PE 受行业属性、增长预期、会计口径影响，不能单看数值下结论。'},
+           {q:'公司亏损时 PE 通常？',o:[['没有意义或为负',1],['一定很低',0]],fb:'分母为负或接近零时该指标失真，按不编造原则留白。'}]},
+    {id:'pb',term:'市净率 PB（本快照无法计算）',lv:'A',def:'市值/净资产，也可写作股价/每股净资产。衡量市场愿意为每 1 元账面净资产付多少钱；重资产行业与轻资产行业不可直接比。本快照无总市值与每股净资产字段，按不编造原则不给数字。',
+     ex:function(){return '本快照只有 ROE 等部分指标，没有总市值与每股净资产，无法计算 PB。读真实年报时可在资产负债表找「归属于母公司所有者权益」（教学示意，非投资建议）。';},
+     quiz:[{q:'PB 主要比较的是？',o:[['市值与账面净资产的关系',1],['公司今天涨不涨',0]],fb:'PB=市值/净资产，是估值观察指标，不预测涨跌。'},
+           {q:'本快照为什么不给 PB 数字？',o:[['缺字段，按不编造留白',1],['PB 不重要',0]],fb:'缺字段不编造是分析台的数据契约红线。'}]}
+  ];
+  return cards;
+})();
+
+var ConceptSystem=(function(){
+  var KEY='arr_concept_srs';
+  function get(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; } }
+  function save(s){ try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){} }
+  function level(){ try{ var p=JSON.parse(localStorage.getItem('arr_beginner_profile')||'{}'); return p.level||''; }catch(e){ return ''; } }
+  /* SM-2：移植 french-learner/backend/srs.py，四档评分 1-4 */
+  function schedule(rating,state){
+    state=state||{repetitions:0,ease_factor:2.5,interval_days:0};
+    var reps=state.repetitions|0,ease=+state.ease_factor||2.5,prev=state.interval_days|0,interval;
+    if(rating>=3){ reps++; interval=reps===1?1:(reps===2?6:Math.round(prev*ease)); }
+    else{ reps=0; interval=1; }
+    var q=rating;
+    ease=Math.max(1.3,ease+(0.1-(5-q)*(0.08+(5-q)*0.02)));
+    ease=Math.round(ease*100)/100;
+    var d=new Date(); d.setDate(d.getDate()+interval);
+    return {repetitions:reps,ease_factor:ease,interval_days:interval,due:d.toISOString().slice(0,10)};
+  }
+  function today(){ return new Date().toISOString().slice(0,10); }
+  function isDue(st){ return !st||!st.due||st.due<=today(); }
+  var showAdvanced=false, reviewMode=false, opened=false;
+  function allowed(c){ return c.lv==='B' || showAdvanced || level().indexOf('零')<0; }
+  function render(){
+    if(!opened) return;
+    var st=get(), lv=level(), grid=$('concept-grid'), list=CONCEPTS.filter(allowed);
+    if(reviewMode){ list=list.filter(function(c){ return isDue(st[c.id]); }); }
+    var html='';
+    for(var i=0;i<list.length;i++){
+      var c=list[i], s=st[c.id]||{}, due=isDue(s);
+      html+='<div class="ccard'+(due&&s.due?' due':'')+'" data-cid="'+c.id+'">';
+      html+='<div class="cc-top"><span class="cc-term">'+esc(c.term)+'</span><span class="cc-lv">'+(c.lv==='B'?'基础':'进阶')+'</span></div>';
+      html+='<div class="cc-def">'+c.def+'</div>';
+      html+='<div class="cc-ex">'+c.ex()+'</div>';
+      html+='<div class="cc-quiz">';
+      for(var j=0;j<c.quiz.length;j++){
+        var q=c.quiz[j];
+        html+='<div class="cc-q" data-qi="'+j+'"><span class="qlab">小测'+(j+1)+'</span>'+esc(q.q)+'</div>';
+        for(var k=0;k<q.o.length;k++) html+='<label class="cc-opt" data-qi="'+j+'" data-ok="'+q.o[k][1]+'">'+esc(q.o[k][0])+'</label>';
+      }
+      html+='<div class="cc-fb" data-fb></div></div>';
+      html+='<div class="cc-rate"><button data-rate="1" class="r1">再看看</button><button data-rate="2">有点难</button><button data-rate="3">记住啦</button><button data-rate="4" class="r4">太简单</button></div>';
+      html+='<div class="cc-meta">'+(s.due?('上次复习到期：'+s.due+' · 间隔 '+s.interval_days+' 天 · 熟练度 '+s.repetitions):'未复习（新卡）')+'</div>';
+      html+='<div class="cc-disclaimer">概念解释用大白话，不替代持牌投顾；举例为历史快照，非投资建议。</div>';
+      html+='</div>';
+    }
+    grid.innerHTML=html;
+    var empty=$('cp-empty');
+    if(list.length===0){ empty.style.display='block'; empty.textContent=reviewMode?'今天没有到期的卡片，明天再来 🌱（可点「全部概念卡」浏览）':'当前层级暂无卡片。'; }
+    else empty.style.display='none';
+    $('cp-lvtag').textContent='你的起点：'+(lv||'未定级')+(showAdvanced?' · 已展开进阶':'');
+    updateBadge();
+  }
+  function updateBadge(){
+    var st=get(),n=0;
+    for(var i=0;i<CONCEPTS.length;i++) if(allowed(CONCEPTS[i])&&isDue(st[CONCEPTS[i].id])) n++;
+    var b=$('cp-due-badge');
+    b.textContent='今日待复习 '+n+' 张';
+    b.className='cp-badge'+(n===0?' zero':'');
+    $('cp-note').innerHTML='共 '+CONCEPTS.length+' 张概念卡；按 v1.1 定级「'+(level()||'未定级')+'」推荐起点。'+
+      (level().indexOf('零')>=0&&!showAdvanced?' 零基础先看 6 张基础卡， '+('<button id="cp-advanced" class="ghost2" style="font-size:12px;padding:2px 8px;">展开进阶卡</button>'):'')+
+      '<br>评分规则：记得（记住啦/太简单）间隔递增 1→6→… 天；忘记（再看看/有点难）次日重现。状态只存本机浏览器。';
+    var adv=$('cp-advanced'); if(adv) adv.onclick=function(){ showAdvanced=true; render(); };
+  }
+  function init(){
+    var toggle=$('cp-toggle'); if(!toggle) return;
+    toggle.onclick=function(){
+      opened=true; reviewMode=false; showAdvanced=level().indexOf('零')<0;
+      var p=$('concept-panel'); p.style.display=p.style.display==='none'?'block':'none';
+      if(p.style.display==='block') render();
+    };
+    $('cp-review').onclick=function(){ opened=true; reviewMode=true; var p=$('concept-panel'); p.style.display='block'; render(); };
+    $('concept-grid').addEventListener('click',function(e){
+      var card=e.target.closest('.ccard'); if(!card) return;
+      var cid=card.getAttribute('data-cid');
+      var opt=e.target.closest('.cc-opt');
+      if(opt){
+        var qEl=opt.closest('.cc-q'), qi=qEl?+qEl.getAttribute('data-qi'):0;
+        var c=CONCEPTS.filter(function(x){return x.id===cid;})[0];
+        var opts=card.querySelectorAll('.cc-opt[data-qi="'+qi+'"]');
+        for(var i=0;i<opts.length;i++) opts[i].classList.remove('right','wrong');
+        var right=opt.getAttribute('data-ok')==='1';
+        opt.classList.add(right?'right':'wrong');
+        var fb=card.querySelector('[data-fb]');
+        fb.className='cc-fb show '+(right?'ok':'no');
+        fb.textContent=right?(c.quiz[qi].fb):('再看一眼：'+c.quiz[qi].fb);
+        return;
+      }
+      var rateBtn=e.target.closest('button[data-rate]');
+      if(rateBtn){
+        var rating=+rateBtn.getAttribute('data-rate'), st=get();
+        st[cid]=schedule(rating,st[cid]); save(st);
+        if(typeof DailySystem!=='undefined'){ DailySystem.mark('review'); DailySystem.bump('concept'); }
+        render();
+      }
+    });
+    updateBadge();
+  }
+  return {init:init,schedule:schedule,get:get};
+})();
+
+/* ============================================================
+   v2.2 看懂一个行业（TASK-0092）：上中下游地图 + 为什么赚钱 + checklist + 一页纸导出
+   商业模式文案为教学示意，净利/ROE/公司数均取 SNAPSHOT.chain 真实值，不改六表
+   ============================================================ */
+var IndustryMap=(function(){
+  /* 上中下游顺序 + 每环节赚钱逻辑（人工教学文案，非投资建议） */
+  var MAPS={
+    'AI算力':{
+      flow:[
+        {pos:'上游',links:['晶圆制造'],why:'重资产、高门槛，扩产周期长；赚的是产能与技术良机的钱。'},
+        {pos:'中游',links:['AI芯片','存储','PCB封测'],why:'设计与封装环节，吃技术溢价与供需弹性；存储本期样本盈利最厚。'},
+        {pos:'下游',links:['光模块','服务器整机'],why:'贴近需求端，走量为主；整机营收大但净利率通常偏薄，靠周转取胜。'}
+      ]
+    },
+    '新能源汽车':{
+      flow:[
+        {pos:'上游',links:['上游材料'],why:'锂电材料受资源价格周期影响大，价格涨跌直接改变利润。'},
+        {pos:'中游',links:['动力电池电芯'],why:'规模效应强、龙头集中；本期样本净利合计居该链首位。'}
+      ]
+    },
+    '光伏':{
+      flow:[
+        {pos:'上游',links:['硅料硅片'],why:'产能过剩与价格战本快照致样本整体亏损，周期性强。'},
+        {pos:'中游',links:['电池组件'],why:'同质化竞争激烈，本期样本同样亏损，看成本控制能力。'},
+        {pos:'下游',links:['逆变器辅材设备'],why:'设备与辅材格局相对分散但仍盈利，是链条里本期唯一的亮点。'}
+      ]
+    }
+  };
+  var CHECKS=[
+    '这条产业链解决什么需求、终端客户是谁？',
+    '画出上中下游：钱从哪个环节流向哪个环节？',
+    '哪个环节净利最厚？为什么（技术/资源/规模/品牌）？',
+    '哪个环节在亏钱？是周期波动还是结构问题？',
+    '净利前三的公司集中在哪个环节？它们做同样的事吗？',
+    '记住口径：这是 2026H1 龙头样本快照，不是全市场、不是实时。'
+  ];
+  var CKKEY='arr_industry_checklist', cur=null;
+  function chainRows(name){ return DATA.chain.filter(function(r){ return r.chain===name; }); }
+  function money(v){ return (typeof v==='number'&&isFinite(v))?(v/1e8).toFixed(1):'待填'; }
+  function ckGet(){ try{ return JSON.parse(localStorage.getItem(CKKEY)||'{}'); }catch(e){ return {}; } }
+  function ckSave(s){ try{ localStorage.setItem(CKKEY,JSON.stringify(s)); }catch(e){} }
+  function renderChecklist(){
+    var all=ckGet(), arr=all[cur]||[], h='<h4>✅ 读一个行业 · checklist（勾选自动记住）</h4>';
+    for(var i=0;i<CHECKS.length;i++){
+      h+='<label class="'+(arr[i]?'done':'')+'"><input type="checkbox" data-ck="'+i+'"'+(arr[i]?' checked':'')+'><span>'+esc(CHECKS[i])+'</span></label>';
+    }
+    $('im-checklist').innerHTML=h;
+  }
+  function renderFlow(){
+    var rows=chainRows(cur), map=MAPS[cur], flow=map?map.flow:[];
+    var byLink={}; for(var i=0;i<rows.length;i++) byLink[rows[i].link]=rows[i];
+    var h='';
+    for(var s=0;s<flow.length;s++){
+      if(s>0) h+='<div class="im-arrow">&#8594;</div>';
+      var st=flow[s];
+      h+='<div class="im-stage"><div class="st-pos">'+esc(st.pos)+'</div>';
+      for(var j=0;j<st.links.length;j++){
+        var r=byLink[st.links[j]];
+        h+='<div class="st-link">'+esc(st.links[j])+'</div>';
+        if(r){
+          var loss=(r.netProfitSum!=null&&r.netProfitSum<0);
+          h+='<div class="st-num">净利合计 <b class="'+(loss?'st-loss':'')+'">'+money(r.netProfitSum)+' 亿</b>'+
+             ' · ROE均 <b>'+esc(r.roeAvg==null?'待填':r.roeAvg)+'</b>'+
+             ' · 公司数 <b>'+esc(r.companyCount)+'</b></div>';
+        } else h+='<div class="st-num">本样本无该环节数据</div>';
+      }
+      h+='<div class="st-why">'+esc(st.why)+'</div></div>';
+    }
+    $('im-flow').innerHTML=h;
+  }
+  function renderTabs(){
+    var names=[]; for(var k in MAPS) if(has(MAPS,k)) names.push(k);
+    names.sort(function(a,b){
+      var sa=chainRows(a).reduce(function(x,r){return x+(r.netProfitSum||0);},0);
+      var sb=chainRows(b).reduce(function(x,r){return x+(r.netProfitSum||0);},0);
+      return sb-sa;
+    });
+    var h='';
+    for(var i=0;i<names.length;i++) h+='<button type="button" data-chain="'+esc(names[i])+'" class="'+(names[i]===cur?'on':'')+'">'+esc(names[i])+'</button>';
+    $('im-chain-tabs').innerHTML=h;
+  }
+  function render(){ if(!cur) return; renderTabs(); renderFlow(); renderChecklist(); }
+  function exportOnePager(){
+    if(!cur) return;
+    var rows=chainRows(cur), map=MAPS[cur];
+    var all=ckGet(), arr=all[cur]||[];
+    var h='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>行业一页纸 · '+esc(cur)+'</title>';
+    h+='<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:32px auto;color:#23364f;line-height:1.7;padding:0 20px}'+
+       'h1{font-size:24px}h2{font-size:17px;color:#3358c7;border-bottom:1px solid #dde5f5;padding-bottom:6px;margin-top:28px}'+
+       'table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #dde5f5;padding:7px 9px;text-align:left}th{background:#f2f6ff}'+
+       '.stage{margin:8px 0;padding:10px 12px;border-left:3px solid #3358c7;background:#f8fafc}.pos{color:#3358c7;font-size:12px;font-weight:600}'+
+       '.foot{font-size:12px;color:#8894a6;margin-top:30px;border-top:1px solid #eee;padding-top:10px}</style></head><body>';
+    h+='<h1>行业一页纸 · '+esc(cur)+'</h1><p>2026H1 龙头样本快照 · 数据时点 asOf 2026-11-18 · 教「怎么读一个行业」</p>';
+    h+='<h2>一、上中下游地图</h2>';
+    for(var s=0;s<map.flow.length;s++){
+      var st=map.flow[s];
+      h+='<div class="stage"><span class="pos">'+esc(st.pos)+'</span> · <b>'+esc(st.links.join(' / '))+'</b>';
+      h+='<div>'+esc(st.why)+'</div></div>';
+    }
+    h+='<h2>二、环节数据（SNAPSHOT.chain 真实值）</h2><table><tr><th>环节</th><th>公司数</th><th>净利合计(亿)</th><th>平均ROE</th><th>赚钱排名</th></tr>';
+    var sorted=rows.slice().sort(function(a,b){return (a.profitRank||99)-(b.profitRank||99);});
+    for(var i=0;i<sorted.length;i++){ var r=sorted[i];
+      h+='<tr><td>'+esc(r.link)+'</td><td>'+esc(r.companyCount)+'</td><td>'+money(r.netProfitSum)+'</td><td>'+esc(r.roeAvg==null?'待填':r.roeAvg)+'</td><td>'+esc(r.profitRank==null?'待填':r.profitRank)+'</td></tr>';
+    }
+    h+='</table>';
+    h+='<h2>三、读这个行业的 checklist</h2><ol>';
+    for(var c=0;c<CHECKS.length;c++) h+='<li>'+(arr[c]?'☑ ':'☐ ')+esc(CHECKS[c])+'</li>';
+    h+='</ol>';
+    h+='<div class="foot">教学示意，非投资建议；样本为 67 家龙头而非全市场；财报披露有滞后，数据为历史快照。</div><'+'/body><'+'/html>';
+    try{
+      var blob=new Blob([h],{type:'text/html;charset=utf-8'});
+      var url=URL.createObjectURL(blob), a=document.createElement('a');
+      a.href=url; a.download='行业一页纸-'+cur+'.html'; document.body.appendChild(a); a.click();
+      document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    }catch(e){ window.print(); }
+  }
+  function init(){
+    var tog=$('im-toggle'); if(!tog) return;
+    var names=[]; for(var k in MAPS) if(has(MAPS,k)) names.push(k);
+    cur=names[0];
+    tog.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-im]'); if(!b) return;
+      var mode=b.getAttribute('data-im'), btns=tog.querySelectorAll('button');
+      for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on',btns[i]===b);
+      $('industry-map').classList.toggle('on',mode==='map');
+      $('im-table-view').style.display=(mode==='table')?'block':'none';
+    });
+    $('im-chain-tabs').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-chain]'); if(!b) return;
+      cur=b.getAttribute('data-chain'); render();
+    });
+    $('im-checklist').addEventListener('change',function(e){
+      var el=e.target; if(!el.hasAttribute('data-ck')) return;
+      var all=ckGet(), arr=all[cur]||[], i=+el.getAttribute('data-ck');
+      arr[i]=el.checked; all[cur]=arr; ckSave(all);
+      el.parentNode.classList.toggle('done',!!el.checked);
+      if(el.checked&&typeof DailySystem!=='undefined') DailySystem.bump('industry',cur+':'+i);
+    });
+    $('im-export-btn').onclick=exportOnePager;
+    render();
+  }
+  return {init:init};
+})();
+
+/* ============================================================
+   v2.1 这家公司干嘛的（TASK-0093）：故事化带读 + 规则式可追问
+   独立 IIFE，挂在 v1.3 公司抽屉内；只读 SNAPSHOT + CONCEPTS，不编造、不给买卖判断
+   ============================================================ */
+var CompanyStory=(function(){
+  function isN(v){ return (typeof v==='number'&&isFinite(v))||(typeof v==='string'&&v!==''&&isFinite(Number(v))); }
+  function txt(v){ return (v===null||v===undefined||v===''||String(v)==='待填')?'待填':esc(v); }
+  function money(v){ return isN(v)?fmtMoney(v):'待填'; }
+  function pctPlain(v){ return isN(v)?((Number(v)>0?'+':'')+Number(v).toFixed(2)+'%'):'待填'; }
+  function pctLevel(v){ return isN(v)?(Number(v).toFixed(2)+'%'):'待填'; }
+  function num2(v){ return isN(v)?Number(v).toFixed(2):'待填'; }
+  function def(cid){ for(var i=0;i<CONCEPTS.length;i++) if(CONCEPTS[i].id===cid) return CONCEPTS[i]; return null; }
+  function byCode(code){ var a=DATA.market||[]; for(var i=0;i<a.length;i++) if(String(a[i].code)===String(code)) return a[i]; return null; }
+  function chainRow(r){ if(!r||!r.link) return null; var a=DATA.chain||[]; for(var i=0;i<a.length;i++) if(a[i].link===r.link) return a[i]; return null; }
+  function netMargin(r){ if(!r||!isN(r.revenue)||!isN(r.netProfit)||Number(r.revenue)===0) return null; return Number(r.netProfit)/Number(r.revenue)*100; }
+
+  /* 意图表（14 类，≥10）：关键词 → 概念卡 + 真实字段/推导 + 教学线索（不下结论） */
+  var INTENTS=[
+    {keys:['毛利率','毛利','赚钱空间','定价'],cid:'gm',field:'grossMargin',fmt:'level',clue:'毛利率高通常说明产品本身有定价空间；但单期高低不等于护城河，要看多年趋势与同行对比。'},
+    {keys:['roe','净资产收益','股东回报','回报率','净资产'],cid:'roe',field:'roe',fmt:'num2',clue:'此处 ROE 为加权、半年度未年化，不能与 TTM 口径直接比大小；稳定性要看多个报告期。'},
+    {keys:['营收','收入','营业总','卖了多少','规模'],cid:'rev',field:'revenue',fmt:'money',clue:'营收是收入端；营收涨不等于更赚钱，还要看成本与费用。'},
+    {keys:['净利','利润','赚了多少','归母','盈利'],cid:'np',field:'netProfit',fmt:'money',clue:'归母净利润=归属母公司股东的利润，判断「赚没赚钱」先看它。'},
+    {keys:['现金流','现金','ocf','经营现金'],cid:'ocf',field:'ocf',fmt:'money',clue:'利润是算出来的、现金流是收进来的；两者差距是利润质量的观察点，非买卖信号。'},
+    {keys:['负债','杠杆','资产负债率','欠债'],cid:'dar',field:'debtToAssetRatio',fmt:'num2',clue:'不同行业合理区间不同，高杠杆放大收益也放大风险，不能单看一个数字下结论。'},
+    {keys:['同比','增长','增速','涨了','变化'],cid:'revyoy',field:'revenueYoy',fmt:'pct',multi:'netProfitYoy',clue:'同比是与上年同期比；增速高低要结合基数看，本快照为 2026H1 累计口径。'},
+    {keys:['扣非','非经常','一次性'],cid:'deduct',field:'deductNetProfit',fmt:'money',clue:'扣非剔除偶发损益、更贴近主业盈利；本快照该字段填充较少，缺失不编造。'},
+    {keys:['净利率'],cid:'netmargin',calc:'netmargin',clue:'净利率=归母净利/营收，回答「每 100 元收入最终留下多少」，与毛利率不是一个层次。'},
+    {keys:['行业','产业链','环节','干嘛','做什么','主业','属于','业务'],cid:'chain',calc:'chain',clue:'产业链位置只是分类归属，不代表竞争力；竞争力要结合毛利率、ROE 与同行对比。'},
+    {keys:['口径','年化','ttm','半年度','累计','可比'],cid:'caliber',calc:'none',clue:'公司数据均为 2026H1 累计快照；公司 ROE 未年化、行业 ROE 为 TTM，口径不同不可直接比。'},
+    {keys:['披露','时点','日期','什么时候','滞后'],cid:'disclose',calc:'disclose',clue:'财报披露有滞后，时点见来源；最新经营情况请查公司公告原文。'},
+    {keys:['护城河','壁垒','竞争优势','垄断','厉害'],cid:'moat',calc:'none',clue:'护城河是定性判断，本快照不给结论；请用上方「护城河三问」自己找线索，判断不了就说不确定。'},
+    {keys:['商誉','减值','收购'],cid:'goodwill',calc:'none',clue:'本快照无商誉字段，按不编造原则不给数字；真实年报可在资产负债表非流动资产项下找。'}
+  ];
+
+  function storyHtml(r, code){
+    var m=byCode(code)||r;
+    var one='<div class="cs-oneline"><b>一句话：</b>'+esc(m.name||code)+' 属于「'+txt(m.chain)+'」产业链的「'+txt(m.link)+'」环节'+
+      (txt(m.swIndustry)!=='待填'?'（申万行业：'+txt(m.swIndustry)+'）':'')+
+      '。2026H1 营业总收入 '+money(m.revenue)+'、归母净利润 '+money(m.netProfit)+'。</div>';
+    var gm=(isN(m.grossMargin)?num2(m.grossMargin)+'%':'待填');
+    var nm=netMargin(m), nmt=(nm!==null?nm.toFixed(2)+'%':'待填');
+    var earn='<div class="cs-qa">'+
+      '<div class="cs-q">靠什么赚钱（只用快照里有的数据说）</div>'+
+      '<div class="cs-a">收入端：营业总收入 '+money(m.revenue)+(isN(m.revenueYoy)?'（同比 '+pctPlain(m.revenueYoy)+'）':'')+
+      '。赚钱空间：销售毛利率 '+gm+'（每 100 元收入约留 '+gm+' 毛利；金融类该口径不适用则留白）。'+
+      '最终留下：归母净利润 '+money(m.netProfit)+'、净利率约 '+nmt+'。</div>'+
+      '<div class="cs-q">护城河三问（只给线索，结论由你自己下）</div>'+
+      '<div class="cs-a">① 毛利率比同行高吗？本公司 '+gm+(chainRow(m)&&isN(chainRow(m).grossMarginAvg)?'，本环节平均 '+num2(chainRow(m).grossMarginAvg)+'%':'，环节平均本快照未提供')+
+      '。<span class="cs-clue">单期高低不说明护城河，要看多年与同行；判断不了就说不确定。</span></div>'+
+      '<div class="cs-a">② ROE 稳定吗？本公司 '+num2(m.roe)+'%（半年度未年化，仅一期）。'+
+      '<span class="cs-clue">稳定性要看多个报告期，本快照只有一期，不下结论。</span></div>'+
+      '<div class="cs-a">③ 利润变成现金了吗？归母净利 '+money(m.netProfit)+' vs 经营现金流 '+money(m.ocf)+'。'+
+      '<span class="cs-clue">两者差距是利润质量的观察点，非买卖信号。</span></div>'+
+      '<div class="cs-q">竞争格局（环节层面，样本池口径）</div>'+
+      '<div class="cs-a">'+(function(){ var c=chainRow(m); if(!c) return '本快照未提供该环节的汇总数据（样本池为 67 家龙头，非全市场）。';
+        return '「'+txt(c.link)+'」环节：样本内公司数 '+txt(c.companyCount)+'、环节净利合计 '+money(c.netProfitSum)+
+          (c.profitRank?'、利润排名 '+txt(c.profitRank):'')+(c.leadCompanies?'、代表公司 '+txt(c.leadCompanies):'')+'。'; })()+
+      '<span class="cs-clue">环节汇总≠公司个体排名；样本池非全市场，仅供理解结构。</span></div>'+
+      '</div>';
+    var disc='<div class="cs-disclaimer">以上为教学示意：数据为 2026H1 累计快照（披露有滞后），口径遵循分析台契约，非投资建议、不含买卖判断。</div>';
+    return '<div class="cs-sec"><h4>这家公司干嘛的</h4>'+one+earn+disc+'</div>';
+  }
+
+  function askHtml(){
+    var chips=['毛利率下降说明什么？','ROE 怎么看？','净利和现金流为何不同？','负债率高吗？','营收增长吗？','这家公司护城河如何？'];
+    var h='<div class="cs-sec"><h4>问一句（规则问答 · 只用本快照数据）</h4><div class="cs-askbox">'+
+      '<div class="cs-chips">';
+    for(var i=0;i<chips.length;i++) h+='<button type="button" class="cs-chip" data-cs-q="'+esc(chips[i])+'">'+esc(chips[i])+'</button>';
+    h+='</div><div class="cs-inputrow"><input type="text" id="cs-input" placeholder="输入概念问题，如：毛利率说明什么" />'+
+      '<button type="button" id="cs-send">问</button></div>'+
+      '<div class="cs-answer" id="cs-answer"></div></div></div>';
+    return h;
+  }
+
+  function answer(q, r, sec){
+    q=String(q||'').trim().toLowerCase();
+    if(!q) return {hit:false,html:'请先输入一个问题。'};
+    /* 最长关键词优先：避免「现金流和利润…」被更靠前的「利润」意图抢走 */
+    var it=null, best=0, i, j, kw;
+    for(i=0;i<INTENTS.length;i++) for(j=0;j<INTENTS[i].keys.length;j++){
+      kw=INTENTS[i].keys[j].toLowerCase();
+      if(kw.length>best&&q.indexOf(kw)>=0){ best=kw.length; it=INTENTS[i]; }
+    }
+    if(!it) return miss();
+    var d=def(it.cid), term=d?d.term:it.keys[0];
+    var defTxt=d?esc(d.def):''; if(defTxt.charAt(defTxt.length-1)==='。') defTxt=defTxt.slice(0,-1);
+    var head='你问的是「'+esc(term)+'」。简单说：'+defTxt+'。';
+    var body='', c=it.calc;
+    if(c==='chain'){
+      body='这家公司属于「'+txt(r.chain)+'」产业链的「'+txt(r.link)+'」环节（申万：'+txt(r.swIndustry)+'）。';
+    } else if(c==='netmargin'){
+      var nm=netMargin(r);
+      body=nm!==null?('这家公司 2026H1 净利率约 '+nm.toFixed(2)+'%（归母净利/营业总收入）。'):'本快照没有足够字段计算它的净利率，按不编造原则不填。';
+    } else if(c==='disclose'){
+      body='披露日：'+txt(r.discloseDate)+'；数据时点：'+txt(r.asOf||'2026-11-18')+'。';
+    } else if(c==='none'){
+      body='';
+    } else {
+      var fv=r[it.field], v, suffix='';
+      if(isN(fv)){
+        if(it.fmt==='money') v=fmtMoney(fv);
+        else if(it.fmt==='pct') v=pctPlain(fv);
+        else if(it.fmt==='level') v=pctLevel(fv);
+        else { v=num2(fv); suffix='%'; }
+        body='这家公司（'+esc(r.code)+'）2026H1 的该项为 '+v+suffix+'。';
+      } else {
+        body='本快照未提供这家公司的该项数据，按不编造原则不填数字、也不猜。';
+      }
+      if(it.multi){ var mv=r[it.multi]; if(isN(mv)) body+=' 净利同比 '+pctPlain(mv)+'。'; }
+    }
+    var html=head+body+'<span class="cs-clue">提醒：'+esc(it.clue)+'</span>'+
+      '<span class="cs-src">来源：SNAPSHOT.'+esc(sec||'market')+' '+esc(r.code)+'，asOf '+esc(r.asOf||'2026-11-18')+'，2026H1 累计快照 · 教学示意非投资建议</span>';
+    var risk={ocf:1,dar:1,deduct:1,caliber:1,goodwill:1,moat:1};
+    return {hit:true,html:html,risk:!!risk[it.cid]};
+  }
+
+  function miss(){
+    var html='这个问题我没把握，不想编个答案误导你。我能回答的是这些：毛利率 / ROE / 营收 / 归母净利 / 经营现金流 / 资产负债率 / 同比 / 扣非 / 净利率 / 行业归属 / 口径 / 披露时点 / 护城河 / 商誉——点上面的按钮试试。'+
+      '<div class="cs-entry"><button type="button" data-cs-act="concept">看概念卡</button>'+
+      '<button type="button" data-cs-act="data">定位原始数据</button>'+
+      '<button type="button" data-cs-act="pdf">查年报原文</button></div>';
+    return {hit:false,html:html};
+  }
+
+  var cur={row:null,sec:'market'};
+  function mount(r,sec,code){ cur={row:r,sec:sec||'market'}; var body=document.getElementById('dw-body');
+    if(body) body.insertAdjacentHTML('beforeend', storyHtml(r,code||r.code)+askHtml()); }
+
+  function showAnswer(res){
+    var a=document.getElementById('cs-answer'); if(!a) return;
+    a.className='cs-answer show '+(res.hit?'hit':'miss'); a.innerHTML=res.html;
+    if(typeof DailySystem!=='undefined'){ DailySystem.mark('ask'); if(res.risk) DailySystem.bump('risk'); }
+  }
+  function init(){
+    var body=document.getElementById('dw-body'); if(!body) return;
+    body.addEventListener('click',function(e){
+      var chip=e.target.closest('[data-cs-q]');
+      if(chip){ if(cur.row) showAnswer(answer(chip.getAttribute('data-cs-q'),cur.row,cur.sec)); return; }
+      if(e.target.closest('#cs-send')){
+        var inp=document.getElementById('cs-input'); if(cur.row&&inp) showAnswer(answer(inp.value,cur.row,cur.sec)); return;
+      }
+      var act=e.target.closest('[data-cs-act]');
+      if(act){
+        var a=act.getAttribute('data-cs-act');
+        if(a==='concept'){ drawerClose(); var p=document.getElementById('concept-panel'); if(p){ p.style.display='block'; } var t=document.getElementById('cp-toggle'); if(t&&t.scrollIntoView) t.scrollIntoView({block:'center'}); }
+        else if(a==='data'){ var box=document.getElementById('company-drawer'); if(box) box.scrollTop=0; }
+        else if(a==='pdf'){ showAnswer({hit:false,html:'具体业务描述与页码请查该公司年度报告 PDF 原文；本页快照仅含 2026H1 财务指标，不含原文全文（教学示意，非投资建议）。'}); }
+      }
+    });
+    body.addEventListener('keydown',function(e){
+      if(e.key==='Enter'&&e.target&&e.target.id==='cs-input'){ if(cur.row) showAnswer(answer(e.target.value,cur.row,cur.sec)); }
+    });
+  }
+  return {init:init,mount:mount,answer:answer,storyHtml:storyHtml,INTENTS:INTENTS};
+})();
+
+/* ============================================================
+   v3.0 每天十分钟（TASK-0098）：今日任务 + XP/连续天数/成就 + 六维成长雷达
+   纯前端、只存 localStorage；追踪学习习惯，不追踪投资收益、不做排行榜
+   ============================================================ */
+var DailySystem=(function(){
+  var KEY='arr_daily_state';
+  var TASKS=[
+    {id:'read',name:'读 1 家公司',hint:'点开任意公司的档案，看它靠什么赚钱',act:'去读一家',xp:10},
+    {id:'review',name:'复习 1 张概念卡',hint:'给任意概念卡打一次记忆评分',act:'去复习',xp:10},
+    {id:'ask',name:'问 1 个问题',hint:'在公司档案里问一句「毛利率说明什么」',act:'去提问',xp:10}
+  ];
+  var BADGES=[
+    {id:'first',name:'第一天',test:function(s){return s.days>=1;},hint:'完成首个任务'},
+    {id:'streak3',name:'坚持三天',test:function(s){return s.streak>=3;},hint:'连续 3 天'},
+    {id:'streak7',name:'一周不断',test:function(s){return s.streak>=7;},hint:'连续 7 天'},
+    {id:'read5',name:'公司猎手',test:function(s){return s.counts.read>=5;},hint:'累计读 5 家公司'},
+    {id:'term10',name:'术语入门',test:function(s){return s.counts.concept>=10;},hint:'累计 10 次概念复习'},
+    {id:'industry6',name:'行业视角',test:function(s){return s.counts.industry>=6;},hint:'勾满一条产业链清单'}
+  ];
+  var DIMS=['读表','概念','行业','风险识别','表达','估值常识'];
+  function pad(n){ return n<10?'0'+n:''+n; }
+  function today(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function dayDiff(a,b){ return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000); }
+  function blank(){ return {date:'',streak:0,xp:0,days:0,done:{},bonus:false,
+    counts:{read:0,review:0,ask:0,concept:0,industry:0,risk:0},badges:{},seen:{}}; }
+  function get(){
+    var s; try{ s=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ s=null; }
+    if(!s||typeof s!=='object') s=blank();
+    var b=blank(), k;
+    for(k in b) if(!has(s,k)) s[k]=b[k];
+    for(k in b.counts) if(typeof s.counts[k]!=='number') s.counts[k]=0;
+    if(typeof s.xp!=='number') s.xp=0;
+    if(typeof s.streak!=='number') s.streak=0;
+    if(typeof s.days!=='number') s.days=0;
+    if(!s.done||typeof s.done!=='object') s.done={};
+    if(!s.badges||typeof s.badges!=='object') s.badges={};
+    if(!s.seen||typeof s.seen!=='object') s.seen={};
+    return s;
+  }
+  function save(s){ try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){} }
+  /* 跨天滚动：断签只重置连续天数，XP / 成就 / 累计行为永不清零 */
+  function roll(s){
+    var t=today(); if(s.date===t) return false;
+    if(s.date && dayDiff(s.date,t)>1) s.streak=0;
+    s.date=t; s.done={}; s.bonus=false; save(s); return true;
+  }
+  function checkBadges(s){
+    for(var i=0;i<BADGES.length;i++){
+      var b=BADGES[i];
+      if(!s.badges[b.id]&&b.test(s)) s.badges[b.id]=today();
+    }
+  }
+  /* 今日任务首次完成才给 XP；同一天重复操作仍计入累计行为但不重复加 XP */
+  function mark(id){
+    var s=get(); roll(s);
+    if(s.done[id]){ save(s); render(); return false; }
+    var firstToday=!s.done.read&&!s.done.review&&!s.done.ask;
+    s.done[id]=true; s.counts[id]=(s.counts[id]||0)+1; s.xp+=10;
+    if(firstToday){ s.streak+=1; s.days+=1; }
+    if(s.done.read&&s.done.review&&s.done.ask&&!s.bonus){ s.xp+=5; s.bonus=true; }
+    checkBadges(s); save(s); render(); return true;
+  }
+  /* 行为计数；token 可选，用于行业 checklist 去重（同一项反复勾选不刷数） */
+  function bump(kind,token){
+    var s=get(); roll(s);
+    if(token){ if(s.seen[token]){ return false; } s.seen[token]=1; }
+    s.counts[kind]=(s.counts[kind]||0)+1;
+    checkBadges(s); save(s); render(); return true;
+  }
+  function srs(){
+    try{ return JSON.parse(localStorage.getItem('arr_concept_srs')||'{}')||{}; }catch(e){ return {}; }
+  }
+  /* 六维雷达：全部来自真实行为 / 真实 SM-2 状态 / 真实 checklist，无 FALLBACK 假值 */
+  function radarValues(){
+    var s=get(), m=srs(), k, reps=0, est=0;
+    for(k in m) if(has(m,k)) reps+=(+m[k].repetitions||0);
+    var estIds={caliber:1,sample:1,quote:1,pe:1,pb:1};
+    for(k in estIds) if(m[k]) est+=(+m[k].repetitions||0);
+    var ck={}; try{ ck=JSON.parse(localStorage.getItem('arr_industry_checklist')||'{}')||{}; }catch(e){}
+    var industry=0, arr, i;
+    for(k in ck) if(has(ck,k)){ arr=ck[k]||[]; for(i=0;i<arr.length;i++) if(arr[i]) industry++; }
+    var vals=[Math.min(100,s.counts.read*20),Math.min(100,reps*5),Math.min(100,industry*100/6),
+            Math.min(100,s.counts.risk*20),Math.min(100,s.counts.ask*20),Math.min(100,est*20)];
+    for(i=0;i<vals.length;i++) vals[i]=Math.round(vals[i]);
+    return vals;
+  }
+  function radarSvg(vals){
+    var cx=110,cy=95,R=60,n=6,i,j,a,x,y,pts='',h='';
+    function pos(idx,r){ var ang=-Math.PI/2+idx*2*Math.PI/n; return [cx+Math.cos(ang)*r,cy+Math.sin(ang)*r]; }
+    for(j=1;j<=3;j++){
+      pts=''; for(i=0;i<n;i++){ a=pos(i,R*j/3); pts+=(i?' ':'')+a[0].toFixed(1)+','+a[1].toFixed(1); }
+      h+='<polygon points="'+pts+'" fill="'+(j===3?'#f8fafc':'none')+'" stroke="#e3e6ea" stroke-width="1"/>';
+    }
+    for(i=0;i<n;i++){ a=pos(i,R); h+='<line x1="'+cx+'" y1="'+cy+'" x2="'+a[0].toFixed(1)+'" y2="'+a[1].toFixed(1)+'" stroke="#e3e6ea"/>'; }
+    pts=''; for(i=0;i<n;i++){ a=pos(i,R*Math.max(vals[i],0)/100); pts+=(i?' ':'')+a[0].toFixed(1)+','+a[1].toFixed(1); }
+    h+='<polygon points="'+pts+'" fill="rgba(47,111,237,.18)" stroke="#2f6fed" stroke-width="2"/>';
+    for(i=0;i<n;i++){
+      a=pos(i,R*Math.max(vals[i],0)/100);
+      h+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="2.6" fill="#2f6fed"/>';
+      a=pos(i,R+17);
+      h+='<text x="'+a[0].toFixed(1)+'" y="'+(a[1]+3).toFixed(1)+'" text-anchor="middle" font-size="10" fill="#7a828c">'+esc(DIMS[i])+'</text>';
+    }
+    return h;
+  }
+  function render(){
+    if(!$('dc-tasks')) return;
+    var s=get(), i, h='';
+    roll(s);
+    var st=$('dc-streak');
+    st.textContent='连续 '+s.streak+' 天 · '+s.xp+' XP';
+    st.className='dc-streak'+(s.streak>=3?' hot':'');
+    for(i=0;i<TASKS.length;i++){
+      var t=TASKS[i], done=!!s.done[t.id];
+      h+='<div class="dc-task'+(done?' done':'')+'">'+
+         '<div class="dt-top"><span class="dt-check">'+(done?'✓':'')+'</span><span class="dt-name">'+esc(t.name)+'</span>'+
+         '<span class="dt-xp">'+(done?'今日已完成':' +'+t.xp+' XP')+'</span></div>'+
+         '<div class="dt-hint">'+esc(t.hint)+'</div>'+
+         '<button type="button" data-dc-act="'+t.id+'">'+(done?'再去做一次（不重复加 XP）':esc(t.act))+'</button></div>';
+    }
+    $('dc-tasks').innerHTML=h;
+    var vals=radarValues(), sum=0; for(i=0;i<vals.length;i++) sum+=vals[i];
+    $('dc-radar').innerHTML=radarSvg(vals);
+    $('dc-radar-cap').textContent=sum>0?'六维来自真实行为 · 0 分表示尚未开始':'完成任一任务后开始积累';
+    $('dc-notes').innerHTML='读公司 <b>'+s.counts.read+'</b> 次 · 概念复习 <b>'+s.counts.concept+'</b> 次 · 行业清单 <b>'+s.counts.industry+'</b> 项<br>'+
+      '风险线索追问 <b>'+s.counts.risk+'</b> 次 · 提问 <b>'+s.counts.ask+'</b> 次 · 累计打卡 <b>'+s.days+'</b> 天';
+    var bh='';
+    for(i=0;i<BADGES.length;i++){
+      var b=BADGES[i], got=s.badges[b.id];
+      bh+='<span class="dc-badge'+(got?' got':'')+'">'+(got?'✓ ':'○ ')+esc(b.name)+'<span style="opacity:.7"> · '+esc(b.hint)+'</span></span>';
+    }
+    $('dc-badges').innerHTML=bh;
+  }
+  function topCompany(){
+    var rows=(DATA.market||[]).slice().sort(function(a,b){ return (Number(b.netProfit)||0)-(Number(a.netProfit)||0); });
+    return rows.length?String(rows[0].code):'';
+  }
+  function act(id){
+    if(id==='read'||id==='ask'){
+      var code=topCompany(); if(code) drawerOpen(code,'market');
+      if(id==='ask') setTimeout(function(){ var inp=$('cs-input'); if(inp) inp.focus(); },0);
+    } else if(id==='review'){
+      var p=$('concept-panel'), t=$('cp-toggle');
+      if(t&&(!p||p.style.display==='none')) t.click();
+      var rv=$('cp-review');
+      if(rv) setTimeout(function(){ rv.click(); var pn=$('concept-panel'); if(pn&&pn.scrollIntoView) pn.scrollIntoView({block:'center'}); },0);
+    }
+  }
+  function init(){
+    if(!$('dc-tasks')) return;
+    var s=get(); roll(s);
+    $('dc-tasks').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-dc-act]'); if(!b) return;
+      act(b.getAttribute('data-dc-act'));
+    });
+    render();
+  }
+  return {init:init,mark:mark,bump:bump,get:get,today:today,radarValues:radarValues};
+})();
+
 /* ---------- 启动 ---------- */
 function init(){
   bindEvents();
   refreshChainOptions();
   refreshSortOptions();
   initData();
+  obInit();
+  viewInit();
+  drawerInit();
+  ConceptSystem.init();
+  IndustryMap.init();
+  CompanyStory.init();
+  DailySystem.init();
 }
 init();
 </script>

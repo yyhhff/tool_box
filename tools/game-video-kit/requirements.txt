@@ -1,0 +1,10 @@
+# game-video-kit 运行依赖（字幕链路）
+#
+# 安装：python -m pip install -r tools/game-video-kit/requirements.txt
+# 注意：必须用运行本工具的那个 python 对应的 pip（`python -m pip`），
+# 系统里多个 Python 并存时，裸 `pip` 可能装到另一个环境。
+#
+# av 不锁上限：faster-whisper 1.2.1 与 av>=15 的 metadata_errors 参数不兼容，
+# 已由 subtitle.py 的 _load_audio 兼容层处理（自动降级手动解码），无需降级 av。
+# av<15 在 Python 3.13 无预编译 wheel、源码编译需 ffmpeg 开发库，不要尝试降级。
+faster-whisper>=1.2.1

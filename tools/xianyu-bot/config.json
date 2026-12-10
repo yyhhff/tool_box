@@ -1,0 +1,12 @@
+{
+  "cli_path": "D:/code/tool_box/data/cache/pdf2zh-next-venv/Scripts/goofish.exe",
+  "auto_login": true,
+  "qr_timeout_sec": 300,
+  "dry_run": true,
+  "cooldown_sec": 45,
+  "max_replies_per_conversation": 3,
+  "watch_restart_sec": 5,
+  "max_restarts": 10,
+  "send_timeout_sec": 60,
+  "log_level": "INFO"
+}

@@ -39,3 +39,9 @@ data/input/game_video_kit/uploads/
 
 # WorkBuddy 站点发布标记（内部产物，非源码；各应用发布后由工具生成在根目录）
 .wbapp_*.genie
+
+# 闲鱼 bot 浏览器配置（含登录态 Account Web Data / BrowserMetrics，严禁入库）
+tools/xianyu-bot/profile/
+
+# WorkBuddy 应用 locator 清单（内部标识，非源码）
+.workbuddy/applications.yaml
