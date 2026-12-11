@@ -7,6 +7,7 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
+| TASK-0142 | french-learner | 剧情角色美术风格调研：三风格对比示意已出，用户拍板后批量出立绘+场景 | 中 | 进行中（真实样图受图片工具权限拦截，待放开） | tasks/active/TASK-0142-art-style-research.md |
 | TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
@@ -29,6 +30,10 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0144 | tool_box 全局 | 复盘 O1–O6 机制化：开工前清单 + 云端契约表（9 RPC）+ 发布前门禁脚本（正/反向自测通过）+ lessons 合并 + 两地图索引 | 2026-12-11 | tasks/archive/2026-12/TASK-0144-workflow-retro-optimization.md |
+| TASK-0143 | french-learner | 全量语料上云：发布账号 106篇/536行/686词，与本地权威源字段级 md5 全一致；清理 s10 转录污染（6多余词+2音标）与 6条 word_count 漂移 | 2026-12-11 | tasks/archive/2026-12/TASK-0143-cloud-corpus-full-migration.md |
+| TASK-0141 | french-learner | 剧情模式提为第一卖点：桌面首 tab+高亮、移动底栏首位、首屏引导；双副本4文件 md5 一致 + sw v21/?v=16 + 单测 19/19；发布 verified + 线上特征串全命中 + 真机 DOM 验收（tabVn 首位 featured / 底栏首位 / banner 可见 / 切换渲染 viewVn 正常） | 2026-12-11 | tasks/archive/2026-12/TASK-0141-vn-primary-entry.md |
+| TASK-0140 | french-learner | 补齐云端缺失表(4)+函数(4)：根治手机端 could not found the table/function 报错；6表+10RLS+16索引+4函数参数核验一致；灌 8篇语料(8/48/60)；函数级烟测(模拟uid)+真机 rpc_smoke_e2e.sh 四RPC全PASS；烟测数据清零、既有表数据完好；灌入手法突破=parameters 直传结构化数组免 base64 损坏 | 2026-12-11 | tasks/archive/2026-12/TASK-0140-cloud-missing-functions.md |
 | TASK-0139 | french-learner | 真机二次修正在线语义：setOnline 不依赖云版空壳 /api/*（改 mergeOnlineData 纯函数+直接回在线），main.js 去 goOffline、chat/review 4 处业务失败去 setOffline；sw v20/?v=15；health 单测 19/19（+2 真机回归契约），二次发布线上核验全绿；真机 setOffline→setOnline 闭环通过（SW cache-first 需新 SW 激活后再 reload 一次） | 2026-12-11 | tasks/archive/2026-12/TASK-0139-health-online-semantics.md |
 | TASK-0138 | french-learner | 修 doctor_headache 41005：云端 global_forbidden 34 条无差别并集对齐权威源 4 条（haha/je rigole/lol/mdr），安全性验证 30 条全被局部覆盖零遗漏；明文 sql 上云重定义+核验 4 条+云端 vn_speech_act_match design 句 passed:true；golden 58/58 PASS；完整 UI 剧情到 doctor 幕标 `[~]` | 2026-12-11 | tasks/archive/2026-12/TASK-0138-global-forbidden-align.md |
 | TASK-0137 | french-learner | 修 health 抖动误切离线：health.js 有界重试(3次)+连续失败状态机+可清理 watch(20s轮询/visibilitychange)，main.js 云闸门后单例探测+setOnline；单测 17/17+全量 221/223；sw v19/?v=14 发布真机发现 setOnline 架构假设错，由 TASK-0139 根治；状态机页内实测全过 | 2026-12-11 | tasks/archive/2026-12/TASK-0137-health-recovery.md |

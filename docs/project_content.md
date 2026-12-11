@@ -22,6 +22,7 @@ tool_box/
 │   ├── project_content.md    # 本文件：项目地图
 │   ├── data_content.md       # 数据地图
 │   ├── git_guide.md          # Git 使用命令文档
+│   ├── workflow-checklist.md # 开工前/上云前/发布前自检清单（O1–O6，TASK-0144）
 │   ├── night_ops.md          # 夜班章程（23:00-09:00 无人值守自动迭代，TASK-0028）
 │   ├── night_ops_user_guide.md  # 夜班使用说明（人读，快速开始/常见问题）
 │   ├── lessons.md            # 经验库：跨项目通用经验
@@ -86,6 +87,8 @@ tool_box/
 | 修改工具的输入/输出 | 工具目录 + `data/` 下对应文件 | `data_content.md` |
 | 抽取/新增公共函数 | `shared/` | 本文件目录职责（如有新目录） |
 | 调整 AI 工作流/规范 | `AGENTS.md` | 无 |
+| 开工自检 / 复盘优化 | `docs/workflow-checklist.md`（三段清单） | `AGENTS.md` 指针、`docs/lessons.md` |
+| 呀呀法语上云/发布前核对 | `tools/french-learner/docs/CLOUD_CONTRACT.md` + `scripts/preflight_check.py` | 改 rpcCall 时同步契约表 |
 | 检查/重建 Python 环境 | `tools/check_env.bat`（只读自检 + 打印重建命令）；项目 venv 在 `data/cache/toolbox-venv/` | 无（venv 不入 git） |
 | 夜班自动化调整（NightOps） | `docs/night_ops.md`（夜间 agent 无权修改章程，须用户白天确认） | 无 |
 | 更新文档/地图 | `docs/` | 结构变更必须同步地图 |
