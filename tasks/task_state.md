@@ -7,6 +7,8 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
+| TASK-0138 | french-learner | 修 doctor_headache 41005：云端 vn_frozen_cfg().global_forbidden 从 34 条无差别并集对齐权威源 4 条（haha/je rigole/lol/mdr），根治跨幕局部禁词误提升为全局禁词；golden 全量回归+真机设计句 code=0 | 高 | 进行中（方案已确认，待上云重定义+真机） | tasks/active/TASK-0138-global-forbidden-align.md |
+| TASK-0137 | french-learner | 修 health 抖动误切离线且无恢复：有界重试 + setOnline 恢复路径 + 定时/可见性探测自恢复，云版本地后端抖动不再锁死离线演示；单测+双副本+真机 | 高 | 进行中（方案已确认，待实施） | tasks/active/TASK-0137-health-recovery.md |
 | TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
