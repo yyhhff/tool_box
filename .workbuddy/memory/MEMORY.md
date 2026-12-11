@@ -21,6 +21,15 @@
 - **后续任何 OTP 真机验收，一律用 `tools/french-learner/tests/e2e/otp_resilient.sh`**，不再手工跨工具调用走 UI：两阶段 `send`（发码+verificationId 落盘 data/cache，600 权限）→ 用户给码 → `verify <码>`（单命令内验码+写 dialogue_turns+select 回读 id，用完删凭证）→ `close`。
 - **绝不重犯的四坑**：① 凭证只存 sessionStorage → daemon 空闲重启就丢、用户验证码作废（故落盘）；② 跨调用用 snapshot 的 e5/e6 ref → 浏览器重启即失效（故页内 import cloud.js 调 SDK 底层）；③ Node 裸 fetch 打分享域 403（故页内 eval）；④ 短时间反复发码触发 10min≤3/hour≤5 频控（故只发一次、429 即退不重试）。发码冷却要等最早那次满 1 小时，冷却期别反复要验证码浪费用户信任。
 
+## 呀呀法语 E2E 登录态持久化（TASK-0135/0136，2026-12-11）
+
+- **后续任何呀呀法语真机 E2E，一律用固定 session `yaya-e2e` + `--restore`**：`agent-browser --session yaya-e2e --restore <cmd>`。登录态（cookies/localStorage/sessionStorage）自动落 `~/.agent-browser/sessions/`，daemon 空闲重启/页面 reload 后自动恢复——**登录一次，后续剧情验证零验证码**。彻底根治旧默认 session 一重启就丢登录、反复烧码的坑。
+- `otp_resilient.sh` 三命令：`send`（发码落盘）/`verify <码>`（验码+写 dialogue_turns 回读 id）/`check`（会话体检，OK 就直接跑、NOT_LOGGED_IN 才发码）/`close`。**verify 成功后必须调 `rememberCloudEmail(session,email)` 写 localStorage 的 uid+email 绑定**，否则 `requireInvitedUser()` 判 no-email 跳回 login.html（2026-12-11 两次烧码同因）。close 触发自动保存。
+- 测试账号受邀邮箱现 3 个：`iayuhg@qq.com`（历史稳定收码）、`2273508857@qq.com`、`iayuhg@gmail.com`（已加邀名但 Gmail 收不到该站验证码，别用）。云端 `invited_emails` 是权限真相源，加邮箱需 `mcp__genie-baas__workbuddy_cloudservice_db_exec_sql` migrate 写 + 本地 `deploy_workbuddy/data/invited_emails.txt` 快照同步。
+- **daemon 对长 eval / 连续多次 eval 不稳定**（os error 10060 超时）：超时后 daemon 重建但持久 session 不丢登录态，可直接探查进度续跑；剧情推进脚本拆短 eval，`vnSubmitUtterance`→`vnStep` 每步独立且记录前清 pending 残留。
+- **step_no 坑（TASK-0136 已修）**：云端 `vn_step_atomic` 返回 `step_no` 是字符串 `"1"`，前端必须用 `normalizeStepNo` 转数字再同步 `v.step_no`，否则页面 step_no 恒 0、第2幕起 41001「剧情只能推进一幕」。现有 E2E 默认 `CLOUD_JS_VER=v=14`、SW `yaya-cache-v18`、index main.js `?v=13`。
+- 未修风险：① `main.js` 启动 `/api/health` 抖动即 `setOffline()` 且无自动恢复→登录态正常也走离线演示（测试时页内 `state.online=true` 绕过）；② doctor_headache 幕要求说 "j'ai mal"，但全局 forbidden 含 "j ai mal"，设计句会触发 41005（测试改 "Mal a la tete depuis hier."）；③ 4.5 consent 闸门需单角色好感度升 L3(9分)，自然剧情 + daemon 超时下未触发，保留 `[~]`，闸门逻辑已由 TASK-0131 受控 state 验证。
+
 ## 呀呀法语 VN 语义判定模型选择（TASK-0133，2026-12-11）
 
 - **verdict=NULL 的第二真因不是平台无模型，而是慢模型超时**：SDK `models.list()` 首项 `auto` 跑完整语义提示实测 25.7s，前端 `SEMANTIC_TIMEOUT_MS=3500` 必超时；`deepseek-v4.1-flash` 实测 1.0s 且返回合法 5 键。语义判定需传模型偏好 `['deepseek-v4.1-flash','hy4flash-free','fast-model']`，聊天/翻译不要跟着换模型（避免全局行为漂移）。

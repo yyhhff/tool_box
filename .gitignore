@@ -12,6 +12,8 @@ data/output/
 data/cache/
 # OTP 真机脚本的落盘凭证（otp_pending.json）实际落点，防误入库
 tools/data/cache/
+# 呀呀法语 E2E 真机证据产物（截图/JSON，可再生，不入库）
+tools/data/output/
 
 # IDE / 系统
 .idea/

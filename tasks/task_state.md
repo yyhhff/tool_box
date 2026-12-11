@@ -29,6 +29,9 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0136 | french-learner | 修 VN step_no 字符串/数字类型不匹配（云端返字符串致前端 typeof 判定失败、页面 step_no 恒 0、剧情第2幕起 41001、只能推进一幕）：normalizeStepNo 纯函数 + 6 例单测（端到端验证 p_step_no 1→2）；缓存 v18 + import v14 + 双副本 md5 + 重发布线上核验；真机剧情连续推进到 step 6 验证修复；4.5 consent 闸门未自然触发保留 [~] | 2026-12-11 | tasks/archive/2026-12/TASK-0136-vn-stepno-type-fix.md |
+| TASK-0135 | french-learner | 根治 E2E 反复烧验证码：agent-browser 持久化 session（yaya-e2e --restore）+ otp_resilient 三命令 + check 体检 + verify 补写 email 绑定（修漏绑定坑）；gmail 加邀请名单（未收到码改 QQ）；验码 133682 后重建 daemon + reload 登录态仍有效（check=OK），根治验证通过、后续剧情零验证码 | 2026-12-11 | tasks/archive/2026-12/TASK-0135-e2e-session-persist.md |
+| TASK-0134 | french-learner | 4.5 同意双闸真机 UI 补验：多轮尝试（重复 open / 同页 replace / email 绑定 / 持久 session / 分步 eval），真实 UI 链路打通但 consent 闸门（好感度升 L3=9分）未自然触发 + daemon 超时干扰，按 runbook 保留 [~]；衍生 TASK-0135/0136 两项根治 | 2026-12-11 | tasks/archive/2026-12/TASK-0134-consent-gate-ui-realdevice.md |
 | TASK-0133 | french-learner | 语义判定指定快速模型：根治 auto 模型 25.7s 超时导致 verdict=NULL（deepseek-v4.1-flash 1.0s 返回合法 5 键），llmText 支持模型偏好 + 缓存 v17 + 双副本同步；200 例单测 198 通过（2 例既有基线失败）；同链接重发布并线上核验 v13/v17；真机 `148613` 验出 verdict=FULL（verify/step code=0/enforce/trace 5 键落库），TASK-0125 核心目标打满 | 2026-12-11 | tasks/archive/2026-12/TASK-0133-semantic-fast-model.md |
 | TASK-0132 | french-learner | 修复 cloud.js llmText() 误把 models.list() 裸数组解构成 {data}，恢复 chat/翻译/VN 语义判定 LLM 链路；解包修复 + 契约单测 + 双副本 + 发布上线；真机 verdict FULL 由 TASK-0133 接力签收（chat/翻译单独 UI 抽查留 `[~]` 可选） | 2026-12-11 | tasks/archive/2026-12/TASK-0132-llm-models-list-unpack.md |
 | TASK-0125 | french-learner | Étrangère VN P7 语义判定正式接入：B 服务端权威微调 + 脏话按角色/情境 + 合规变体；SQL 22 函数上云指纹对齐、enforce 已切；TASK-0129 真机闭环 + TASK-0133 真机 5 键 verdict=FULL 落库，核心目标打满 | 2026-12-11 | tasks/archive/2026-12/TASK-0125-vn-semantic-integration.md |
