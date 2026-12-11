@@ -21,6 +21,11 @@
 - **后续任何 OTP 真机验收，一律用 `tools/french-learner/tests/e2e/otp_resilient.sh`**，不再手工跨工具调用走 UI：两阶段 `send`（发码+verificationId 落盘 data/cache，600 权限）→ 用户给码 → `verify <码>`（单命令内验码+写 dialogue_turns+select 回读 id，用完删凭证）→ `close`。
 - **绝不重犯的四坑**：① 凭证只存 sessionStorage → daemon 空闲重启就丢、用户验证码作废（故落盘）；② 跨调用用 snapshot 的 e5/e6 ref → 浏览器重启即失效（故页内 import cloud.js 调 SDK 底层）；③ Node 裸 fetch 打分享域 403（故页内 eval）；④ 短时间反复发码触发 10min≤3/hour≤5 频控（故只发一次、429 即退不重试）。发码冷却要等最早那次满 1 小时，冷却期别反复要验证码浪费用户信任。
 
+## 呀呀法语 VN 语义判定模型选择（TASK-0133，2026-12-11）
+
+- **verdict=NULL 的第二真因不是平台无模型，而是慢模型超时**：SDK `models.list()` 首项 `auto` 跑完整语义提示实测 25.7s，前端 `SEMANTIC_TIMEOUT_MS=3500` 必超时；`deepseek-v4.1-flash` 实测 1.0s 且返回合法 5 键。语义判定需传模型偏好 `['deepseek-v4.1-flash','hy4flash-free','fast-model']`，聊天/翻译不要跟着换模型（避免全局行为漂移）。
+- 排查手法：在**已登录的同一浏览器页内** import `cloud.js`，分别量 `llmText` 原始返回/耗时与各候选模型完整提示耗时；不要只看 step 的 `semantic_verdict=null`（降级为 null 吞掉异常）。
+
 ## 呀呀法语发布：双副本 + 完整参数（TASK-0121，2026-12-09）
 
 - **真正被 serve 的前端目录是 `tools/french-learner/deploy_workbuddy/frontend/`，不是 `deploy_workbuddy/js/`。** 完整后端模式下 `backend/app.py:151/200` 把 `FRONTEND_DIR=backend.parent/frontend` 挂到 `/`，外层 `deploy_workbuddy/js/` 只是历史镜像。改任何前端 JS 必须落 `frontend/`，再 cp 同步到外层镜像并 `diff`/`md5sum` 校验两副本一致；只改外层会导致线上完全不生效（2026-12-09 五项修复因此白发布一次）。快速判断被 serve 的是哪份：线上抓 `js/api.js` 与本地两副本比 md5。

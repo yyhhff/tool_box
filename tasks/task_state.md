@@ -7,10 +7,6 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
-| TASK-0132 | french-learner | 修复 cloud.js llmText() 误把 SDK 裸数组 models.list() 解构成 {data}，恢复 chat/翻译/VN 语义判定三条 LLM 链路（真机验证 verdict=NULL 根因，非平台问题） | 高 | 进行中（领号登记完成，待改码/单测/回归/发布/真机） | tasks/active/TASK-0132-llm-models-list-unpack.md |
-| TASK-0131 | french-learner | VN S9 真机补验 4.3/4.5/4.7（跨 owner 41008 / 同意双闸 41006 / 匿名闸门）：A/B 双邮箱双 tab，RPC 直调验 auth.uid() owner 隔离；前置已确认 P5+enforce 早已上线（md5 逐字节一致），补验手册陈旧前提已修正 | 高 | 进行中（4.3/4.7 全部真机 PASS：读隔离+写41008+匿名42501+B自身code=0；仅 4.5 同意双闸受控 state 非真机 UI 标 `[~]`） | tasks/active/TASK-0131-yaya-s9-gates-realdevice.md |
-| TASK-0126 | french-learner | 修复 cloud_relay 丢失 prefer 头导致 SDK 写入拿不到新行 id（真机暴露既有缺陷；修后重新发布上线） | 高 | 已完成（真机通过：TASK-0128 中 verify=OK/insert=OK/回读 id=2，prefer 头透传端到端生效） | tasks/active/TASK-0126-relay-prefer-forward.md |
-| TASK-0125 | french-learner | Étrangère VN P7：语义判定正式接入（前端 SDK 判定 + 服务端 SQL 结算 ±1 微调 + 灰度三态；speech_act LOCKED；脏话按角色/情境；作弊边界±1 用户知情接受） | 高 | 进行中（SQL 已上云+enforce 已切+前端已发布；真机 enforce 闭环已由 TASK-0129 补验通过、验收脚本由 TASK-0130 去放水；5 键 verdict 真值落库受平台侧 LLM「无可用模型」阻塞，已定位真因 `diag ms=408/llm_err=暂时没有可用的模型`，非代码缺陷，待平台 LLM 恢复后补验） | tasks/active/TASK-0125-vn-semantic-integration.md |
 | TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
@@ -33,6 +29,11 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0133 | french-learner | 语义判定指定快速模型：根治 auto 模型 25.7s 超时导致 verdict=NULL（deepseek-v4.1-flash 1.0s 返回合法 5 键），llmText 支持模型偏好 + 缓存 v17 + 双副本同步；200 例单测 198 通过（2 例既有基线失败）；同链接重发布并线上核验 v13/v17；真机 `148613` 验出 verdict=FULL（verify/step code=0/enforce/trace 5 键落库），TASK-0125 核心目标打满 | 2026-12-11 | tasks/archive/2026-12/TASK-0133-semantic-fast-model.md |
+| TASK-0132 | french-learner | 修复 cloud.js llmText() 误把 models.list() 裸数组解构成 {data}，恢复 chat/翻译/VN 语义判定 LLM 链路；解包修复 + 契约单测 + 双副本 + 发布上线；真机 verdict FULL 由 TASK-0133 接力签收（chat/翻译单独 UI 抽查留 `[~]` 可选） | 2026-12-11 | tasks/archive/2026-12/TASK-0132-llm-models-list-unpack.md |
+| TASK-0125 | french-learner | Étrangère VN P7 语义判定正式接入：B 服务端权威微调 + 脏话按角色/情境 + 合规变体；SQL 22 函数上云指纹对齐、enforce 已切；TASK-0129 真机闭环 + TASK-0133 真机 5 键 verdict=FULL 落库，核心目标打满 | 2026-12-11 | tasks/archive/2026-12/TASK-0125-vn-semantic-integration.md |
+| TASK-0131 | french-learner | VN S9 真机补验：4.3 跨 owner 读隔离/写 41008、4.7 匿名 42501 与 B 自身 step code=0 全部真机 PASS；4.5 同意双闸仅受控 state（非真机 UI）保留 `[~]` 遗留项随档归档 | 2026-12-11 | tasks/archive/2026-12/TASK-0131-yaya-s9-gates-realdevice.md |
+| TASK-0126 | french-learner | 修复 cloud_relay 丢 prefer 头导致 `.insert().select()` 拿不到新行 id；TASK-0128 真机回读 id=2 端到端签收，原 RR-1 频控/daemon 坑由抗重启 OTP 脚本根治 | 2026-12-11 | tasks/archive/2026-12/TASK-0126-relay-prefer-forward.md |
 | TASK-0130 | french-learner | VN verdict 真值补验与验收脚本去放水：真机定位 verdict=null 真因=平台侧 LLM 无可用模型（diag ms=408/llm_err=暂时没有可用的模型，非超时/parse/evidence）；修脚本判定去放水（verdict FULL/PARTIAL/NULL 显式档+5 键校验）+ 凭证落点根治（用户主目录双写回退，抗环境清 cache）；端到端重跑 exit 0 闭环 PASS（verify/turn/start/step code=0/enforce/trace step_no=1），verdict 真值受平台阻塞标 `[~]` | 2026-12-10 | tasks/archive/2026-12/TASK-0130-vn-verdict-realvalue.md |
 | TASK-0129 | french-learner | Étrangère VN P7 enforce 态真机闭环补验（TASK-0125 遗留）：根治两坑（凭证目录被环境清空→落根 data/cache；verify 会话在 SDK 单例内存→合并 verify+VN 到单次 eval 避免二次 open 丢失），新建 vn_enforce_full_e2e.sh；真机跑通 verify=OK + start + golden 法语轮(id=8) + vn_step_atomic code=0/semantic_mode=enforce + vn_trace 落库 step_no=1；修脚本判定 bug（转义 JSON grep 假阴性→node 解析）；LLM verdict 降级 null 未覆盖 5 键落库标 `[~]` | 2026-12-10 | tasks/archive/2026-12/TASK-0129-vn-enforce-realdevice.md |
 | TASK-0128 | french-learner | yaya 收口：独立仓 Git 清理推送（54 提交+工作区分 5 主题，78MB 陈旧副本/内部配置/yaya.db 挡在 ignore 外）+ OTP 真机补验闭环：诊断并修复 verify EMPTY 根因（缺 isExistingUser 选择 signIn/signUp），从 sessionStorage 恢复凭证后 verify=OK/insert=OK/回读 id=2，TASK-0126 RR-1 真机闭环；脚本增强（429 retry_after 解析、v.error 打印、失败保留凭证）；enforce 态 VN UI 闭环列为可选后续 | 2026-12-10 | tasks/archive/2026-12/TASK-0128-yaya-git-closeout-and-realdevice.md |
