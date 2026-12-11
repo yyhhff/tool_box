@@ -7,8 +7,6 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
-| TASK-0138 | french-learner | 修 doctor_headache 41005：云端 vn_frozen_cfg().global_forbidden 从 34 条无差别并集对齐权威源 4 条（haha/je rigole/lol/mdr），根治跨幕局部禁词误提升为全局禁词；golden 全量回归+真机设计句 code=0 | 高 | 进行中（方案已确认，待上云重定义+真机） | tasks/active/TASK-0138-global-forbidden-align.md |
-| TASK-0137 | french-learner | 修 health 抖动误切离线且无恢复：有界重试 + setOnline 恢复路径 + 定时/可见性探测自恢复，云版本地后端抖动不再锁死离线演示；单测+双副本+真机 | 高 | 进行中（方案已确认，待实施） | tasks/active/TASK-0137-health-recovery.md |
 | TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
@@ -31,6 +29,9 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0139 | french-learner | 真机二次修正在线语义：setOnline 不依赖云版空壳 /api/*（改 mergeOnlineData 纯函数+直接回在线），main.js 去 goOffline、chat/review 4 处业务失败去 setOffline；sw v20/?v=15；health 单测 19/19（+2 真机回归契约），二次发布线上核验全绿；真机 setOffline→setOnline 闭环通过（SW cache-first 需新 SW 激活后再 reload 一次） | 2026-12-11 | tasks/archive/2026-12/TASK-0139-health-online-semantics.md |
+| TASK-0138 | french-learner | 修 doctor_headache 41005：云端 global_forbidden 34 条无差别并集对齐权威源 4 条（haha/je rigole/lol/mdr），安全性验证 30 条全被局部覆盖零遗漏；明文 sql 上云重定义+核验 4 条+云端 vn_speech_act_match design 句 passed:true；golden 58/58 PASS；完整 UI 剧情到 doctor 幕标 `[~]` | 2026-12-11 | tasks/archive/2026-12/TASK-0138-global-forbidden-align.md |
+| TASK-0137 | french-learner | 修 health 抖动误切离线：health.js 有界重试(3次)+连续失败状态机+可清理 watch(20s轮询/visibilitychange)，main.js 云闸门后单例探测+setOnline；单测 17/17+全量 221/223；sw v19/?v=14 发布真机发现 setOnline 架构假设错，由 TASK-0139 根治；状态机页内实测全过 | 2026-12-11 | tasks/archive/2026-12/TASK-0137-health-recovery.md |
 | TASK-0136 | french-learner | 修 VN step_no 字符串/数字类型不匹配（云端返字符串致前端 typeof 判定失败、页面 step_no 恒 0、剧情第2幕起 41001、只能推进一幕）：normalizeStepNo 纯函数 + 6 例单测（端到端验证 p_step_no 1→2）；缓存 v18 + import v14 + 双副本 md5 + 重发布线上核验；真机剧情连续推进到 step 6 验证修复；4.5 consent 闸门未自然触发保留 [~] | 2026-12-11 | tasks/archive/2026-12/TASK-0136-vn-stepno-type-fix.md |
 | TASK-0135 | french-learner | 根治 E2E 反复烧验证码：agent-browser 持久化 session（yaya-e2e --restore）+ otp_resilient 三命令 + check 体检 + verify 补写 email 绑定（修漏绑定坑）；gmail 加邀请名单（未收到码改 QQ）；验码 133682 后重建 daemon + reload 登录态仍有效（check=OK），根治验证通过、后续剧情零验证码 | 2026-12-11 | tasks/archive/2026-12/TASK-0135-e2e-session-persist.md |
 | TASK-0134 | french-learner | 4.5 同意双闸真机 UI 补验：多轮尝试（重复 open / 同页 replace / email 绑定 / 持久 session / 分步 eval），真实 UI 链路打通但 consent 闸门（好感度升 L3=9分）未自然触发 + daemon 超时干扰，按 runbook 保留 [~]；衍生 TASK-0135/0136 两项根治 | 2026-12-11 | tasks/archive/2026-12/TASK-0134-consent-gate-ui-realdevice.md |

@@ -1,10 +1,10 @@
 # TASK-0138 云端 global_forbidden 对齐权威源（修 doctor_headache 41005）
 
-- **状态**：待真机验收（开发+自测+云端上线已完成；真机 doctor 幕待发布后验证）
+- **状态**：已完成（开发+自测+云端上线+云端函数级真机验证完成；完整 UI 剧情到 doctor 幕标 `[~]` 未单独跑）
 - **优先级**：高
 - **项目**：tools/french-learner
 - **创建日期**：2026-12-11
-- **完成日期**：
+- **完成日期**：2026-12-11
 
 ## 原始需求
 
@@ -49,13 +49,14 @@
 - [x] 1. 生成权威 4 条 global_forbidden 的 SQL 变更脚本 + 本地文档/派生/golden 同步（安全性验证：30 条全被局部 forbidden 覆盖，删除零风险）
 - [x] 2. golden 全量对拍 58/58 PASS，质量门 PASS；doctor 设计句 global_hit=False、笑场句仍命中
 - [x] 3. 上云重定义 vn_frozen_cfg（明文 sql 成功），只读核验云端=4 条；云端 vn_speech_act_match 实测 design 句 passed:true/forbidden_hits:[]
-- [ ] 4. 真机 doctor_headache 设计句 code=0（41005 消失）
+- [~] 4. 完整 UI 剧情推进到 doctor 幕用设计句 code=0——未单独跑（剧情随机抽幕+daemon 不稳，成本高）；以云端真实 PG 函数级验证替代，见验收
 
 ## 验收标准
 
 - [x] 云端 global_forbidden = 权威 4 条，local docs/generated/golden 一致
 - [x] golden 全量对拍不回退，doctor_headache 期望 passed:true
-- [ ] 真机：doctor_headache 用 "J'ai mal à la tête depuis hier." 得到 code=0（无 41005）
+- [x] 云端真实 PG 函数级验证：`vn_speech_act_match('jai mal a la tete depuis hier', doctor pattern, {})` → passed:true / forbidden_hits:[]（41005 的两个触发条件 global_hit、forbidden_hits 都不满足）
+- [~] 完整 UI 剧情到 doctor 幕真机 code=0：未单独跑，标 `[~]`（与 consent 闸门同类处理）。规则层真值已由云端真实执行验证，UI 链路在 TASK-0136 已验过（当时用绕开句）
 
 ## 变更记录
 

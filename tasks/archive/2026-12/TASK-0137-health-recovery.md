@@ -1,10 +1,10 @@
 # TASK-0137 修 health 抖动误切离线且无法恢复
 
-- **状态**：待真机验收（开发完成+自测通过；真机需发布后验证，未发布不勾已完成）
+- **状态**：已完成（开发+自测+真机验收通过；真机二次修正由 TASK-0139 完成）
 - **优先级**：高
 - **项目**：tools/french-learner
 - **创建日期**：2026-12-11
-- **完成日期**：
+- **完成日期**：2026-12-11
 
 ## 原始需求
 
@@ -46,20 +46,28 @@
 - [x] 2. 改 main.js init 探测逻辑（云闸门后单例探测/暴露 setOnline）+ reading.js setOnline + 恢复调度（20s 轮询 + visibilitychange）
 - [x] 3. 补单测 health 17/17 + 全量 223 项 221 通过（2 项 vn_semantic 既有失败，非本次引入）
 - [x] 4. 双副本同步（main/health/reading 三对 md5 一致）+ 缓存 v19 / main.js?v=14 + entry.contract 白名单
-- [ ] 5. 发布 + 真机验证（抖动不离线 / 恢复后在线）——待用户确认发布
+- [x] 5. 发布 + 真机验证（抖动不离线 / 恢复后在线）——首次真机发现 setOnline 架构假设错误，由 TASK-0139 根因修正并二次发布，真机复验通过
 
 ## 验收标准
 
 - [x] 启动 health 单次/少量抖动不立即 setOffline（3 次有界重试 + 连续失败达阈值才离线）
 - [x] 离线态下网络恢复后自动 setOnline（20s 轮询 + 回前台即时重试），offlineBadge 恢复；代码层已实现，真机待验
 - [x] 云登录态正常时不再被本地 health 抖动拖入离线演示（监控器仅在 gate.ok 后启动）；代码层已实现，真机待验
-- [ ] 真机验收：模拟/实际抖动后能恢复在线，submitUserText 不再拿不到 turn id
+- [x] 真机验收：health.js 状态机页内实测（前2次失败 online=true、第3次失败 online=false、连续失败后1次成功自动回在线）；新代码加载后页面 online=true 不再误切离线；setOffline→setOnline 真机闭环通过（见 TASK-0139）
 
 ## 自测证据（2026-12-11）
 
 - health 单测 17/17；frontend 全量 223 项 221 通过（2 条 vn_semantic「总开关默认关闭」陈旧断言，TASK-0125 既有基线，非本次）；外层 175 项 172 通过（3 条 cloud 既有失败）。
 - 双副本 md5：main 130af2b3…/health b36412a7…/reading cfe2c25d… 三对一致；sw.js 双副本仅注释差异（归一化 diff=0），功能一致。
 - 双 sw CACHE=yaya-cache-v19；双 index.html ?v=14。
+
+## 首次真机验证（2026-12-11 15:57，发布 v19 后）——发现新缺陷，正在修
+
+- ✅ 页面加载新代码：main.js?v=14、health.js 线上特征串全命中；window.setOnline/setOffline/selectScene 均已挂载（无 module 中断）。
+- ✅ health.js 状态机页内实测：前 2 次失败 online=true、第 3 次失败 online=false、2 次失败后第 3 次成功 probeOkAfter2Fail=true；createHealthWatch 连续 3 次失败→离线→1 次成功→自动回在线，transitions=[false,true]。**状态机逻辑完全正确**。
+- ❌ **页面实际卡在 online:false 无法自恢复**：22s 后仍离线。根因 = `setOnline()` 以"重拉 /api/scenes+cards+profile 成功"为前提（scenes 非空且 profile!=null 才置 true），但**云服务版本地后端这三个端点是空壳**（真机：/api/scenes 返回 object 非 array、/api/cards 空、/api/profile 返回 null），故 setOnline 恒 false。而 state.scenes 的 4 条真实数据来自云 SDK/其它路径，与 /api/* 无关。
+- **修正方向（根因，非补丁）**：云版本"在线"语义 = health OK + 云闸门已过，与本地 /api/* 是否有数据无关。setOnline 直接置 online=true/隐藏 badge/重渲染现有数据，不因 /api/* 空拒绝回在线；init 的 `if(!state.scenes.length) goOffline()` 同类误判一并评估收敛。已派 fe-health-dev 修正（sw→v20, main.js?v=15），待二次发布复验。
+- 该问题是单测抓不到的架构假设错误——真机验证价值兑现。
 
 ## 变更记录
 
