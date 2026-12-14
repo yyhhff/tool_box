@@ -310,6 +310,13 @@ MIT License
 
 ## 更新日志
 
+### v1.7.2 (2026-12-14)
+- ✅ 切号迁移改为**共享可见**（TASK-0152）：会话归属写入从"移动给目标账号"（`user_id=目标`，源账号丢失）改为"共享"（`user_id=''`）——客户端 5.13+ 侧栏查询 `transport='local' AND (user_id=? OR user_id='')`，空归属对所有账号可见，两个账号都能在侧栏看到同一批被迁移的任务
+- ✅ 根因实证（推翻 TASK-0056「纯云端覆盖」一刀切结论）：5.13.1 的 `app.asar` 中 `main/node.js visibleRows()` 表明侧栏权威列表**读本地 sqlite `sessions` 表**，HTTP 仅 fallback；94 组历史备份的 `sessions.user_id` 成对镜像翻转证实迁移一直在工作（用户"之前可以"属实），UI 空白是"最后一次切号把任务搬回主账号"的状态问题
+- ✅ `copy_sessions_user_id()` 新增 `shared` 参数（默认 False 兼容旧三参调用），`migrate_tasks()` 内部传 `shared=True`；防串号 `WHERE user_id=src`、失败抛异常回滚快照、循环外一次性 commit 均保留（TASK-0107 教训）
+- ✅ 单测 56/56 通过（新增 9 例：写入空归属/两侧栏可见/防串号/幂等/失败回滚/默认移动兼容/migrate 走共享模式）；4 模块编译通过
+- ⚠️ **已知限制**：`user_id=''` 全局可见，所有账号（含未来新增账号）都能看到共享任务；一旦共享不可单账号隐藏（需改代码+回修数据）。真机切号未做（需用户安排停机窗口），本轮只改代码、未写客户端私有数据、未切号
+
 ### v1.7.1 (2026-12-07)
 - ✅ 根治"快照写了、会话归属没改"（TASK-0107）：5.12+ 顶层 `WorkBuddy.exe` 只是启动壳，真进程 `WorkBuddy-app.exe` 仍持有 `workbuddy.db` 的 WAL 写锁；`stop_client()` 原先只 kill 前者，导致 `copy_sessions_user_id()` 的 `OperationalError` 被吞成 0，快照却已落盘并报 `ok=True`
 - ✅ 进程名单收口到 `auth_helper.client_process_names()`（find_runtime 真实解析结果 + 已知名称兜底），kill / 启动 / 解密共用同一事实源；`stop_client()` 覆盖双进程名并轮询确认全部退出

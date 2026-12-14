@@ -453,5 +453,151 @@ class TestSessionWriteFailure(SnapshotServiceTestBase):
                 svc.copy_sessions_user_id("u-src", "u-dst", ["t1"])
 
 
+# ---------------------------------------------------------------------------
+# 用例 19-27：TASK-0152 共享可见（user_id='' 对所有账号可见）
+# ---------------------------------------------------------------------------
+# 客户端 5.13.1 main/node.js visibleRows() 侧栏查询 SQL（实证常量，不从未测代码导入）：
+#   SELECT id FROM sessions WHERE transport='local' AND (user_id=? OR user_id='')
+SIDEBAR_VISIBLE_SQL = (
+    "SELECT id FROM sessions WHERE transport='local' "
+    "AND (user_id=? OR user_id='')"
+)
+
+
+class TestSharedVisibility(SnapshotServiceTestBase):
+    """共享可见模式：sessions.user_id 写空串，两个账号侧栏都能命中。"""
+
+    def make_db(self, rows):
+        """在临时 CLIENT_DATA_ROOT 下建真实 sqlite db，返回路径。
+
+        rows: [(id, user_id, transport), ...]
+        绝不触碰真实 ~/.workbuddy/workbuddy.db（CLIENT_DATA_ROOT 已被 setUp patch）。
+        """
+        import sqlite3
+        db_path = svc.CLIENT_DATA_ROOT / svc.DB_FILENAME
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        if db_path.exists():
+            db_path.unlink()
+        conn = sqlite3.connect(str(db_path))
+        try:
+            conn.execute(
+                "CREATE TABLE sessions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, "
+                "transport TEXT NOT NULL DEFAULT 'local')")
+            conn.executemany(
+                "INSERT INTO sessions (id, user_id, transport) VALUES (?,?,?)", rows)
+            conn.commit()
+        finally:
+            conn.close()
+        return db_path
+
+    def query_visible(self, uid):
+        import sqlite3
+        db_path = svc.CLIENT_DATA_ROOT / svc.DB_FILENAME
+        conn = sqlite3.connect(str(db_path))
+        try:
+            return {r[0] for r in conn.execute(SIDEBAR_VISIBLE_SQL, (uid,))}
+        finally:
+            conn.close()
+
+    def test_19_shared_writes_empty_user_id(self):
+        db = self.make_db([("t1", "u-src", "local"), ("t2", "u-src", "local")])
+        n = svc.copy_sessions_user_id("u-src", "u-dst", ["t1", "t2"], shared=True)
+        self.assertEqual(n, 2)
+        import sqlite3
+        conn = sqlite3.connect(str(db))
+        try:
+            owners = {r[0]: r[1] for r in conn.execute(
+                "SELECT id, user_id FROM sessions")}
+        finally:
+            conn.close()
+        self.assertEqual(owners, {"t1": "", "t2": ""},
+                         "共享模式必须把 user_id 写成空串，而非目标 uid")
+
+    def test_20_default_mode_still_moves_to_dst(self):
+        self.make_db([("t1", "u-src", "local")])
+        svc.copy_sessions_user_id("u-src", "u-dst", ["t1"])
+        import sqlite3
+        conn = sqlite3.connect(str(svc.CLIENT_DATA_ROOT / svc.DB_FILENAME))
+        try:
+            owner = conn.execute("SELECT user_id FROM sessions WHERE id='t1'").fetchone()[0]
+        finally:
+            conn.close()
+        self.assertEqual(owner, "u-dst", "默认三参调用仍是移动语义，兼容旧用例")
+
+    def test_21_both_uids_visible_via_sidebar_sql(self):
+        self.make_db([("t1", "u-src", "local"), ("t2", "u-src", "local"),
+                      ("keep", "u-other", "local")])
+        svc.copy_sessions_user_id("u-src", "u-dst", ["t1", "t2"], shared=True)
+        self.assertEqual(self.query_visible("u-src"), {"t1", "t2"},
+                         "共享会话对源账号可见，其他账号私有会话不串入")
+        self.assertEqual(self.query_visible("u-dst"), {"t1", "t2"},
+                         "共享后目标账号侧栏必须能看到同一批任务")
+        self.assertEqual(self.query_visible("u-other"), {"t1", "t2", "keep"},
+                         "user_id='' 全局可见：第三个账号也能看到共享任务（已知限制）")
+
+    def test_22_anti_cross_account(self):
+        self.make_db([("t1", "u-src", "local"), ("t3", "u-other", "local")])
+        svc.copy_sessions_user_id("u-src", "u-dst", ["t1", "t3"], shared=True)
+        import sqlite3
+        conn = sqlite3.connect(str(svc.CLIENT_DATA_ROOT / svc.DB_FILENAME))
+        try:
+            owners = {r[0]: r[1] for r in conn.execute(
+                "SELECT id, user_id FROM sessions")}
+        finally:
+            conn.close()
+        self.assertEqual(owners["t1"], "")
+        self.assertEqual(owners["t3"], "u-other",
+                         "WHERE user_id=src 必须挡住其他账号的会话（防串号）")
+
+    def test_23_idempotent_already_shared(self):
+        self.make_db([("t1", "u-src", "local")])
+        self.assertEqual(
+            svc.copy_sessions_user_id("u-src", "u-dst", ["t1"], shared=True), 1)
+        # 第二次：源已是 ''，WHERE user_id='u-src' 不再命中
+        self.assertEqual(
+            svc.copy_sessions_user_id("u-src", "u-dst", ["t1"], shared=True), 0,
+            "已共享会话重复迁移应返回 0（幂等）")
+
+    def test_24_empty_ids_no_db_write(self):
+        db = self.make_db([("t1", "u-src", "local")])
+        n = svc.copy_sessions_user_id("u-src", "u-dst", [], shared=True)
+        self.assertEqual(n, 0)
+        self.assertEqual(self.query_visible("u-src"), {"t1"}, "空 ids 不应改动任何会话")
+
+    def test_25_shared_rollback_on_db_error(self):
+        self.make_db([("t1", "u-src", "local")])
+        import sqlite3
+        real_connect = svc.sqlite3.connect
+        with mock.patch.object(svc.sqlite3, "connect",
+                               side_effect=sqlite3.OperationalError("database is locked")):
+            with self.assertRaises(sqlite3.OperationalError):
+                svc.copy_sessions_user_id("u-src", "u-dst", ["t1"], shared=True)
+        # 真实 db 未被改动（connect 直接失败，无写入）
+        self.assertEqual(self.query_visible("u-src"), {"t1"})
+
+    def test_26_migrate_uses_shared_mode(self):
+        """migrate_tasks 内部必须走共享模式：会话最终归 '' 而非目标 uid。"""
+        src_uid, dst_uid = "u-src", "u-dst"
+        cred = self.write_credential(src_uid)
+        self.write_snapshot(src_uid, [self.item("t1", 300, title="src-t1")])
+        self.make_db([("t1", src_uid, "local")])
+        r = svc.migrate_tasks(cred, dst_uid)
+        self.assertTrue(r.get("ok"), "迁移应成功：%s" % r.get("error"))
+        import sqlite3
+        conn = sqlite3.connect(str(svc.CLIENT_DATA_ROOT / svc.DB_FILENAME))
+        try:
+            owner = conn.execute("SELECT user_id FROM sessions WHERE id='t1'").fetchone()[0]
+        finally:
+            conn.close()
+        self.assertEqual(owner, "", "migrate_tasks 必须写共享归属 ''（非 target uid）")
+
+    def test_27_shared_no_dst_uid_needed(self):
+        """共享模式不依赖 dst_uid（归属是 ''），但仍需 src_uid。"""
+        self.make_db([("t1", "u-src", "local")])
+        n = svc.copy_sessions_user_id("u-src", "", ["t1"], shared=True)
+        self.assertEqual(n, 1, "共享模式 dst_uid 传空也应成功")
+        self.assertEqual(self.query_visible("u-src"), {"t1"})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

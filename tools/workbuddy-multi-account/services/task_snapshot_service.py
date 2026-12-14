@@ -3,7 +3,9 @@
 
 职责：切号（activate）成功后，把"客户端当前登录账号"的侧边栏任务列表
 （sidebar-list-snapshot.json）按 id 去重合并到目标账号，并回写客户端
-workbuddy.db 中 sessions.user_id，使会话归属与目标账号一致。
+workbuddy.db 中 sessions.user_id 为空串 ''（共享可见，TASK-0152）。
+客户端 5.13+ 侧栏查询 `user_id=? OR user_id=''`，空归属对所有账号可见，
+故两个账号都能在侧栏看到同一批任务（源账号快照保留、不被清空）。
 
 安全约定：
 - 凭据文件只白名单读取 account.uid（及 name/id），绝不读取/打印 token、
@@ -199,36 +201,45 @@ def _backup_db_sidecars(db_path, backup_dir):
             shutil.copy2(str(p), str(backup_dir / p.name))
 
 
-def copy_sessions_user_id(src_uid, dst_uid, task_ids):
-    """把客户端 workbuddy.db 的 sessions.user_id 从 src_uid 改为 dst_uid。
+def copy_sessions_user_id(src_uid, dst_uid, task_ids, shared=False):
+    """把客户端 workbuddy.db 的 sessions.user_id 从 src_uid 改写到目标归属。
 
-    仅更新 id 在 task_ids 中的记录（UPDATE ... WHERE 防串号）。
-    写前备份 db（含 -wal/-shm）。返回实际更新行数。
+    两种归属模式：
+    - shared=False（默认，兼容旧调用）：写 dst_uid，即"移动"给目标账号，源账号失去该会话。
+    - shared=True（共享可见，TASK-0152）：写空串 ''。客户端 5.13+ 侧栏查询
+      `transport='local' AND (user_id=? OR user_id='')`（main/node.js visibleRows），
+      空 user_id 对所有账号可见，故两个账号都能在侧栏看到同一批任务。
+
+    仅更新 id 在 task_ids 且 user_id 仍为 src_uid 的记录（UPDATE ... WHERE 防串号，
+    已是 '' 的会话不会再被改）。写前备份 db（含 -wal/-shm）。返回实际更新行数。
     数据库异常一律向上抛出，由 migrate_tasks 回滚已写入的快照——
     不能像以前那样吞掉返回 0，否则会留下"快照改了、会话归属没改"的不一致（TASK-0107）。
+    commit 在循环外一次性执行：中途异常由 finally close 自动回滚，不留半成品。
     """
     db_path = Path(CLIENT_DATA_ROOT) / DB_FILENAME
     ids = [tid for tid in (task_ids or []) if isinstance(tid, str) and tid]
-    if not db_path.exists() or not ids or not src_uid or not dst_uid:
+    # shared 模式不要求 dst_uid（归属是 ''），但 src_uid 必须有效。
+    if not db_path.exists() or not ids or not src_uid or (not shared and not dst_uid):
         return 0
+    new_owner = "" if shared else dst_uid
     try:
         _backup_db_sidecars(db_path, _new_backup_dir())
         conn = sqlite3.connect(str(db_path), timeout=5)
         try:
             updated = 0
-            batch = 500  # 规避 SQLite 默认 999 个绑定变量上限
+            batch = 500  # 规避 SQLite 默认 999 个绑定变量上限；2+500<999
             for i in range(0, len(ids), batch):
                 chunk = ids[i:i + batch]
                 placeholders = ",".join("?" for _ in chunk)
                 sql = "UPDATE sessions SET user_id = ? WHERE user_id = ? AND id IN (%s)" % placeholders
-                cur = conn.execute(sql, [dst_uid, src_uid] + chunk)
+                cur = conn.execute(sql, [new_owner, src_uid] + chunk)
                 updated += max(cur.rowcount, 0)
             conn.commit()
             return updated
         finally:
             conn.close()
     except sqlite3.Error as e:
-        logger.warning("sessions 迁移失败，回滚目标快照：%s", e)
+        logger.warning("sessions 归属写入失败，回滚目标快照：%s", e)
         raise
 
 
@@ -276,7 +287,11 @@ def migrate_tasks(source_credential_path, target_uid):
         try:
             task_ids = [it["id"] for it in merged
                         if isinstance(it.get("id"), str) and it["id"]]
-            stats["sessions_updated"] = copy_sessions_user_id(src_uid, target_uid, task_ids)
+            # TASK-0152 共享可见：写 user_id='' 而非 target_uid，让两个账号侧栏
+            # 都能看到同一批任务（客户端 SQL 的 OR user_id='' 分支）。快照 merge
+            # 本就是复制、源保留，配合此处会话共享即达成"双账号可见"。
+            stats["sessions_updated"] = copy_sessions_user_id(
+                src_uid, target_uid, task_ids, shared=True)
         except Exception:
             # 会话归属写入失败：回滚目标快照，绝不与"快照已合并"的状态共存
             write_snapshot_atomic(target_uid, original_dst)
