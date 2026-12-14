@@ -7,6 +7,7 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
+| TASK-0155 | ai-event-dashboard | 赛寻赛事决策看板：调研→报名→设计→开发→提交闭环（65 场赛事筛选/评分/来源对比 + 启元星工作台四模块 + 本机进度持久化）；产品完工、浏览器真机验收通过，本任务补台账 + 建独立 Git 仓库 + 归档 | 中 | 进行中（补登记 + 建仓提交） | tasks/active/TASK-0155-ai-event-dashboard.md |
 | TASK-0149 | french-learner | 云端补齐 8 表根治首页缺表报错 + 对话练习页可见区域布局对比方案 | 高 | 云端线开发完成✅/自测通过✅/真机⏳（8表+索引+RLS+种子全核验+烟测清零；真机缺表报错消失待登录态验证）；对话页 3 方案对比已交付✅待用户拍板实施 | tasks/active/TASK-0149-cloud-missing-tables-chat-layout.md |
 | TASK-0147 | french-learner | 五风格前端界面 + Chloé 角色图横向对比：10 组提示词(0 credits)+5 风格 html 对比界面+授权门留痕；生图须逐批确认 credits | 高 | 进行中（用户确认进入 5 风格对比阶段，方案沿用 SPEC v1.1） | tasks/active/TASK-0147-five-style-ui-char-comparison.md |
 | TASK-0145 | french-learner | 剧情模式 1 屏视觉样稿：赛璐璐角色 + 水彩背景（纯 SVG 自绘，不生图），先出样稿供拍板再批量接入 | 高 | 进行中（用户跳过提问，按报告推荐方向自行拍板） | tasks/active/TASK-0145-vn-visual-sample.md |

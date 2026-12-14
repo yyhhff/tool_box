@@ -130,6 +130,13 @@
 | 脚本/字幕/高光/标题/发布清单 | data/output/game_video_kit/\<选题ID\>/ | MD + JSON + SRT/VTT | 各 CLI 命令 | 人（录制与发布） | 不入 git；发布清单含合规终审清单，人工确认后才发 |
 | LLM 与 Whisper 配置 | tools/game-video-kit/config.json | JSON（LLM base_url/model、Whisper model、高光关键词） | 人工维护 | common.py / subtitle.py / highlights.py | 入 git；无 key 时脚本/标题走本地模板并明确标注"未调用大模型"；环境变量优先 |
 
+### ai-event-dashboard（工作区外独立仓库）
+
+| 数据/文件 | 路径 | 格式 | 生产者 | 消费者 | 说明 |
+|-----------|------|------|--------|--------|------|
+| 赛事/评分/来源/工作台数据 | `D:/WorkBuddy/2026-12-13-23-21-42/AI比赛报名看板.html` | 内联 JS 常量（DATA/DETAIL/SCORE/WORKSPACE/SOURCES） | 定期调研 + 人工维护（每周一 09:00 automation 刷新） | 看板渲染 | 入独立 git 仓库；无外部数据文件，改数据即改 HTML |
+| 工作台进度/作品/草稿 | 浏览器 localStorage `workbench:contest-1:*` | JSON（本机、不区分账号） | 用户在看板工作台填写 | 看板工作台回显 | 不入 git；换设备/清缓存即丢失，界面已明示 |
+
 ## 数据流示意
 
 ```
