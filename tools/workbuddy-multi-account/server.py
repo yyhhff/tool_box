@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from pathlib import Path
+import asyncio
 import os
 import uvicorn
 
@@ -14,6 +15,22 @@ from config import SERVICE_NAME
 from models import init_db
 from api import accounts, checkin, chat, second_instance
 from services.scheduler import start_scheduler, stop_scheduler
+from services import second_instance_service as second_svc
+from services import session_sync_service as session_sync
+
+# 双开期间 tasks 列表自动同步间隔（秒）。只在第二实例运行时同步，避免空写 db。
+AUTO_SYNC_INTERVAL = 30
+
+
+async def _auto_sync_loop():
+    """双开运行时周期性双向同步 sessions，面板关着也生效（TASK-0156）。"""
+    while True:
+        await asyncio.sleep(AUTO_SYNC_INTERVAL)
+        try:
+            if second_svc.query_pids():
+                await asyncio.to_thread(session_sync.sync_now)
+        except Exception as exc:
+            print(f"任务列表自动同步失败（不影响主流程）：{exc}")
 
 # 前端静态目录
 STATIC_DIR = Path(__file__).parent / "static"
@@ -33,8 +50,12 @@ async def lifespan(app: FastAPI):
     # 启动定时任务调度器
     start_scheduler()
 
+    # 启动双开会话同步后台任务
+    sync_task = asyncio.create_task(_auto_sync_loop())
+
     yield
     # 关闭时清理资源
+    sync_task.cancel()
     stop_scheduler()
     print("服务器关闭")
 
@@ -64,8 +85,8 @@ app.include_router(second_instance.router)
 
 @app.get("/")
 async def root():
-    """管理面板首页"""
-    return FileResponse(STATIC_DIR / "index.html")
+    """管理面板首页（禁缓存，避免旧 HTML 遮住新功能）"""
+    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/health")

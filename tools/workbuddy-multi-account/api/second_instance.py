@@ -4,6 +4,7 @@
 from fastapi import APIRouter, HTTPException
 
 from services import second_instance_service as svc
+from services import session_sync_service as sync
 
 router = APIRouter(prefix="/api/second-instance", tags=["双开管理"])
 
@@ -33,3 +34,13 @@ async def stop_instance():
         return {"success": True, "data": svc.stop()}
     except svc.SecondInstanceError as exc:
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+@router.post("/sync-tasks")
+async def sync_tasks():
+    """双向同步两实例的 local 会话列表（user_id='' 共享可见）。"""
+    result = sync.sync_now()
+    if not result.get("ok"):
+        raise HTTPException(status_code=500, detail=result.get("error", "同步失败"))
+    return {"success": True, "data": result}
+

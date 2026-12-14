@@ -2,7 +2,7 @@
 
 > **用途**：查"数据从哪来、到哪去、什么格式"。
 > **维护规则**：任何工具新增/变更输入输出文件后，必须同步登记本文件（见 AGENTS.md 硬性规则）。
-> 最后更新：2026-11-21
+> 最后更新：2026-12-14
 
 ## 数据目录约定
 
@@ -94,6 +94,8 @@
 | 客户端任务列表快照 | ~/.workbuddy/<uid>/sidebar-list-snapshot.json | JSON（version/savedAt/items[]，每项含 id/title/state/updatedAt/lastActivityAt/space） | WorkBuddy 客户端写；TASK-0037 切号时合入目标 uid | WorkBuddy 客户端 UI（侧边栏任务列表） | **客户端私有数据，不在本仓库**；uid 与工具账号映射见凭据快照 account.uid；写入须停机+备份+原子替换；详情见 tools/workbuddy-multi-account/README.md |
 | 客户端会话记录库 | ~/.workbuddy/workbuddy.db（sessions 表，按 user_id 隔离） | SQLite | WorkBuddy 客户端写；TASK-0037 迁移时 UPDATE user_id | WorkBuddy 客户端 | **客户端私有数据，不在本仓库**；有 wal/shm，写入须停机+备份；串号防护靠 UPDATE ... WHERE user_id=源 AND id IN 任务集 |
 | 任务快照迁移备份 | data/cache/workbuddy-multi-account/snapshots/<时间戳>/ | JSON + SQLite 副本 | task_snapshot_service 写前备份 | 迁移失败回滚 | 不入 git；写前备份 sidebar 快照与 workbuddy.db（含 wal/shm）|
+| 双开第二实例配置目录 | data/cache/workbuddy-second-config/ | WorkBuddy configDir（内含 auth/*.info + workbuddy.db + app/ userData） | start_second_instance.bat 或 Web 面板双开开关（TASK-0154）设 WORKBUDDY_CONFIG_DIR 后由客户端自建 | 第二窗口客户端；session_sync_service（TASK-0156 同步 local 会话） | 不入 git；与主账号 ~/.workbuddy 完全隔离，登录另一账号（TASK-0153）；Web 开关启停不误杀主窗口（TASK-0154）；删目录即下线第二实例 |
+| 会话同步写前备份 | data/cache/workbuddy-multi-account/session-sync-backups/<时间戳>/ | 两侧 workbuddy.db + wal/shm 副本 | session_sync_service 双向写前自动备份（TASK-0156） | 同步失败回滚 | 不入 git；每次同步给主/第二 db 各留一份时间戳目录，只备份 local 会话写入前的状态 |
 
 ### night_ops（夜班自动化，TASK-0028）
 

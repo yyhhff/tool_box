@@ -152,8 +152,19 @@ def start() -> dict:
     except OSError as exc:
         raise SecondInstanceError(f"启动第二实例失败：{exc}") from exc
 
+    # 启动后自动同步一次本地会话，让第二窗口侧栏能看到主账号任务（TASK-0156）。
+    # 同步失败不影响进程启动成功，只在 message 里提示。
+    sync_note = ""
+    try:
+        from services import session_sync_service as sync
+        result = sync.sync_now()
+        sync_note = ("；任务列表已同步" if result.get("ok")
+                     else "；任务同步未成功：" + result.get("error", "未知错误"))
+    except Exception as exc:  # 同步是增强项，绝不因它让 start 报失败
+        sync_note = f"；任务同步未成功：{exc}"
+
     return {"success": True, "already_running": False, "pid": proc.pid,
-            "message": "第二实例已启动，请在新窗口登录另一账号"}
+            "message": "第二实例已启动，请在新窗口登录另一账号" + sync_note}
 
 
 def stop() -> dict:

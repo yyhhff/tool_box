@@ -213,6 +213,24 @@ WorkBuddy 客户端的「任务列表」（侧边栏会话）并不在本工具�
 
 > 开关只是进程启停的便捷入口；两窗口各登不同 uid 仍需人工扫码登录 + 目视确认。机制与限制同下节 bat 用法。
 
+### 两账号共享任务列表（v1.10.0 / TASK-0156）
+
+双开的两个窗口用的是**物理隔离的两份 db**，第二 db 默认只有 `transport='cloud'` 元数据、没有 local 会话——客户端侧栏只显示 `transport='local' AND (user_id=? OR user_id='')`，这就是第二账号侧栏为空的根因。
+
+解决方式：把两侧 db 的 local 会话取并集、统一置 `user_id=''`（对所有账号可见）后双向写回。三种触发：
+
+- **自动**：启动双开（`start`）成功后同步一次；双开运行期间后端每 30 秒同步一次（面板关着也生效，只在检测到第二实例进程时才写）。
+- **手动**：面板顶部「同步任务」按钮 → `POST /api/second-instance/sync-tasks`，返回合并统计。
+
+服务 `services/session_sync_service.py` 的关键约定：
+
+- 只写 `sessions` 表的 local 行；**不动 cloud 行、不动 `auth/*.info`**（账号凭据仍隔离）、不搬消息正文/工作区文件——共享的只是侧栏任务列表元数据。
+- 同 id 两侧都有时取 `updated_at` 更新者；幂等，重复同步不产生重复行。
+- 写前把目标 db（含 `-wal`/`-shm`）备份到 `data/cache/workbuddy-multi-account/session-sync-backups/<时间戳>/`；短事务 + `busy_timeout=5000`，两个客户端开着也能写。
+- 同步失败返回 `ok=False` 并在面板提示，不影响双开进程与主流程。
+
+> 限制：`user_id=''` 意味着两个账号看到同一份完整 local 任务列表（不再按账号隔离任务）；任务点开后的对话正文仍留在原窗口 db。若客户端只在启动时读库，新建任务可能要刷新/重启窗口才出现在侧栏——真机验证项 6。
+
 ### 用法（手动 bat，等价入口）
 
 ```bat
@@ -242,7 +260,8 @@ start_second_instance.bat
 2. [x] 新进程命令行 `--user-data-dir=D:\code\tool_box\data\cache\workbuddy-second-config\app`，与主实例 `C:\Users\Karen\.workbuddy\app` 完全隔离；隔离目录含 `app`/`auth`/`workbuddy.db`/`logs`，客户端日志全绿运行。
 3. [x] 8010（PID 18416）与 52933（PID 20084）端口不受影响，主实例服务正常。
 4. [x] 真机抓出并修复两个启动阻断根因：`WORKBUDDY_USER_DATA_DIR`（userData 优先级覆盖）与 `ELECTRON_RUN_AS_NODE=1`（Electron 退化为纯 node 静默退出），均已加入清洗清单并复验成功。
-5. [ ] 两窗口分别登录 849f / 3773、各自 uid 正确互不顶号、侧栏各显示自己账号任务 —— **待用户手动登录另一账号后目视确认**（工具无法代替扫码登录）。
+5. [ ] 两窗口分别登录 849f / 3773、各自 uid 正确互不顶号 —— **待用户手动登录另一账号后目视确认**（工具无法代替扫码登录）。
+6. [ ] [TASK-0156] 双开后点「同步任务」或等自动同步，第二窗口侧栏显示与主窗口相同的 local 任务列表；任一侧新建任务另一侧可见 —— **待用户真机目视确认**。
 
 ### 验证步骤
 
@@ -286,12 +305,14 @@ workbuddy-multi-account/
 │   ├── task_snapshot_service.py  # 切号任务快照迁移（TASK-0037）
 │   ├── port_registry.py          # 端口事实文件与 bind-first（TASK-0052）
 │   ├── second_instance_service.py # 双开第二实例启停（内置干净 env，TASK-0154）
+│   ├── session_sync_service.py   # 双开两账号 local 会话双向同步（TASK-0156）
 │   └── scheduler.py              # 定时任务调度器
-├── tests/                  # unittest 单测（TASK-0037 / 0045 / 0052 / 0154）
+├── tests/                  # unittest 单测（TASK-0037 / 0045 / 0052 / 0154 / 0156）
 │   ├── test_task_snapshot.py
 │   ├── test_account_service.py
 │   ├── test_port_registry.py
-│   └── test_second_instance.py
+│   ├── test_second_instance.py
+│   └── test_session_sync.py
 ├── models.py               # 数据库模型
 ├── config.py               # 配置文件
 ├── server.py               # FastAPI 主文件
@@ -374,6 +395,12 @@ workbuddy-multi-account/
 MIT License
 
 ## 更新日志
+
+### v1.10.0 (2026-12-14)
+- ✅ 两账号共享任务列表（TASK-0156）：新增 `services/session_sync_service.py`，把主/第二 db 的 local 会话取并集、统一置 `user_id=''` 双向写回（侧栏 `user_id=? OR user_id=''` 双账号可见）；不动 cloud 行、不动 auth，只共享侧栏元数据
+- ✅ 三种触发：启动双开后自动同步一次 + 后端每 30s 后台同步（仅第二实例运行时）+ 面板「同步任务」按钮 `POST /api/second-instance/sync-tasks`
+- ✅ 写前备份 db（含 -wal/-shm）到 `session-sync-backups/`、短事务 + busy_timeout、同 id 取更新者、幂等；同步失败不阻断双开启动
+- ✅ 6 例新单测（临时 db，不碰真实数据），全套 78/78 绿；真机两窗口侧栏一致性待用户窗口确认
 
 ### v1.9.0 (2026-12-14)
 - ✅ Web 面板顶部常驻「双开第二窗口」开关（TASK-0154）：一键启停隔离的第二 WorkBuddy 窗口，面板状态回显（打开面板 + 每 15 秒刷新）；切号前自动拦截并提示先关双开

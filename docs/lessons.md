@@ -73,6 +73,8 @@
 - [2026-12-14]（TASK-0153）启动同一应用的第二个（不同账号）实例要用**干净 env**：父终端/IDE 注入的 MCP Bearer、IPC_ADDRESS、session、AUTH_FILE_PATH、PAC 等变量都绑定第一个账号，第二实例继承会跨账号串号；bat 里用 `set "VAR="` 逐个清空，先用 echo 探针（BEFORE 有值 / AFTER 全空）自证清洗，再真正启动。
 - [2026-12-14]（TASK-0153）Electron 应用"双开"真机验收必查两个隐藏 env 阻断变量（静态自检查不出，只有实跑暴露）：① `WORKBUDDY_USER_DATA_DIR` 这类 userData 覆盖变量优先级高于 configDir，不清就复用主实例 userData、被单实例锁转发回原窗口（表现为"启动报成功但无新进程、隔离目录不创建"）；② `ELECTRON_RUN_AS_NODE=1`（IDE 终端为自身 CLI 注入）会让 Electron 二进制退化为纯 node 进程、静默 exit 0 且不开窗。定位手法：用 `env -i` 最小环境 vs 继承全环境做 A/B，再逐组加回环境变量二分，找到"删掉它就能启动"的那一个。
 - [2026-12-14]（TASK-0154）把"启动 GUI 第二实例"做成 Web 后端 API 时，env 清洗必须内置到后端 service、不能依赖外部 shell 干净：后端进程自身常从 IDE 终端启动、继承同样的脏变量（`ELECTRON_RUN_AS_NODE` 等），bat 里清了不代表 Python service 干净——两处各自构造 clean_env（同一份清单常量）。启动用 `DETACHED_PROCESS|CREATE_NEW_PROCESS_GROUP` + stdin/out/err=DEVNULL，否则子进程继承 HTTP 服务的 stdout 句柄会让请求一直挂住。终止按"命令行含隔离 userData 特征"匹配 PID 再逐个 taskkill，匹配不到如实返回"未发现"，绝不按进程名泛杀；单测全 mock subprocess、不真启进程。
+- [2026-12-14]（TASK-0156）应用按 configDir/userData 双开后，两份 db 物理隔离——"两账号共享某类数据"要按**数据层级**做，别整体合并 db：本例侧栏只查 `transport='local' AND (user_id=? OR user_id='')`，故只把两侧 db 的 local 行取并集、统一 `user_id=''` 写回即可共享列表；cloud 行（客户端云端管理）、auth 凭据、消息正文/工作区文件一律不碰，账号仍隔离。幂等 UPSERT + 同 id 取 updated_at 新者 + 写前备份 db/wal/shm + 短事务 busy_timeout（另一进程开着也能写）。诊断先用只读副本查两 db 的 `user_id`/`transport` 分布与 id 交集，确认零冲突再动手。
+- [2026-12-14]（TASK-0156）Python 3.11 f-string 的表达式部分**不能含反斜杠**（`f"...{\"x\"}"` → `SyntaxError: f-string expression part cannot include a backslash`）：拼 SQL 时用 `%` 格式化或先算好变量再插值。批量 UPSERT 的占位符个数要与实际参数逐个对齐——本例 `INSERT ... VALUES (?,...)` 含 user_id 列却只传了普通列的值，冒烟测试立刻报 `Incorrect number of bindings`。这类错误静态检查看不出，用临时 sqlite db 冒烟一次即暴露。
 
 ## 爬虫与自动化
 

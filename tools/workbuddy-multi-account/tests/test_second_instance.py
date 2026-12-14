@@ -146,6 +146,7 @@ class ApiRouteTests(unittest.TestCase):
             "/api/second-instance/status",
             "/api/second-instance/start",
             "/api/second-instance/stop",
+            "/api/second-instance/sync-tasks",  # TASK-0156
         })
 
     def test_server_includes_router(self):

@@ -23,6 +23,9 @@
   .dual { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 13px; }
   .dual .switch { width: 34px; height: 18px; }
   .dual.busy { opacity: .6; pointer-events: none; }
+  .sync-btn { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
+  .sync-btn:hover { border-color: var(--primary); }
+  .sync-btn.busy { opacity: .6; pointer-events: none; }
 
   .tabs { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
   .tabs button { flex: 1; border: 0; background: transparent; padding: 9px 0; border-radius: 7px; cursor: pointer; font-size: 14px; color: var(--muted); }
@@ -87,6 +90,7 @@
         <span class="switch" id="dualSwitch"></span>
         <span id="dualText">双开第二窗口</span>
       </div>
+      <button class="sync-btn" id="syncBtn" title="把两窗口的本地任务列表合并共享（user_id 置空，双账号可见）">同步任务</button>
       <div class="svc"><span class="dot" id="svcDot"></span><span id="svcText">连接中…</span></div>
     </div>
   </header>
@@ -239,6 +243,25 @@ async function toggleDual() {
 }
 
 document.getElementById("dualBox").onclick = toggleDual;
+
+// ---------- 任务列表双向同步 ----------
+async function syncTasks() {
+  const btn = document.getElementById("syncBtn");
+  if (btn.classList.contains("busy")) return;
+  btn.classList.add("busy");
+  btn.textContent = "同步中…";
+  try {
+    const d = await api("/api/second-instance/sync-tasks", { method: "POST" });
+    const merged = d.data && d.data.merged || 0;
+    toast(`任务列表已同步（共 ${merged} 条本地任务，两账号共享）`, false);
+  } catch (e) {
+    toast("任务同步失败：" + e.message, true);
+  } finally {
+    btn.classList.remove("busy");
+    btn.textContent = "同步任务";
+  }
+}
+document.getElementById("syncBtn").onclick = syncTasks;
 
 // ---------- Tab 切换 ----------
 document.querySelectorAll(".tabs button").forEach(btn => {
