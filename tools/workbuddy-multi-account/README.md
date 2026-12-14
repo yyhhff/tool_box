@@ -43,6 +43,10 @@
   - 积分统计
   - Token 统计
 
+- ✅ **双开不同账号**（v1.8.0，TASK-0153）
+  - `start_second_instance.bat` 用独立 configDir 启动第二个 WorkBuddy 窗口，两号各登各的、同时在线
+  - 启动前清洗绑定首账号的 MCP/IPC/session env，防串号；支持 `--dry-run` 只读自检
+
 ## 技术栈
 
 - **后端**：FastAPI + Python 3.11+
@@ -184,6 +188,62 @@ WorkBuddy 客户端的「任务列表」（侧边栏会话）并不在本工具�
 
 删除账号只动工具自身数据（DB 行 / `credentials/<id>.info` / 关联 `chat_messages`、`checkin_records`），不改客户端当前登录态与客户端私有任务/会话；不可恢复，前端有二次确认。
 
+## 双开不同账号（v1.8.0 / TASK-0153）
+
+目标：**两个独立窗口各登各的号、同时在线**（不是"两账号任务同时可见"，也不是"两账号同时跑自动化"）。第二窗口需人工登录另一个账号。
+
+### 原理（5.13.1 bundle 逆向实证）
+
+- 单实例锁 `requestSingleInstanceLock()` 无自定义 key → 按 `userData` 隔离，不同 configDir 即不同锁，是真双开而非窗口转发。
+- `userData = WORKBUDDY_USER_DATA_DIR || join(configDir, "app")`；`configDir = WORKBUDDY_CONFIG_DIR || CODEBUDDY_CONFIG_DIR || ~/.workbuddy`。命令行 `--user-data-dir` 会被 `setPath` 覆盖，无效，只能用环境变量。**注意 `WORKBUDDY_USER_DATA_DIR` 优先级高于 configDir**，父 shell 若带此变量必须先清掉，否则新进程复用主账号 userData、被单实例锁转发回原窗口。
+- 凭据 `auth/<auth-id>.info`、`workbuddy.db`、clipboard-images 全在 configDir 下 → 两实例数据完全隔离。
+- 单实例内 `switchAccount()` 覆盖同一 session（只能一个号），所以**双开必须两个进程 + 两份 configDir**。
+- deeplink 与系统剪贴板仍共享，属可接受的小不便。
+
+### Web 面板开关（v1.9.0 / TASK-0154，推荐）
+
+打开管理面板后，**顶部标题栏右侧**有一个「双开第二窗口」开关，一键启停，不必再手动双击 bat：
+
+- **打开** → `POST /api/second-instance/start`：启动隔离的第二窗口（幂等，已在运行则不重复启动），提示在新窗口登录另一账号。
+- **关闭** → `POST /api/second-instance/stop`：精确终止第二实例进程（幂等），匹配不到时如实提示、绝不误杀主窗口。
+- **状态** → `GET /api/second-instance/status`：返回 `running` / `pids` / `config_dir`，打开面板与每 15 秒自动刷新开关状态。
+- 执行"设为客户端登录"（切号）前会先查双开状态，运行中会拦截并提示先关双开——因为切号的 `stop_client()` 会 kill 全部 `WorkBuddy-app.exe`，包括第二实例。
+
+后端 service（`services/second_instance_service.py`）把 bat 里真机验证过的逻辑内置到服务进程：**自造干净 env**（13 项脏变量全清，不依赖外部 shell 干净——后端自身可能从 IDE 终端启动、继承 `ELECTRON_RUN_AS_NODE=1` 等）、动态定位真二进制（支持 `WORKBUDDY_APP_EXE` 覆盖）、`DETACHED_PROCESS|CREATE_NEW_PROCESS_GROUP` + DEVNULL 分离启动（不挂住 HTTP 请求）、按命令行隔离 `--user-data-dir` 特征精确匹配 PID 终止。单测 16 例全 mock，不真启进程。
+
+> 开关只是进程启停的便捷入口；两窗口各登不同 uid 仍需人工扫码登录 + 目视确认。机制与限制同下节 bat 用法。
+
+### 用法（手动 bat，等价入口）
+
+```bat
+:: 只读自检（只打印定位结果与清洗声明，不启动进程）
+start_second_instance.bat --dry-run
+
+:: 真正启动第二窗口
+start_second_instance.bat
+```
+
+- 脚本把 `WORKBUDDY_CONFIG_DIR` 指向 `data/cache/workbuddy-second-config`（不入 git），与主账号默认 `~/.workbuddy` 隔离。
+- 二进制自动定位：在 `G:\WorkBuddy\versions\` 下取最新的 `versions\<ver>\WorkBuddy-app.exe`（顶层 `WorkBuddy.exe` 只是启动壳，不能用于双开）。路径不同时用 `WORKBUDDY_APP_EXE=<完整路径>` 覆盖。
+- 启动前清洗从 IDE 终端继承的变量，分两类：
+  - **跨账号串号类**（含 Bearer / IPC / 会话路径）：`CODEBUDDY_MCP_CONFIG`、`CODEBUDDY_DOCUMENT_IPC_ADDRESS`、`CODEBUDDY_DOCUMENT_TOKEN`、`CODEBUDDY_SESSION_ID`、`CODEBUDDY_CONVERSATION_MESSAGE_ID`、`CODEBUDDY_AUTH_FILE_PATH`、`WORKBUDDY_PAC_RPC_SOCKET`、`WORKBUDDY_PAC_RPC_TOKEN`、`PAC`。
+  - **阻断真双开类**：`WORKBUDDY_USER_DATA_DIR`（优先级高于 configDir，不清则复用主账号 userData 被转发）、`WORKBUDDY_STARTUP_PID`、`WORKBUDDY_APP_LIFETIME_JOB`（绑定主进程 Job Object）、`ELECTRON_RUN_AS_NODE`（IDE 终端注入，不清则 Electron 以纯 node 模式启动、静默退出、根本不开窗——**真机验收实测的决定性根因**）。
+- 脚本保持纯 ASCII：cmd 在 `chcp` 生效前已按系统 ANSI 码页预读缓冲，非 ASCII 字节会导致解析错乱（TASK-0041/0044）。
+
+### 与多账号工具的兼容边界（重要）
+
+- 本工具只服务默认账号：`find_auth_file()` 固定读两处全局凭据、不认 `CODEBUDDY_AUTH_FILE_PATH`，双开后工具只认默认 configDir 那个号。
+- **双开期间停用本工具的切号/重启类操作**：`stop_client()` 会 kill 全部 `WorkBuddy-app.exe`，包括第二实例，导致误杀。
+- 第二实例数据不入本工具 DB，也不参与签到/迁移；只用它自己的 `workbuddy-second-config`。
+
+### 真机验证清单
+
+1. [x] 两个 `WorkBuddy-app.exe` 进程组并存（实测 6 → 11 进程，新进程 PID 不同）。
+2. [x] 新进程命令行 `--user-data-dir=D:\code\tool_box\data\cache\workbuddy-second-config\app`，与主实例 `C:\Users\Karen\.workbuddy\app` 完全隔离；隔离目录含 `app`/`auth`/`workbuddy.db`/`logs`，客户端日志全绿运行。
+3. [x] 8010（PID 18416）与 52933（PID 20084）端口不受影响，主实例服务正常。
+4. [x] 真机抓出并修复两个启动阻断根因：`WORKBUDDY_USER_DATA_DIR`（userData 优先级覆盖）与 `ELECTRON_RUN_AS_NODE=1`（Electron 退化为纯 node 静默退出），均已加入清洗清单并复验成功。
+5. [ ] 两窗口分别登录 849f / 3773、各自 uid 正确互不顶号、侧栏各显示自己账号任务 —— **待用户手动登录另一账号后目视确认**（工具无法代替扫码登录）。
+
 ### 验证步骤
 
 ```bash
@@ -218,20 +278,25 @@ workbuddy-multi-account/
 ├── api/                    # API 路由
 │   ├── accounts.py         # 账号管理路由
 │   ├── checkin.py          # 签到管理路由
-│   └── chat.py             # 聊天记录管理路由
+│   ├── chat.py             # 聊天记录管理路由
+│   └── second_instance.py  # 双开第二实例启停/状态路由（TASK-0154）
 ├── services/               # 服务层
 │   ├── account_service.py        # 账号服务（扫码登录/状态检查/切号）
 │   ├── checkin_service.py        # 签到服务（自动签到）
 │   ├── task_snapshot_service.py  # 切号任务快照迁移（TASK-0037）
 │   ├── port_registry.py          # 端口事实文件与 bind-first（TASK-0052）
+│   ├── second_instance_service.py # 双开第二实例启停（内置干净 env，TASK-0154）
 │   └── scheduler.py              # 定时任务调度器
-├── tests/                  # unittest 单测（TASK-0037 / 0045 / 0052）
+├── tests/                  # unittest 单测（TASK-0037 / 0045 / 0052 / 0154）
 │   ├── test_task_snapshot.py
 │   ├── test_account_service.py
-│   └── test_port_registry.py
+│   ├── test_port_registry.py
+│   └── test_second_instance.py
 ├── models.py               # 数据库模型
 ├── config.py               # 配置文件
 ├── server.py               # FastAPI 主文件
+├── start.bat               # 一键启动本工具服务（项目 venv）
+├── start_second_instance.bat  # 双开第二个 WorkBuddy 窗口（独立 configDir，TASK-0153）
 ├── requirements.txt        # Python 依赖
 └── README.md               # 本文件
 ```
@@ -309,6 +374,19 @@ workbuddy-multi-account/
 MIT License
 
 ## 更新日志
+
+### v1.9.0 (2026-12-14)
+- ✅ Web 面板顶部常驻「双开第二窗口」开关（TASK-0154）：一键启停隔离的第二 WorkBuddy 窗口，面板状态回显（打开面板 + 每 15 秒刷新）；切号前自动拦截并提示先关双开
+- ✅ 后端 `services/second_instance_service.py` 把 bat 真机验证过的逻辑内置：13 项脏 env 自清洗（不依赖外部 shell）、动态定位真二进制、`DETACHED_PROCESS` 分离启动、按命令行隔离 userData 特征精确终止（不误杀主窗口）
+- ✅ 新增 3 个 API：`GET/POST /api/second-instance/{status,start,stop}`；16 例单测全 mock 不真启进程，全套 72/72 绿；真机点开关启停留用户窗口
+
+### v1.8.0 (2026-12-14)
+- ✅ 双开不同账号（TASK-0153）：新增 `start_second_instance.bat`，用独立 `WORKBUDDY_CONFIG_DIR`（`data/cache/workbuddy-second-config`）启动第二个 `WorkBuddy-app.exe` 窗口，两号各登各的、同时在线
+- ✅ 机制依据 5.13.1 bundle 逆向：单实例锁按 userData 隔离（无自定义 key）、凭据/DB 随 configDir、`--user-data-dir` 被 setPath 覆盖无效，故双开必须两进程 + 两 configDir
+- ✅ 启动前清洗首账号的 MCP/IPC/session/auth env（`CODEBUDDY_MCP_CONFIG` / `CODEBUDDY_DOCUMENT_IPC_ADDRESS` / `CODEBUDDY_SESSION_ID` / `CODEBUDDY_AUTH_FILE_PATH` / `PAC` 等），防跨账号串号；`WORKBUDDY_APP_EXE` 可覆盖二进制路径，最新 `versions\*\WorkBuddy-app.exe` 自动定位
+- ✅ 只读自检通过：脚本纯 ASCII（cmd 预读缓冲教训 TASK-0041/0044）、`--dry-run` 解析出真二进制与隔离 configDir、echo 探针确认清洗前后敏感 env 由有值变全空；未启动真实客户端
+- ✅ 真机验收（2026-12-14）：脚本首次启动即双开成功（进程 6→11、新进程 `--user-data-dir` 指向隔离目录、隔离目录结构完整、8010/52933 不受影响、客户端日志全绿），抓出并修复两个此前静态自检未发现的启动阻断根因：`WORKBUDDY_USER_DATA_DIR`（优先级高于 configDir，不清则复用主账号 userData 被单实例锁转发）与 `ELECTRON_RUN_AS_NODE=1`（IDE 终端注入，不清则 Electron 以纯 node 静默退出不开窗）；修复后复验成功
+- ⚠️ **已知限制**：本工具只服务默认账号（切号/重启会误杀第二实例），双开期间停用切号类操作；两窗口各登不同 uid、侧栏各自任务仍需用户手动登录另一账号后目视确认（工具无法代扫码）。从 WorkBuddy IDE 集成终端跑 bat 时，第二实例会继承 stdout 句柄致命令看似挂起，属正常现象（用户双击 bat 无此问题）
 
 ### v1.7.2 (2026-12-14)
 - ✅ 切号迁移改为**共享可见**（TASK-0152）：会话归属写入从"移动给目标账号"（`user_id=目标`，源账号丢失）改为"共享"（`user_id=''`）——客户端 5.13+ 侧栏查询 `transport='local' AND (user_id=? OR user_id='')`，空归属对所有账号可见，两个账号都能在侧栏看到同一批被迁移的任务

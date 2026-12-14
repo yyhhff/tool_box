@@ -14,11 +14,15 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
-  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
   header h1 { font-size: 20px; font-weight: 600; }
+  .hdr-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .svc { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gray); }
   .dot.on { background: var(--green); } .dot.off { background: var(--red); }
+  .dual { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 13px; }
+  .dual .switch { width: 34px; height: 18px; }
+  .dual.busy { opacity: .6; pointer-events: none; }
 
   .tabs { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
   .tabs button { flex: 1; border: 0; background: transparent; padding: 9px 0; border-radius: 7px; cursor: pointer; font-size: 14px; color: var(--muted); }
@@ -78,7 +82,13 @@
 <div class="wrap">
   <header>
     <h1>WorkBuddy 多账号管理</h1>
-    <div class="svc"><span class="dot" id="svcDot"></span><span id="svcText">连接中…</span></div>
+    <div class="hdr-right">
+      <div class="dual" id="dualBox" title="打开=启动隔离的第二 WorkBuddy 窗口（登录另一账号）；关闭=精确终止第二实例">
+        <span class="switch" id="dualSwitch"></span>
+        <span id="dualText">双开第二窗口</span>
+      </div>
+      <div class="svc"><span class="dot" id="svcDot"></span><span id="svcText">连接中…</span></div>
+    </div>
   </header>
 
   <div class="tabs">
@@ -190,6 +200,45 @@ async function ping() {
     dot.className = "dot off"; txt.textContent = "服务未连接";
   }
 }
+
+// ---------- 双开第二窗口（顶部常驻开关） ----------
+let dualBusy = false;
+let dualOn = false;
+
+function renderDual(on) {
+  dualOn = on;
+  document.getElementById("dualSwitch").classList.toggle("on", on);
+  document.getElementById("dualText").textContent = on ? "双开中 · 点击关闭" : "双开第二窗口";
+}
+
+async function refreshDualStatus() {
+  try {
+    const d = await api("/api/second-instance/status");
+    renderDual(!!(d.data && d.data.running));
+  } catch (e) { /* 服务未连接时保留上次显示 */ }
+}
+
+async function toggleDual() {
+  if (dualBusy) return;
+  dualBusy = true;
+  document.getElementById("dualBox").classList.add("busy");
+  const action = dualOn ? "stop" : "start";
+  try {
+    const d = await api("/api/second-instance/" + action, { method: "POST" });
+    const msg = (d.data && d.data.message) || (action === "start" ? "第二实例已启动" : "第二实例已关闭");
+    toast(msg, false);
+    if (action === "start") toast("请在新窗口登录另一账号；切号前请先关闭双开", false);
+    await refreshDualStatus();
+  } catch (e) {
+    toast("双开操作失败：" + e.message, true);
+    await refreshDualStatus();
+  } finally {
+    dualBusy = false;
+    document.getElementById("dualBox").classList.remove("busy");
+  }
+}
+
+document.getElementById("dualBox").onclick = toggleDual;
 
 // ---------- Tab 切换 ----------
 document.querySelectorAll(".tabs button").forEach(btn => {
@@ -308,6 +357,14 @@ async function refreshCred(id) {
 
 async function activateClient(id, btn) {
   if (btn && btn.disabled) return;
+  // 切号会 stop_client() 杀掉所有 WorkBuddy-app.exe，包括第二实例 → 先拦截。
+  try {
+    const d = await api("/api/second-instance/status");
+    if (d.data && d.data.running) {
+      toast("请先关闭顶部「双开第二窗口」开关，再执行切号（切号会误杀第二实例）", true);
+      return;
+    }
+  } catch (e) { /* 查询失败不阻断切号主流程 */ }
   const a = accountsCache.find(x => x.id === id);
   const name = a ? a.name : id;
   if (!confirm(`把 WorkBuddy 客户端切换登录为「${name}」？\n\n客户端将自动重启，当前客户端里未完成的会话会中断。\n（签到等后台任务不受影响，仍按各账号快照轮转）\n\n注意：任务迁移只写入本地快照；客户端可能从云端恢复列表，导致迁移内容在侧边栏不可见。`)) return;
@@ -468,8 +525,10 @@ function fillSelects() {
 // ---------- 启动 ----------
 ping();
 refreshAccounts();
+refreshDualStatus();
 setInterval(ping, 30000);
 setInterval(refreshAccounts, 60000);
+setInterval(refreshDualStatus, 15000);
 </script>
 </body>
 </html>

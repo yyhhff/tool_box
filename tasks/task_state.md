@@ -7,7 +7,6 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
-| TASK-0154 | workbuddy-multi-account | Web 面板顶部常驻「双开第二实例」开关：一键启停隔离的第二 WorkBuddy 窗口（后端 service 内置 13 项脏 env 清洗 + 进程特征匹配，不误杀主窗口），面板状态回显 | 中 | 进行中（方案确认：顶部常驻 + 双向启停；领号 154） | tasks/active/TASK-0154-second-instance-toggle.md |
 | TASK-0149 | french-learner | 云端补齐 8 表根治首页缺表报错 + 对话练习页可见区域布局对比方案 | 高 | 云端线开发完成✅/自测通过✅/真机⏳（8表+索引+RLS+种子全核验+烟测清零；真机缺表报错消失待登录态验证）；对话页 3 方案对比已交付✅待用户拍板实施 | tasks/active/TASK-0149-cloud-missing-tables-chat-layout.md |
 | TASK-0147 | french-learner | 五风格前端界面 + Chloé 角色图横向对比：10 组提示词(0 credits)+5 风格 html 对比界面+授权门留痕；生图须逐批确认 credits | 高 | 进行中（用户确认进入 5 风格对比阶段，方案沿用 SPEC v1.1） | tasks/active/TASK-0147-five-style-ui-char-comparison.md |
 | TASK-0145 | french-learner | 剧情模式 1 屏视觉样稿：赛璐璐角色 + 水彩背景（纯 SVG 自绘，不生图），先出样稿供拍板再批量接入 | 高 | 进行中（用户跳过提问，按报告推荐方向自行拍板） | tasks/active/TASK-0145-vn-visual-sample.md |
@@ -34,6 +33,7 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0154 | workbuddy-multi-account | Web 面板顶部常驻「双开第二实例」开关：一键启停隔离窗口（后端内置 13 项脏 env 清洗 + 进程特征匹配不误杀主窗口），3 API + 16 单测全绿 + 全套 72/72；真机点开关待用户窗口，验收 5 留 `[ ]` | 2026-12-14 | tasks/archive/2026-12/TASK-0154-second-instance-toggle.md |
 | TASK-0153 | workbuddy-multi-account | 双开 WorkBuddy 不同账号同时在线：start_second_instance.bat（独立 configDir + 自动定位 5.13.1 真二进制 + 清洗继承 MCP/IPC/session env + --dry-run 只读自检）；README v1.8.0 + 两地图同步；真机双开待用户窗口，验收 5 留 `[ ]` | 2026-12-14 | tasks/archive/2026-12/TASK-0153-workbuddy-dual-instance.md |
 | TASK-0148 | french-learner | 剧情模式沉浸舞台壳：从通用外壳抽离为全屏舞台 + 沉浸/完整双态，云契约/业务函数/state/其余11视图零改动；风格中立后置。回归 20/20 + 门禁 33/33 + preflight PASS；线上真机（OTP 持久化 session）核验舞台DOM/双态切换/连续两幕 step_no 数字/5键 verdict/离页复位全绿；SW v22/?v=17；手机视口真机未复测沿用本地 harness | 2026-12-13 | tasks/archive/2026-12/TASK-0148-vn-immersive-stage.md |
 | TASK-0152 | workbuddy-multi-account | 切号迁移改为共享可见（user_id='' 全局可见，两账号都能看到同一批任务；56/56 单测+服务重启通过，真机切号待用户窗口） | 2026-12-14 | tasks/archive/2026-12/TASK-0152-shared-visible-migration.md |

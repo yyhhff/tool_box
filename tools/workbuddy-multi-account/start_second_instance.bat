@@ -56,12 +56,33 @@ rem === Step 3: clean env inherited from the WorkBuddy IDE terminal ===
 rem These carry MCP bearer tokens / IPC pipes / session / auth path bound to
 rem the FIRST account. The second instance must NOT see them (cross-account
 rem contamination = top risk). `set "VAR="` removes the variable.
+rem
+rem CRITICAL (TASK-0153 real-device acceptance): userData resolution is
+rem   userData = WORKBUDDY_USER_DATA_DIR || join(configDir, "app")
+rem So WORKBUDDY_USER_DATA_DIR has HIGHER priority than the configDir set in
+rem Step 1. If inherited, the second process reuses the FIRST account's
+rem userData, hits the same singleton lock, and is forwarded back to the
+rem existing window (no real second instance, no isolated configDir created).
+rem Must clear it. Also clear the Job Object bound to the first PID and the
+rem first account's IPC/session/auth tokens.
+rem
+rem ELECTRON_RUN_AS_NODE=1 is injected by the WorkBuddy IDE terminal so its
+rem own CLI tools run as plain node. If inherited, WorkBuddy-app.exe starts
+rem as a headless node process, exits immediately and NEVER opens a window
+rem (real-device acceptance 2026-12-14: root cause of "launch reports ok but
+rem no second process"). MUST be removed to get a real GUI instance.
 set "CODEBUDDY_MCP_CONFIG="
 set "CODEBUDDY_DOCUMENT_IPC_ADDRESS="
+set "CODEBUDDY_DOCUMENT_TOKEN="
 set "CODEBUDDY_SESSION_ID="
 set "CODEBUDDY_CONVERSATION_MESSAGE_ID="
 set "CODEBUDDY_AUTH_FILE_PATH="
 set "WORKBUDDY_STARTUP_PID="
+set "WORKBUDDY_USER_DATA_DIR="
+set "WORKBUDDY_APP_LIFETIME_JOB="
+set "WORKBUDDY_PAC_RPC_SOCKET="
+set "WORKBUDDY_PAC_RPC_TOKEN="
+set "ELECTRON_RUN_AS_NODE="
 set "PAC="
 
 echo ============================================
@@ -69,7 +90,7 @@ echo   WorkBuddy Second Instance
 echo ============================================
 echo [config] WORKBUDDY_CONFIG_DIR = %WORKBUDDY_CONFIG_DIR%
 echo [app]    binary = %APP_EXE%
-echo [env]    cleared inherited MCP / IPC / session / auth vars
+echo [env]    cleared inherited MCP / IPC / session / auth / userData / job vars
 echo [note]   log into the OTHER account in the new window
 echo.
 

@@ -12,7 +12,7 @@ import uvicorn
 
 from config import SERVICE_NAME
 from models import init_db
-from api import accounts, checkin, chat
+from api import accounts, checkin, chat, second_instance
 from services.scheduler import start_scheduler, stop_scheduler
 
 # 前端静态目录
@@ -59,6 +59,7 @@ app.add_middleware(
 app.include_router(accounts.router)
 app.include_router(checkin.router)
 app.include_router(chat.router)
+app.include_router(second_instance.router)
 
 
 @app.get("/")

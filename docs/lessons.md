@@ -69,6 +69,11 @@
 - [2026-11-20]（TASK-0066）LLM 生成长结构化 JSON（约 1800+ tokens）时超时/解析失败的根因常是 max_tokens 过低导致尾部 `]}` 被截断：先提 max_tokens 到实测长度之上，再留一个「按括号栈补齐尾部闭合符」的确定性修复兜底（只补闭合、不改内容），失败率可从 ~35% 降到接近 0；同类的「body 行数与 lines 不一致」则用结构化字段（lines）反向重建文本字段（body）消除，而非反复重生成
 - [2026-11-21]（TASK-0071）给共享服务加可选参数时，缺省值要显式传「中性值」而不是 None 直通底层库：本例 edge-tts `Communicate(rate=None)` 直接 TypeError（它校验参数必须是 str），改为缺省 `"+0%"` 才修好；向后兼容的验证口径 = 无参调用行为不变 + 坏值显式 400 + 新旧输出哈希对比确认参数真的生效
 
+- [2026-12-14]（TASK-0153）Electron 客户端要"双开各登不同账号"：若 `requestSingleInstanceLock()` 无自定义 key，单实例锁按 userData 目录隔离——给第二进程设独立 configDir（本例 env `WORKBUDDY_CONFIG_DIR`）即真双开，凭据/authDir、db、userData 全随 configDir 隔离；命令行 `--user-data-dir` 会被客户端 setPath 覆盖而无效，只能用环境变量。启动要用版本目录的真二进制（顶层 exe 常是只转发给现有实例的启动壳，见 TASK-0104）；同进程切号 `switchAccount()` 只覆盖同一 session，登两号必须两进程 + 两份 configDir。
+- [2026-12-14]（TASK-0153）启动同一应用的第二个（不同账号）实例要用**干净 env**：父终端/IDE 注入的 MCP Bearer、IPC_ADDRESS、session、AUTH_FILE_PATH、PAC 等变量都绑定第一个账号，第二实例继承会跨账号串号；bat 里用 `set "VAR="` 逐个清空，先用 echo 探针（BEFORE 有值 / AFTER 全空）自证清洗，再真正启动。
+- [2026-12-14]（TASK-0153）Electron 应用"双开"真机验收必查两个隐藏 env 阻断变量（静态自检查不出，只有实跑暴露）：① `WORKBUDDY_USER_DATA_DIR` 这类 userData 覆盖变量优先级高于 configDir，不清就复用主实例 userData、被单实例锁转发回原窗口（表现为"启动报成功但无新进程、隔离目录不创建"）；② `ELECTRON_RUN_AS_NODE=1`（IDE 终端为自身 CLI 注入）会让 Electron 二进制退化为纯 node 进程、静默 exit 0 且不开窗。定位手法：用 `env -i` 最小环境 vs 继承全环境做 A/B，再逐组加回环境变量二分，找到"删掉它就能启动"的那一个。
+- [2026-12-14]（TASK-0154）把"启动 GUI 第二实例"做成 Web 后端 API 时，env 清洗必须内置到后端 service、不能依赖外部 shell 干净：后端进程自身常从 IDE 终端启动、继承同样的脏变量（`ELECTRON_RUN_AS_NODE` 等），bat 里清了不代表 Python service 干净——两处各自构造 clean_env（同一份清单常量）。启动用 `DETACHED_PROCESS|CREATE_NEW_PROCESS_GROUP` + stdin/out/err=DEVNULL，否则子进程继承 HTTP 服务的 stdout 句柄会让请求一直挂住。终止按"命令行含隔离 userData 特征"匹配 PID 再逐个 taskkill，匹配不到如实返回"未发现"，绝不按进程名泛杀；单测全 mock subprocess、不真启进程。
+
 ## 爬虫与自动化
 
 - [2026-11-16]（TASK-0002）需登录的站点优先用「真实浏览器 + 扫码登录 + storage_state 持久化」，比逆向接口签名（x-s/x-t 类）稳得多，个人小规模抓取首选
