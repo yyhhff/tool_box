@@ -7,7 +7,11 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
-| TASK-0142 | french-learner | 剧情角色美术风格调研：三风格对比示意已出，用户拍板后批量出立绘+场景 | 中 | 进行中（真实样图受图片工具权限拦截，待放开） | tasks/active/TASK-0142-art-style-research.md |
+| TASK-0152 | workbuddy-multi-account | 切号迁移改为共享可见（user_id='' 全局可见，两账号都能看到同一批任务） | 高 | 进行中 | tasks/active/TASK-0152-shared-visible-migration.md |
+| TASK-0149 | french-learner | 云端补齐 8 表根治首页缺表报错 + 对话练习页可见区域布局对比方案 | 高 | 云端线开发完成✅/自测通过✅/真机⏳（8表+索引+RLS+种子全核验+烟测清零；真机缺表报错消失待登录态验证）；对话页 3 方案对比已交付✅待用户拍板实施 | tasks/active/TASK-0149-cloud-missing-tables-chat-layout.md |
+| TASK-0147 | french-learner | 五风格前端界面 + Chloé 角色图横向对比：10 组提示词(0 credits)+5 风格 html 对比界面+授权门留痕；生图须逐批确认 credits | 高 | 进行中（用户确认进入 5 风格对比阶段，方案沿用 SPEC v1.1） | tasks/active/TASK-0147-five-style-ui-char-comparison.md |
+| TASK-0145 | french-learner | 剧情模式 1 屏视觉样稿：赛璐璐角色 + 水彩背景（纯 SVG 自绘，不生图），先出样稿供拍板再批量接入 | 高 | 进行中（用户跳过提问，按报告推荐方向自行拍板） | tasks/active/TASK-0145-vn-visual-sample.md |
+| TASK-0142 | french-learner | 剧情角色美术风格调研：5 风格报告 + 15 张公开样图已下载嵌入报告，待用户拍板 | 中 | 进行中（13/15 样图到位；D3/E2 Wikimedia 源站不可达待补） | tasks/active/TASK-0142-art-style-research.md |
 | TASK-0122 | french-learner | Étrangère VN P5：七角色专属台词 + 前端呈现，守 Inès 敏感性红线；三副本同源 + golden 回归 | 高 | 进行中（P5 已上线核验全绿；匿名闸门 4.7 第一组真机 PASS；4.3/4.5/4.7 因 OTP 会话失效 + 429 限流挂起，用户决定之后再做） | tasks/active/TASK-0122-vn-p5-character-content.md |
 | TASK-0120 | french-learner | OTP 登录链路状态机化：验码态持久化 + 限流 retry_after 可观测 + 发码防抖 + 契约/E2E；AI 浏览器真机收码登录 + 刷新两次稳定通过 | 高 | 已完成（真机通过，随 TASK-0119 链路一并签收） | tasks/active/TASK-0120-yaya-otp-state-machine.md |
 | TASK-0002 | xhs_crawler | 小红书博文爬取工具 | 中 | 进行中（待真机验收） | tasks/active/TASK-0002-xhs-crawler.md |
@@ -30,6 +34,10 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0148 | french-learner | 剧情模式沉浸舞台壳：从通用外壳抽离为全屏舞台 + 沉浸/完整双态，云契约/业务函数/state/其余11视图零改动；风格中立后置。回归 20/20 + 门禁 33/33 + preflight PASS；线上真机（OTP 持久化 session）核验舞台DOM/双态切换/连续两幕 step_no 数字/5键 verdict/离页复位全绿；SW v22/?v=17；手机视口真机未复测沿用本地 harness | 2026-12-13 | tasks/archive/2026-12/TASK-0148-vn-immersive-stage.md |
+| TASK-0151 | french-learner | vn_semantic 2 处单测漂移修复：改测试对齐生产权威（线上 SEMANTIC_V2_ENABLED=true + deepseek-v4.1-flash + 云端 enforce），不改源码；全量 254/254、preflight PASS、版本未升未发布 | 2026-12-12 | tasks/archive/2026-12/TASK-0151-vn-semantic-test-drift.md |
+| TASK-0150 | french-learner | 对话页沉浸布局方案 B 实施+发布：法语大字（桌面32/手机23.4px）、场景/生词抽屉、沉浸/完整双态；SW v23、新增回归测试 9/9、preflight PASS；线上四层特征核验通过 | 2026-12-12 | tasks/archive/2026-12/TASK-0150-chat-immersive-layout-B.md |
+| TASK-0146 | french-learner | 生图提示词规范与 Skill 前期准备：GitHub 14 仓库审计（自建为主+2蓝本）+ 提示词规范 v1.1（5风格锚点/角色图/负向词/SOP）+ 项目级 Skill yaya-vn-prompt-forge（13文件，授权门写死，6验收点全过） | 2026-12-11 | tasks/archive/2026-12/TASK-0146-prompt-skill-prep.md |
 | TASK-0144 | tool_box 全局 | 复盘 O1–O6 机制化：开工前清单 + 云端契约表（9 RPC）+ 发布前门禁脚本（正/反向自测通过）+ lessons 合并 + 两地图索引 | 2026-12-11 | tasks/archive/2026-12/TASK-0144-workflow-retro-optimization.md |
 | TASK-0143 | french-learner | 全量语料上云：发布账号 106篇/536行/686词，与本地权威源字段级 md5 全一致；清理 s10 转录污染（6多余词+2音标）与 6条 word_count 漂移 | 2026-12-11 | tasks/archive/2026-12/TASK-0143-cloud-corpus-full-migration.md |
 | TASK-0141 | french-learner | 剧情模式提为第一卖点：桌面首 tab+高亮、移动底栏首位、首屏引导；双副本4文件 md5 一致 + sw v21/?v=16 + 单测 19/19；发布 verified + 线上特征串全命中 + 真机 DOM 验收（tabVn 首位 featured / 底栏首位 / banner 可见 / 切换渲染 viewVn 正常） | 2026-12-11 | tasks/archive/2026-12/TASK-0141-vn-primary-entry.md |
