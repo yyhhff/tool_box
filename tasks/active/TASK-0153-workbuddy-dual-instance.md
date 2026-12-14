@@ -43,9 +43,9 @@
 
 ## 子任务
 
-- [ ] 子任务 1：领号 TASK-0153（核对竞态）、建任务文件、登记看板、独立提交
-- [ ] 子任务 2：写 `start_second_instance.bat`（干净 env + 独立 configDir + 可执行文件路径自动定位）
-- [ ] 子任务 3：只读自检设计（验证两实例 configDir 隔离、env 清洗、端口无冲突；不实跑真双开）
+- [x] 子任务 1：领号 TASK-0153（核对竞态）、建任务文件、登记看板、独立提交
+- [x] 子任务 2：写 `start_second_instance.bat`（干净 env + 独立 configDir + 可执行文件路径自动定位）
+- [x] 子任务 3：只读自检设计（ASCII 检查 + --dry-run 实跑 + env 清洗语义探针，均未启动真实客户端）
 - [ ] 子任务 4：README 章节 + 地图索引行更新
 - [ ] 子任务 5：归档 + 经验沉淀 + 工作日志 + 提醒 Git（真机双开验证留用户窗口）
 
@@ -53,9 +53,9 @@
 
 > 每条验收标注状态：`[x]` 已完成并真机验收 / `[~]` 开发完成或自测通过、待真机 / `[ ]` 未完成。真机未验不得勾 `[x]`。
 
-- [ ] 验收 1：脚本 static 检查——设置独立 `WORKBUDDY_CONFIG_DIR`、剔除敏感 env、定位到 `WorkBuddy-app.exe`（`[~]` 自测）
-- [ ] 验收 2：env 清洗验证——脚本启动的实例不继承 `CODEBUDDY_MCP_CONFIG` / `CODEBUDDY_DOCUMENT_IPC_ADDRESS` 等（`[~]` 自测，用只读 echo 探针）
-- [ ] 验收 3：bundle 铁证复核——单实例锁按 userData、凭据随 configDir、db 随 configDir（已完成，`[~]`）
+- [~] 验收 1：脚本 static 检查——设置独立 `WORKBUDDY_CONFIG_DIR`、剔除敏感 env、定位到 `WorkBuddy-app.exe`（`[~]` 自测：ASCII 0 非 ASCII 字节、dry-run 解析出 5.13.1 真二进制与隔离 configDir）
+- [~] 验收 2：env 清洗验证——脚本启动的实例不继承 `CODEBUDDY_MCP_CONFIG` / `CODEBUDDY_DOCUMENT_IPC_ADDRESS` 等（`[~]` 自测：echo 探针 BEFORE 有值 / AFTER 全空）
+- [~] 验收 3：bundle 铁证复核——单实例锁按 userData、凭据随 configDir、db 随 configDir（已完成，`[~]`）
 - [ ] 验收 4：README 双开章节 + 地图索引行到位（`[~]` 自测）
 - [ ] 验收 5：真机双开——两进程并存、各登不同 uid、两窗口显示各自任务、8010/52933 不受影响（`[ ]` 待用户安排窗口，真机未做不得勾 `[x]`）
 
