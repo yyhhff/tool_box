@@ -88,6 +88,7 @@
 | 数据/文件 | 路径 | 格式 | 生产者 | 消费者 | 说明 |
 |-----------|------|------|--------|--------|------|
 | WorkBuddy 多账号管理数据 | tools/workbuddy-multi-account/workbuddy.db | SQLite（accounts/chat_messages/checkin_records/settings 四表） | server.py：启动时自动初始化 | server.py + 前端 | 不入 git（.gitignore）；含测试/账号数据；结构定义在 models.py，删库后重启自动重建 |
+| 客户端登录凭据（5.13.1+） | ~/.workbuddy/auth/workbuddy-desktop.info（旧版：%LOCALAPPDATA%\CodeBuddyExtension\Data\Public\auth\） | JSON（account.uid + 加密 accessToken envelope） | 客户端写；升级时复制旧文件并留 .info.migrated 标记 | workbuddy_client.find_auth_file / account_service.activate_account 读写 | **客户端私有数据，不在本仓库**；工具只服务主实例，双开隔离路径见下方 workbuddy-second-config 行（TASK-0158） |
 | WorkBuddy 凭据快照 | tools/workbuddy-multi-account/credentials/<account_id>.info | JSON（客户端凭据原样复制，含 accessToken） | account_service.bind_account：添加账号时从客户端凭据文件复制 | workbuddy_client：构建 Bearer 请求 | 不入 git（.gitignore）；**含登录态 token，严禁入库**；失效后客户端重新登录并调 POST /api/accounts/{id}/refresh；DELETE 账号时同步删除（TASK-0045） |
 | WorkBuddy 运行日志 | data/output/workbuddy-multi-account/*.log | 文本（追加式） | server.py 输出 | 人 | 不入 git；排查问题用 |
 | 端口事实文件 | data/cache/workbuddy-multi-account/port.json | JSON（schema/service/port/pid/url/health/started_at） | server.py：bind+listen 成功后原子写，退出时按 pid 清理 | cleanup_old_service.ps1、open_browser.ps1 | 不入 git；端口唯一事实来源，浏览器必须校验 `/health` 的 service 字段后才打开；stale 文件一律拒绝（TASK-0052） |

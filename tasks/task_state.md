@@ -33,6 +33,7 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0158 | workbuddy-multi-account | 修复 5.13.1 凭据路径迁移导致切号失效 / SAME_ACCOUNT：find_auth_file 改 configDir/auth 新布局优先 + 迁移标记禁用旧路径兜底，default_auth_file 固定 home 基准防双开 env 劫持，前端幂等态不报红；8 新测 + 全套 98/98 绿，8010 新代码重启，客户端未动；真机切号留用户 | 2026-12-14 | tasks/archive/2026-12/TASK-0158-auth-path-513-migration.md |
 | TASK-0156 | workbuddy-multi-account | 双开两账号共享任务列表：主/第二 db 的 local sessions 双向同步（user_id='' 共享可见、幂等 UPSERT + 写前备份 + 30s 后台节流），面板「同步任务」按钮 + start 自动同步 + sync-tasks API；6 新测 + 全套 78/78 绿；真机两窗口侧栏一致性待用户窗口，验收 5 留 `[ ]` | 2026-12-14 | tasks/archive/2026-12/TASK-0156-shared-session-sync.md |
 | TASK-0155 | ai-event-dashboard | 赛寻赛事决策看板：调研→报名→设计→开发→提交闭环（65 场赛事筛选/评分/来源对比 + 启元星工作台四模块 + 本机进度持久化）；产品完工、浏览器真机验收通过，本任务补台账 + 建独立 Git 仓库 + 归档；线上重发布范围外留 `[~]` | 2026-12-14 | tasks/archive/2026-12/TASK-0155-ai-event-dashboard.md |
 | TASK-0154 | workbuddy-multi-account | Web 面板顶部常驻「双开第二实例」开关：一键启停隔离窗口（后端内置 13 项脏 env 清洗 + 进程特征匹配不误杀主窗口），3 API + 16 单测全绿 + 全套 72/72；真机点开关待用户窗口，验收 5 留 `[ ]` | 2026-12-14 | tasks/archive/2026-12/TASK-0154-second-instance-toggle.md |

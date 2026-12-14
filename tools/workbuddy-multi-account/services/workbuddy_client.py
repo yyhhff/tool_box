@@ -4,8 +4,9 @@ WorkBuddy 真实客户端封装
 协议来源：github.com/88lin/workbuddy-auto-signin（⭐2528）实测代码，关键约定：
 - 端点：https://copilot.tencent.com（凭据文件 auth.endpoint 优先）
 - 认证：Authorization: Bearer <accessToken>（token 来自客户端凭据文件）
-- 凭据：WorkBuddy 桌面端把登录态写到
-  %LOCALAPPDATA%\\CodeBuddyExtension\\Data\\Public\\auth\\workbuddy-desktop.info
+- 凭据：5.13.1 起写到 <configDir>/auth/workbuddy-desktop.info（默认
+  ~/.workbuddy/auth/）；升级会把旧 %LOCALAPPDATA%\\CodeBuddyExtension\\Data\\Public\\auth\\
+  下的文件复制过来并留 .info.migrated 标记，之后旧路径不再被客户端读取
 - 客户端刷新 token 时会短暂独占凭据文件，读取需带重试
 - 多账号：bind 时原样复制 .info 为快照（保留明文/加密格式），运行时不解密
 """
@@ -32,8 +33,11 @@ TOKEN_RE = re.compile(r"[A-Za-z0-9._~+/-]+=*")
 # 伪 HTTP 码：区分"没拿到响应"的原因（与官方脚本约定一致）
 CODE_NO_NETWORK = -1
 
+# 5.13.1+ 凭据相对 configDir 的路径；旧版本相对 LOCALAPPDATA 的路径
+AUTH_REL = os.path.join("auth", "workbuddy-desktop.info")
 AUTH_BASENAME = os.path.join(
     "CodeBuddyExtension", "Data", "Public", "auth", "workbuddy-desktop.info")
+MIGRATED_SUFFIX = ".migrated"
 
 
 class AuthError(Exception):
@@ -65,21 +69,40 @@ def token_format(token):
     return "encrypted"
 
 
+def default_auth_file():
+    """5.13.1+ 主实例凭据标准路径：~/.workbuddy/auth/workbuddy-desktop.info。
+
+    固定以 home 为基准，故意不读 WORKBUDDY_CONFIG_DIR：双开第二实例会把该变量
+    指向隔离目录，工具若跟着走就会把切号凭据写进第二窗口。第二窗口的凭据由
+    credential_inject_service 单独按隔离 configDir 处理。
+    """
+    return os.path.join(os.path.expanduser("~"), ".workbuddy", AUTH_REL)
+
+
 def find_auth_file():
-    """探测 WorkBuddy 桌面端写出的登录凭据文件。
+    """探测 WorkBuddy 桌面端真正读取的登录凭据文件。
 
     返回 (path_or_None, looked_in)。环境变量 WORKBUDDY_AUTH_FILE 优先。
+    5.13.1 升级把凭据复制到 <configDir>/auth 并留 .info.migrated 标记，旧路径
+    成了弃用副本；读错它会让切号回调把残留旧登录态当成"当前账号"（SAME_ACCOUNT），
+    写回也落到客户端不再读的文件里。故新布局优先，且一旦见到迁移标记就绝不回退旧路径。
     """
     override = os.environ.get(WORKBUDDY_AUTH_FILE_ENV)
     if override:
         return (override if os.path.exists(override) else None), [override]
     home = os.path.expanduser("~")
     local = os.environ.get("LOCALAPPDATA") or os.path.join(home, "AppData", "Local")
-    candidates = [
-        os.path.join(local, AUTH_BASENAME),                                   # Windows 桌面端
-        os.path.join(home, "Library", "Application Support", AUTH_BASENAME),  # macOS 桌面端
-        os.path.join(home, ".workbuddy", "auth", "workbuddy-desktop.info"),   # 兜底
-    ]
+    candidates = [default_auth_file()]
+    config = os.environ.get("WORKBUDDY_CONFIG_DIR") or os.environ.get("CODEBUDDY_CONFIG_DIR")
+    if config:
+        path = os.path.join(config, AUTH_REL)
+        if path not in candidates:
+            candidates.append(path)
+    if not os.path.exists(candidates[0] + MIGRATED_SUFFIX):
+        candidates += [
+            os.path.join(local, AUTH_BASENAME),                                   # <5.13 Windows
+            os.path.join(home, "Library", "Application Support", AUTH_BASENAME),  # <5.13 macOS
+        ]
     for c in candidates:
         if os.path.exists(c):
             return c, candidates

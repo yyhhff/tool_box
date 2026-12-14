@@ -402,6 +402,9 @@ async function activateClient(id, btn) {
       if (m.ok) {
         const s = m.stats || {};
         msg += ` · 任务列表已迁移（新增 ${s.added || 0}，更新 ${s.updated || 0}，会话归属 ${s.sessions_updated || 0}）`;
+      } else if (m.error === "SAME_ACCOUNT") {
+        // 幂等态：目标账号就是当前登录账号，没有可迁移的任务，不算失败。
+        msg += " · 当前已是该账号，无需迁移任务";
       } else {
         msg += " · 任务迁移失败：" + (m.error || "未知原因") + "（原数据未改动）";
         migrateWarning = true;

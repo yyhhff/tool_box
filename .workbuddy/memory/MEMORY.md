@@ -10,6 +10,25 @@
 - **已统一 venv 的启动脚本**：`tools/workbuddy-multi-account/start.bat`、`tools/game-video-kit/start_serve.bat`、`tools/annual_report_reader/start.bat`（3 个，均用 `%~dp0..\..\data\cache\toolbox-venv\Scripts\python.exe`）。`tools/xianyu-bot/start.bat` 与 `start_webui.bat` 用各自绝对 venv（pdf2zh-next-venv），本就绕开 PATH，不动。约定由 `tools/tests/test_launcher_venv.py` 锁定（5 例）。
 - **8010 多账号服务**：`workbuddy-multi-account` 的 `start.bat` 内置 cleanup 会按 `data/cache/workbuddy-multi-account/port.json` 杀掉当前监听实例。2026-12-06 时 PID 21760 由用户用 `start.bat` 正常启动（系统 3.11），不要随意实跑该 bat 打断服务；验证环境改动只做静态 + venv 内导入，不实跑该 bat。
 
+## 客户端凭据路径：5.13.1 已迁到 configDir/auth（TASK-0158，2026-12-14 根治）
+
+- **铁律**：WorkBuddy 桌面端登录凭据现在在 `~/.workbuddy/auth/workbuddy-desktop.info`（= `<WORKBUDDY_CONFIG_DIR|~/.workbuddy>/auth/`）；旧 `%LOCALAPPDATA%\CodeBuddyExtension\Data\Public\auth\workbuddy-desktop.info` 是 5.13.1 升级复制后**弃用的残留副本**，客户端不再读它。升级留 `.info.migrated` 标记（appVersion 5.13.1，migratedAt 2026-12-13T15:20:04Z）。
+- 工具 `find_auth_file()` 已改：override → `default_auth_file()`（固定 home 基准，不读会被双开改写的 configDir env）→ configDir 新布局 → 旧路径兼容；**见到 migrated 标记绝不回退旧路径**。`activate_account` 回退构造复用 `default_auth_file()`。第二实例隔离 auth 由 `credential_inject_service` 单独处理。
+- 历史症状：读写弃用旧副本 → 面板提示"切换成功"但实际没切号 + 任务迁移误报 SAME_ACCOUNT。排查先对照新旧路径 uid/mtime/size 与快照，再看客户端进程 userData/configDir，别怀疑业务代码或云端限制。真机切号会强杀重启客户端、中断会话，需用户自行触发。
+
+## 双开会话同步：绝不置空 user_id（TASK-0157，2026-12-14 根治）
+
+- **铁律**：`services/session_sync_service.py` 同步两实例 local 会话时**绝不改写 user_id/transport**。v1.10.0（TASK-0156）曾每 30s 无条件 `UPDATE sessions SET user_id=''`，把用户在窗口里新建会话的归属抹掉 → 用户报"会话丢失/侧栏空"。根因是备份时间序列实证（同步前 73共享+3×3773+11×849f → 同步后全共享；新建 3773 会话 30s 后被清空），不是物理删除、正文没动。
+- **现状**：改为保留每行原始归属的并集补齐；被污染 15 条已从备份恢复，两库稳定 73共享+4×3773+11×849f；79/79 单测；服务已新代码重启。回滚备份在 `data/cache/workbuddy-multi-account/rollback-backups/20261214-225055/`。
+- **取舍**：侧栏只认 `user_id=? OR user_id=''`，全量双账号共享与保留归属不可兼得；现在各账号只看自己的 + 原本共享的。要再动这块先看 README v1.11.0 + 本条，别重犯置空。
+
+## 切号任务迁移「第二个账号侧边栏可见」= 云端限制，本地无解（TASK-0037/0056/0107，2026-12-14 复核）
+
+- **现象**：切到第二个账号后侧边栏全空（用户 2026-12-14 截图）。
+- **根因（TASK-0056 反编译已确认，勿重复排查）**：侧边栏权威列表来自云端 `GET /v2/as/conversations/`，本地 `sidebar-list-snapshot.json` 只是 seed、会被 ListChange 覆盖（stale=true）；客户端 `updateConversation` 不支持改会话归属，只认 title/visibility/status/extraInfo/expertId/locale。→ 本地写快照 + sessions.user_id **无法**让任务在另一个账号侧边栏持久可见。
+- **本地现状（12-14 只读）**：两 uid 快照各 73 条且 id 集合一致、跨账号 dry-run unchanged=73/73、verify 抽样 5/5 保留；47/47 单测过；服务 PID 12748（12-14 16:58 重启，TASK-0107 代码已生效）；sessions 849f=93 / 3773=8（后者仅 sites-deploy）。卡点纯在云端，本地代码/数据无缺陷。
+- **三个历史任务**（TASK-0037/0056/0107）真机切号验收项仍未做，不勾 `[x]`。要「真可见」只剩两条路：① 用户授权真机切号观察（会强杀 6 个 WorkBuddy-app.exe、中断当前会话）；② 接受这是客户端按账号隔离会话的设计限制，不在本地修。用户 2026-12-14 选择「仅只读/静态收尾、不真机」，故本轮只固化结论不改数据。
+
 ## 呀呀法语 WorkBuddy 账号与云资源归属（TASK-0117，2026-12-09；2026-12-11 补充两账号事实）
 
 - **用户有两个 WorkBuddy 账号都在开发本项目，但只有当前账号的资源用于部署发布**（用户 2026-12-11 明确）。线上服务绑定当前账号应用 `wbapp_EJ9n73H0NPfXIMXefG2J9F`（域名 `yaya-french.app.workbuddy.host`），它承载云服务 + 全部云库（登录闸门 is_invited/invited_emails/dialogue_turns + VN 22 函数与 vn_runs/vn_trace，mode=enforce）+ LLM；当前账号即 owner。

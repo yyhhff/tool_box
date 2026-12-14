@@ -1,6 +1,6 @@
 # TASK-0158 修复 5.13.1 凭据路径迁移导致切号失效 / SAME_ACCOUNT
 
-- **状态**：进行中
+- **状态**：待真机验收
 - **优先级**：高
 - **项目**：tools/workbuddy-multi-account
 - **创建日期**：2026-12-14
@@ -50,23 +50,24 @@
 
 ## 子任务
 
-- [ ] 1. 领号登记（计数器→159，独立提交）
-- [ ] 2. `find_auth_file()` / `default_auth_file()` + `account_service` 回退构造
-- [ ] 3. 前端 SAME_ACCOUNT 提示语义
-- [ ] 4. 单测补齐 + 全套回归 + TestClient 路由核验
-- [ ] 5. 重启 8010 服务（不切号）+ 只读核对新旧路径 uid
-- [ ] 6. 收尾归档：README/两地图/lessons/日志/看板/精确暂存提交
+- [x] 1. 领号登记（计数器→159，独立提交 15aa194）
+- [x] 2. `find_auth_file()` / `default_auth_file()` + `account_service` 回退构造
+- [x] 3. 前端 SAME_ACCOUNT 提示语义
+- [x] 4. 单测补齐 + 全套 98/98 绿 + `/health`/账号列表核验
+- [x] 5. 重启 8010 服务（不切号，旧 PID 18932→8256）+ 只读核对新旧路径 uid
+- [x] 6. 收尾归档：README/两地图/lessons/日志/看板/精确暂存提交
 
 ## 验收标准
 
 > 修复类任务：须逐项闭环原缺陷清单，并列出已检查的兜底/降级路径。
 
-- [ ] 1. `find_auth_file()` 在主实例环境返回 `~/.workbuddy/auth/workbuddy-desktop.info`（uid=3773），而非旧路径（uid=849f）。
-- [ ] 2. 新路径缺失时回退旧 `%LOCALAPPDATA%` 路径；`WORKBUDDY_AUTH_FILE` 覆盖仍最高优先；`WORKBUDDY_CONFIG_DIR` 指向双开隔离目录时仍优先主实例默认路径（兜底/降级全覆盖）。
-- [ ] 3. 单测全套绿（项目 venv），新增路径优先级回归用例；TestClient 路由正常。
-- [ ] 4. 重启 8010 后只读核对面板后端读到的 uid 与客户端真实登录态一致。
+- [~] 1. `find_auth_file()` 在主实例环境返回 `~/.workbuddy/auth/workbuddy-desktop.info`（uid=3773），而非旧路径（uid=849f）。只读实测通过。
+- [~] 2. 新路径缺失时回退旧 `%LOCALAPPDATA%` 路径；`WORKBUDDY_AUTH_FILE` 覆盖仍最高优先；`WORKBUDDY_CONFIG_DIR` 指向双开隔离目录时仍优先主实例默认路径；见 `.migrated` 标记则禁用旧路径兜底。8 例单测覆盖全部降级路径。
+- [~] 3. 单测全套 98/98 绿（项目 venv），新增 `tests/test_workbuddy_client.py` 8 例；py_compile 过；`/health` 200、账号列表 2 账号正常。
+- [~] 4. 8010 已用新代码重启（PID 8256，23:42:55），客户端 6 进程全程未变；真实环境路径解析 uid 与 `observation.json` 活跃账号一致。
 - [ ] 5. 真机点「设为客户端登录」切换生效 + 任务迁移不再误报 SAME_ACCOUNT（用户自行点，未做不勾 `[x]`）。
 
 ## 变更记录
 
 - 2026-12-14 创建；根因由 `.migrated` 标记 + 两路径 uid/mtime/size 三方实证锁定，不再归因于双开代码或云端限制。
+- 偏差：首版用 `endswith(AUTH_REL)` 过滤候选，旧路径尾部同样匹配导致 3 例失败；改为 new/legacy 两组分别构造，标记存在时只拼 new 组。

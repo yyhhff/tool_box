@@ -188,6 +188,14 @@ WorkBuddy 客户端的「任务列表」（侧边栏会话）并不在本工具�
 
 删除账号只动工具自身数据（DB 行 / `credentials/<id>.info` / 关联 `chat_messages`、`checkin_records`），不改客户端当前登录态与客户端私有任务/会话；不可恢复，前端有二次确认。
 
+## 凭据路径随 5.13.1 迁移（v1.13.0 / TASK-0158）
+
+客户端 5.13.1 升级时把登录凭据从 `%LOCALAPPDATA%\CodeBuddyExtension\Data\Public\auth\workbuddy-desktop.info` **复制**到 `<configDir>/auth/workbuddy-desktop.info`（主实例默认 `~/.workbuddy/auth/`），并留下 `workbuddy-desktop.info.migrated` 标记；旧文件不删、不再被客户端读取。`find_auth_file()` 若仍指向旧路径，会造成双重错位：切号回调把旧残留登录态当"当前账号"（误报 `SAME_ACCOUNT`），写回凭据也落到客户端不再读的文件 → 提示切换成功但实际没切号。
+
+- 候选顺序：`WORKBUDDY_AUTH_FILE` 覆盖 → `~/.workbuddy/auth/...`（`default_auth_file()`，固定以 home 为基准，故意不读 `WORKBUDDY_CONFIG_DIR`，避免双开隔离目录劫持主实例）→ `WORKBUDDY_CONFIG_DIR` / `CODEBUDDY_CONFIG_DIR` 指定的新布局 → 旧 `%LOCALAPPDATA%` / macOS 旧路径（兼容 <5.13）；
+- **见到 `.migrated` 标记就绝不回退旧路径**：新 `.info` 暂缺时返回 None，由 `activate_account` 按 `default_auth_file()` 构造新路径写入；
+- 面板把 `SAME_ACCOUNT` 当幂等态提示"当前已是该账号，无需迁移任务"，不再报红色迁移失败。
+
 ## 双开不同账号（v1.8.0 / TASK-0153）
 
 目标：**两个独立窗口各登各的号、同时在线**（不是"两账号任务同时可见"，也不是"两账号同时跑自动化"）。第二窗口需人工登录另一个账号。
@@ -395,6 +403,12 @@ workbuddy-multi-account/
 MIT License
 
 ## 更新日志
+
+### v1.13.0 (2026-12-14)
+- ✅ 根治切号失效 / `SAME_ACCOUNT`（TASK-0158）：5.13.1 升级把凭据复制到 `<configDir>/auth`（`.info.migrated` 标记实证），工具仍读写弃用旧路径 → 回调误判当前账号、写回不生效。`find_auth_file()` 改新布局优先 + 标记存在时不回退旧路径，`activate_account` 回退构造复用 `default_auth_file()`
+- ✅ 双开隔离 `WORKBUDDY_CONFIG_DIR` 不会劫持主实例凭据路径；前端 `SAME_ACCOUNT` 由"迁移失败"红条改为幂等态提示
+- ✅ 新增 `tests/test_workbuddy_client.py` 8 例覆盖路径优先级/override/旧版兜底/迁移标记/隔离 env，全套 98/98 绿；8010 服务已用新代码重启（PID 见 port.json），客户端与私有数据未动
+- ⚠️ 真机点「设为客户端登录」会强杀重启客户端并中断会话，由用户自行触发；本轮未切号
 
 ### v1.10.0 (2026-12-14)
 - ✅ 两账号共享任务列表（TASK-0156）：新增 `services/session_sync_service.py`，把主/第二 db 的 local 会话取并集、统一置 `user_id=''` 双向写回（侧栏 `user_id=? OR user_id=''` 双账号可见）；不动 cloud 行、不动 auth，只共享侧栏元数据

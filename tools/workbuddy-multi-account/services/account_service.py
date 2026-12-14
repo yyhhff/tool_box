@@ -25,7 +25,7 @@ from services.workbuddy_client import (
     snapshot_credential,
     api_success,
     CODE_NO_NETWORK,
-    AUTH_BASENAME,
+    default_auth_file,
 )
 from services.task_snapshot_service import read_uid_from_credential
 
@@ -247,12 +247,10 @@ class AccountService:
             print("[task-migrate] 客户端未完全退出，跳过任务迁移")
             task_migration = {"attempted": False, "reason": "CLIENT_NOT_STOPPED"}
 
-        # 2. 原子写回凭据文件（客户端从未登录过时用标准路径构造）
+        # 2. 原子写回凭据文件（客户端从未登录过时按 5.13.1+ 标准路径构造）
         auth_file, _ = find_auth_file()
         if not auth_file:
-            home = os.path.expanduser("~")
-            local = os.environ.get("LOCALAPPDATA") or os.path.join(home, "AppData", "Local")
-            auth_file = os.path.join(local, AUTH_BASENAME)
+            auth_file = default_auth_file()
         write_auth_file(auth_file, snapshot_bytes)
 
         # 3. 重启客户端（分离进程，正常显示 UI）
