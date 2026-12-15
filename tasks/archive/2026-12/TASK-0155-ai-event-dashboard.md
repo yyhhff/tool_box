@@ -1,6 +1,6 @@
 # TASK-0155 赛寻赛事决策看板（AI比赛报名看板）：调研→报名→设计→开发→提交闭环
 
-- **状态**：已完成（产品功能完工、浏览器真机验收通过；本任务补登记 + 建独立 Git 仓库 + 归档收口全部完成；线上重发布范围外留 `[~]`）
+- **状态**：已完成（产品功能完工、浏览器真机验收通过；本任务补登记 + 建独立 Git 仓库 + 归档收口 + 线上重发全部完成）
 - **优先级**：中
 - **项目**：ai-event-dashboard（独立工作区 `D:/WorkBuddy/2026-12-13-23-21-42`，独立 Git 仓库）
 - **创建日期**：2026-12-14
@@ -60,9 +60,10 @@
 - [x] `tasks/task_state.md` 归档记录表含 TASK-0155 行，活动任务表无遗留
 - [x] 两张地图均有 `ai-event-dashboard` 索引行且不超 2 行/条
 - [x] `git -C D:/WorkBuddy/2026-12-13-23-21-42 log --oneline` 有提交，且 `git status --short` 干净（无敏感/缓存文件入库）
-- [~] 线上链接 `https://ai-event-dashboard.app.workbuddy.host/?sharecode=YPPVFMUOJ2` 重发布到最新版（本任务范围外，待用户确认）
+- [x] 线上链接 `https://ai-event-dashboard.app.workbuddy.host/?sharecode=YPPVFMUOJ2` 重发布到最新版：12-14 首次因应用归属另一账号被拒（SITES_ACCOUNT_MISMATCH，不可重试），用户切换账号后 12-15 同参数重发成功（verified:true，链接不变，WebFetch 见启元星卡片=最新版）
 
 ## 变更记录
 
 - 2026-12-14 创建（补登记历史已完工产品 + 建仓提交 + 归档收口）
-- 2026-12-14 归档收口：tool_box 领号 ce657ac → 登记 47ba6fb → 独立仓库 c558869 → 归档提交（本提交）
+- 2026-12-14 归档收口：tool_box 领号 ce657ac → 登记 47ba6fb → 独立仓库 c558869 → 归档提交
+- 2026-12-15 线上重发：账号不匹配被拒后切回归属账号，同参数重发成功（链接不变，verified）；入口页统计标签提交 8270157

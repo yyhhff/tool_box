@@ -7,6 +7,7 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
+| TASK-0157 | workbuddy-multi-account | 双开增强：修复会话归属污染（同步不再置空 user_id + 回滚 15 条）+ 凭据注入免扫码双开（面板按钮+API，快照注入第二实例 auth）。实测主 849f/第二 3773 已不同号，需求达成；写回改原地覆盖写+truncate+独占探测重试，加幂等短路；90/90 单测 + 真机 API no_change 验证通过 | 高 | 已完成（真机侧栏待用户目视） | tasks/active/TASK-0157-dual-instance-credential-inject.md |
 | TASK-0149 | french-learner | 云端补齐 8 表根治首页缺表报错 + 对话练习页可见区域布局对比方案 | 高 | 云端线开发完成✅/自测通过✅/真机⏳（8表+索引+RLS+种子全核验+烟测清零；真机缺表报错消失待登录态验证）；对话页 3 方案对比已交付✅待用户拍板实施 | tasks/active/TASK-0149-cloud-missing-tables-chat-layout.md |
 | TASK-0147 | french-learner | 五风格前端界面 + Chloé 角色图横向对比：10 组提示词(0 credits)+5 风格 html 对比界面+授权门留痕；生图须逐批确认 credits | 高 | 进行中（用户确认进入 5 风格对比阶段，方案沿用 SPEC v1.1） | tasks/active/TASK-0147-five-style-ui-char-comparison.md |
 | TASK-0145 | french-learner | 剧情模式 1 屏视觉样稿：赛璐璐角色 + 水彩背景（纯 SVG 自绘，不生图），先出样稿供拍板再批量接入 | 高 | 进行中（用户跳过提问，按报告推荐方向自行拍板） | tasks/active/TASK-0145-vn-visual-sample.md |
@@ -36,7 +37,7 @@
 | TASK-0159 | workbuddy-multi-account | 修复签到谎报成功：API 按 daily_checkin.success 返回 422 + 真实原因，is_already_checked_in 带 HTTP code（401/网络错误不算幂等）、前端与定时日志按真实结果、refresh uid 校验防刷错账号；14 新测 + 全套 112/112 绿；真机 my-second 刷新快照后 +100 到账（2400→2500，5 条记录），my-work 如实报 401/UID_MISMATCH，8010 新代码重启；定时日志真机触发待 9:00 | 2026-12-15 | tasks/archive/2026-12/TASK-0159-checkin-false-success.md |
 | TASK-0158 | workbuddy-multi-account | 修复 5.13.1 凭据路径迁移导致切号失效 / SAME_ACCOUNT：find_auth_file 改 configDir/auth 新布局优先 + 迁移标记禁用旧路径兜底，default_auth_file 固定 home 基准防双开 env 劫持，前端幂等态不报红；8 新测 + 全套 98/98 绿，8010 新代码重启，客户端未动；真机切号留用户 | 2026-12-14 | tasks/archive/2026-12/TASK-0158-auth-path-513-migration.md |
 | TASK-0156 | workbuddy-multi-account | 双开两账号共享任务列表：主/第二 db 的 local sessions 双向同步（user_id='' 共享可见、幂等 UPSERT + 写前备份 + 30s 后台节流），面板「同步任务」按钮 + start 自动同步 + sync-tasks API；6 新测 + 全套 78/78 绿；真机两窗口侧栏一致性待用户窗口，验收 5 留 `[ ]` | 2026-12-14 | tasks/archive/2026-12/TASK-0156-shared-session-sync.md |
-| TASK-0155 | ai-event-dashboard | 赛寻赛事决策看板：调研→报名→设计→开发→提交闭环（65 场赛事筛选/评分/来源对比 + 启元星工作台四模块 + 本机进度持久化）；产品完工、浏览器真机验收通过，本任务补台账 + 建独立 Git 仓库 + 归档；线上重发布范围外留 `[~]` | 2026-12-14 | tasks/archive/2026-12/TASK-0155-ai-event-dashboard.md |
+| TASK-0155 | ai-event-dashboard | 赛寻赛事决策看板：调研→报名→设计→开发→提交闭环（65 场赛事筛选/评分/来源对比 + 启元星工作台四模块 + 本机进度持久化）；产品完工、浏览器真机验收通过，本任务补台账 + 建独立 Git 仓库 + 归档 + 线上重发（12-15 切账号后成功，链接不变 verified）；入口页接入访问统计 | 2026-12-15 | tasks/archive/2026-12/TASK-0155-ai-event-dashboard.md |
 | TASK-0154 | workbuddy-multi-account | Web 面板顶部常驻「双开第二实例」开关：一键启停隔离窗口（后端内置 13 项脏 env 清洗 + 进程特征匹配不误杀主窗口），3 API + 16 单测全绿 + 全套 72/72；真机点开关待用户窗口，验收 5 留 `[ ]` | 2026-12-14 | tasks/archive/2026-12/TASK-0154-second-instance-toggle.md |
 | TASK-0153 | workbuddy-multi-account | 双开 WorkBuddy 不同账号同时在线：start_second_instance.bat（独立 configDir + 自动定位 5.13.1 真二进制 + 清洗继承 MCP/IPC/session env + --dry-run 只读自检）；README v1.8.0 + 两地图同步；真机双开待用户窗口，验收 5 留 `[ ]` | 2026-12-14 | tasks/archive/2026-12/TASK-0153-workbuddy-dual-instance.md |
 | TASK-0148 | french-learner | 剧情模式沉浸舞台壳：从通用外壳抽离为全屏舞台 + 沉浸/完整双态，云契约/业务函数/state/其余11视图零改动；风格中立后置。回归 20/20 + 门禁 33/33 + preflight PASS；线上真机（OTP 持久化 session）核验舞台DOM/双态切换/连续两幕 step_no 数字/5键 verdict/离页复位全绿；SW v22/?v=17；手机视口真机未复测沿用本地 harness | 2026-12-13 | tasks/archive/2026-12/TASK-0148-vn-immersive-stage.md |
