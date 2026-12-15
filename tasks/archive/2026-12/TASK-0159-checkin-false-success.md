@@ -1,6 +1,6 @@
 # TASK-0159 修复签到谎报成功与凭据快照失效
 
-- **状态**：进行中
+- **状态**：已完成（真机验收 1-5 通过；验收 6 定时日志仅开发/静态核验，待真机 9:00 触发）
 - **优先级**：高
 - **项目**：tools/workbuddy-multi-account
 - **创建日期**：2026-12-15
@@ -44,25 +44,26 @@
 
 ## 子任务
 
-- [ ] 1. 领号登记（计数器→160，独立提交）
-- [ ] 2. API 层按真实签到结果返回
-- [ ] 3. is_already_checked_in 收紧 + scheduler/前端统计与提示
-- [ ] 4. refresh_snapshot uid 一致性校验
-- [ ] 5. 新增单测 + 全套回归 + TestClient 路由核验
-- [ ] 6. 重启 8010（不碰客户端）+ 刷新 my-second 快照 + 真签到验证
-- [ ] 7. 收尾归档：README/两地图/lessons/日志/看板/精确暂存提交
+- [x] 1. 领号登记（计数器→160，独立提交 `03c65db`）
+- [x] 2. API 层按真实签到结果返回
+- [x] 3. is_already_checked_in 收紧 + scheduler/前端统计与提示
+- [x] 4. refresh_snapshot uid 一致性校验
+- [x] 5. 新增单测 + 全套回归 + 路由注册核验（112/112 绿）
+- [x] 6. 重启 8010（不碰客户端）+ 刷新 my-second 快照 + 真签到验证
+- [x] 7. 收尾归档：README/project_content/lessons/日志/看板/精确暂存提交
 
 ## 验收标准
 
 > 三态：`[x]` 真机验收通过 / `[~]` 开发完成或自测通过、待真机 / `[ ]` 未完成。
 
-- [ ] 1. 凭据 401 时 `POST /api/checkin/start` 返回 422 且 detail 写明"登录态失效"，不再返回 success:true；面板显示失败原因而非"签到成功"。
-- [ ] 2. daily-checkin 返回 401/网络错误且 body 为空时不判为"今日已签"，不写 0 分 success 记录；HTTP 2xx 空 body 与 400+10001 仍幂等。
-- [ ] 3. refresh 时新凭据 uid 与目标账号旧快照 uid 不符 → 422 拒绝且不覆盖文件。
-- [ ] 4. 全套单测绿（项目 venv），新增回归用例覆盖上述分支；TestClient 路由正常。
-- [ ] 5. 真机：my-second 刷新快照后签到真实成功（+100、写入 checkin_records、云端 total_credits 增加）；my-work 显示明确失败原因。
-- [ ] 6. 定时签到日志按真实结果统计，不再把 ok=True 当成功。
+- [x] 1. 凭据 401 时 `POST /api/checkin/start` 返回 422 且 detail "登录态失效，请重新 bind"；面板前端按 `dc.success` 显示失败原因（首页 no-store 已生效）。真机 curl 核验 HTTP=422。
+- [x] 2. daily-checkin 401/网络错误空 body 不判"今日已签"、不写 0 分记录；2xx 空 body 与 400+10001 仍幂等。单测 `test_checkin.py` 覆盖 + 失败结果落库 0 行验证。
+- [x] 3. refresh uid 不符 → 422 `UID_MISMATCH` 且快照文件未覆盖；真机 my-work refresh 返回该错，单测双例。
+- [x] 4. 全套 112/112 绿（98 原有 + 14 新增），`/api/checkin/start|records|stats` 与 refresh 路由注册核验通过。
+- [x] 5. 真机：my-second refresh 后签到 +100，云端 2400→2500、`today_checked_in=true`、streak 25，本地新增 5 条记录（daily 100 + 4 growth 0），stats 当日 100 分；my-work 如实报 401。
+- [~] 6. 定时签到日志按真实结果统计（代码完成 + 单测/静态核验，未等真机 9:00 触发）。
 
 ## 变更记录
 
 - 2026-12-15 创建；根因由 `checkin-activity-status` 三份凭据只读探测（401/401/200）+ 最后成功记录 12-14 00:25 + API 无条件 success:true 三方实证锁定。
+- 2026-12-15 完成：全套方案落地，真机 +100 到账，8010 重启为 PID 20624（用户 bat 窗口按授权替换），客户端未动；my-work 需用户切号登录后自行刷新快照。

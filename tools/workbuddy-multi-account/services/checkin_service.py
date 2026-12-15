@@ -38,7 +38,7 @@ class CheckinService:
                     "message": "查询签到状态失败（HTTP %s）" % scode}
 
         ccode, cbody = self.client.daily_checkin()
-        if is_already_checked_in(cbody):
+        if is_already_checked_in(ccode, cbody):
             status = self._status_fields(sbody)
             return {"success": True, "points": 0, "already": True,
                     "message": "今日已签到",

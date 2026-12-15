@@ -404,6 +404,12 @@ MIT License
 
 ## 更新日志
 
+### v1.14.0 (2026-12-15)
+- ✅ 根治「签到显示成功却无记录、积分不增」（TASK-0159）：`POST /api/checkin/start` 原先把 `ok=True`（仅表示流程跑完）当成功，无条件返回 `success:true`；现按 `daily_checkin.success` 判定，失败返回 422 + 真实原因（如"登录态失效，请重新 bind"），前端按结果显示、记录即时刷新
+- ✅ 收紧幂等判定：`is_already_checked_in` 带 HTTP code，401 / 网络错误且响应为空不再被当成"今日已签"而写 0 分假成功记录；2xx 空 body、400+code10001、msg 含"已签"仍幂等
+- ✅ 定时签到日志按真实结果统计，不再把 `ok=True` 计为成功；`refresh_snapshot` 增加 uid 一致性校验，客户端当前账号与目标账号不符时拒绝刷新（防把 3773 凭据刷进 849f 账号）
+- ✅ 新增 `tests/test_checkin.py` 14 例，全套 112/112 绿；真机：my-second 刷新快照后真实签到 +100（云端 2400→2500、`today_checked_in=true`、5 条本地记录），my-work 如实报 401 与 UID_MISMATCH，8010 服务已用新代码重启
+
 ### v1.13.0 (2026-12-14)
 - ✅ 根治切号失效 / `SAME_ACCOUNT`（TASK-0158）：5.13.1 升级把凭据复制到 `<configDir>/auth`（`.info.migrated` 标记实证），工具仍读写弃用旧路径 → 回调误判当前账号、写回不生效。`find_auth_file()` 改新布局优先 + 标记存在时不回退旧路径，`activate_account` 回退构造复用 `default_auth_file()`
 - ✅ 双开隔离 `WORKBUDDY_CONFIG_DIR` 不会劫持主实例凭据路径；前端 `SAME_ACCOUNT` 由"迁移失败"红条改为幂等态提示

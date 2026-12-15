@@ -173,6 +173,15 @@ class AccountService:
                 load_session(auth_file)
             except AuthError as e:
                 return {"ok": False, "reason": e.reason, "message": e.detail}
+            # 客户端当前登录账号必须与目标账号一致，否则会把别的号的凭据刷进本账号
+            # （例如客户端登录 3773 时给 849f 账号点刷新），造成账号错配与重复签到。
+            expected_uid = read_uid_from_credential(account.credential_path)
+            current_uid = read_uid_from_credential(auth_file)
+            if expected_uid and current_uid and expected_uid != current_uid:
+                return {"ok": False, "reason": "UID_MISMATCH",
+                        "message": "客户端当前登录账号（%s…）与目标账号（%s…）不符，"
+                                   "请先在客户端切换到目标账号再刷新凭据"
+                                   % (current_uid[:8], expected_uid[:8])}
             snapshot_credential(auth_file, account.credential_path
                                 or str(CREDENTIAL_DIR / ("%s.info" % account_id)))
             account.credential_path = account.credential_path \

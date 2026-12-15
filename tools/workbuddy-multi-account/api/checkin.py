@@ -41,9 +41,15 @@ async def start_checkin(request: CheckinRequest):
         # 无凭据/凭据失效：明确告知前端原因
         raise HTTPException(status_code=422, detail=result.get("message", "签到失败"))
 
+    daily = result.get("daily_checkin") or {}
+    if not daily.get("success"):
+        # ok=True 只表示流程跑完；真实签到失败（401/网络/领取失败）必须如实返回，
+        # 否则前端会显示"签到成功"却没有记录和积分（TASK-0159）。
+        raise HTTPException(status_code=422, detail=daily.get("message") or "签到失败")
+
     return {
         "success": True,
-        "message": result["daily_checkin"].get("message", "签到完成"),
+        "message": daily.get("message", "签到完成"),
         "data": result,
     }
 

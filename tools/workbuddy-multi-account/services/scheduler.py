@@ -34,12 +34,15 @@ async def scheduled_checkin():
     for account in accounts:
         print(f"[{datetime.now()}] 签到账号 {account.name} ({account.id})...")
         result = run_account_checkin(account.id)
-        if result.get("ok"):
+        daily = result.get("daily_checkin") or {}
+        if result.get("ok") and daily.get("success"):
             summary.append((account.name, True, result.get("total_points", 0)))
             print(f"  完成：本次 +{result.get('total_points', 0)} 积分")
         else:
-            summary.append((account.name, False, result.get("message", "")))
-            print(f"  失败：{result.get('message')}")
+            # ok=True 只表示流程跑完，真实失败原因在 daily_checkin / result.message
+            reason = daily.get("message") or result.get("message", "")
+            summary.append((account.name, False, reason))
+            print(f"  失败：{reason}")
 
     ok_count = sum(1 for _, ok, _ in summary if ok)
     print(f"[{datetime.now()}] 自动签到任务完成：{ok_count}/{len(summary)} 成功")

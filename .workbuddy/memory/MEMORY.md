@@ -16,6 +16,12 @@
 - 工具 `find_auth_file()` 已改：override → `default_auth_file()`（固定 home 基准，不读会被双开改写的 configDir env）→ configDir 新布局 → 旧路径兼容；**见到 migrated 标记绝不回退旧路径**。`activate_account` 回退构造复用 `default_auth_file()`。第二实例隔离 auth 由 `credential_inject_service` 单独处理。
 - 历史症状：读写弃用旧副本 → 面板提示"切换成功"但实际没切号 + 任务迁移误报 SAME_ACCOUNT。排查先对照新旧路径 uid/mtime/size 与快照，再看客户端进程 userData/configDir，别怀疑业务代码或云端限制。真机切号会强杀重启客户端、中断会话，需用户自行触发。
 
+## 签到：凭据快照会被吊销 + 成功判定看业务结果（TASK-0159，2026-12-15 根治）
+
+- **凭据快照 401 ≠ JWT 过期**：客户端每次刷新 token，旧 token 会被服务端作废；`workbuddy-multi-account/credentials/*.info` 的 JWT exp 没到也会 401。此时签到必然不涨积分，必须 `POST /api/accounts/{id}/refresh` 用客户端当前凭据覆盖快照；且 `refresh_snapshot` 已加 uid 校验，客户端当前账号与目标账号不符会返回 `UID_MISMATCH` 拒绝（避免把 3773 刷进 849f）。要修 my-work（849f）须先切号登录该账号。
+- **成功判定铁律**：`ok=True`/HTTP 200 只代表流程跑完，业务真相在 `daily_checkin.success`；API 失败返回 422 + 真实原因、前端/定时日志按真实结果提示与统计。`is_already_checked_in` 必须带 HTTP code，401/网络错误空 body 不算"今日已签"，否则写 0 分假成功记录。排查此类"点了 N 次都说成功"先只读探上游状态接口对照三份凭据，再看 API/前端/定时三处判定是否一致。
+- 2026-12-15 真机基线：my-second 刷新后签到 +100，云端 `total_credits` 2400→2500、streak 25；8010 服务新代码 PID 20624（用户 bat 窗口已被替换）。
+
 ## 双开会话同步：绝不置空 user_id（TASK-0157，2026-12-14 根治）
 
 - **铁律**：`services/session_sync_service.py` 同步两实例 local 会话时**绝不改写 user_id/transport**。v1.10.0（TASK-0156）曾每 30s 无条件 `UPDATE sessions SET user_id=''`，把用户在窗口里新建会话的归属抹掉 → 用户报"会话丢失/侧栏空"。根因是备份时间序列实证（同步前 73共享+3×3773+11×849f → 同步后全共享；新建 3773 会话 30s 后被清空），不是物理删除、正文没动。

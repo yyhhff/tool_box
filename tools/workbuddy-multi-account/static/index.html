@@ -352,22 +352,24 @@ async function checkinOne(id) {
       body: JSON.stringify({ account_id: id }),
     });
     const dc = d.data.daily_checkin || {};
+    if (!dc.success) { toast("签到失败：" + (dc.message || "未知原因"), true); return; }
     toast(dc.already ? "今日已签过（幂等保护）" : `签到成功，本次 +${d.data.total_points} 积分`);
+    refreshStats(); refreshRecords();
   } catch (e) { toast("签到失败：" + e.message, true); }
 }
 
 async function checkinAll() {
   const btn = document.getElementById("checkinAllBtn");
   btn.disabled = true; btn.textContent = "签到中…";
-  let ok = 0, fail = 0;
+  let ok = 0, fail = 0, firstErr = "";
   for (const a of accountsCache.filter(x => x.has_credential && x.auto_checkin)) {
     try { await api("/api/checkin/start", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ account_id: a.id }),
-    }); ok++; } catch (e) { fail++; }
+    }); ok++; } catch (e) { fail++; if (!firstErr) firstErr = e.message; }
   }
   btn.disabled = false; btn.textContent = "一键全部签到";
-  toast(`全部签到完成：成功 ${ok}，失败 ${fail}`);
+  toast(`全部签到完成：成功 ${ok}，失败 ${fail}` + (firstErr ? `（首个失败：${firstErr}）` : ""));
   refreshStats(); refreshRecords();
 }
 

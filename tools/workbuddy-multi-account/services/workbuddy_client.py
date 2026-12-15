@@ -174,9 +174,13 @@ def api_success(code, body):
         business_code is None or (type(business_code) is int and business_code == 0))
 
 
-def is_already_checked_in(cbody):
-    """领取接口返回是否表示"今日已签"（兼容 null 与 400+code10001）。"""
-    if cbody is None:
+def is_already_checked_in(code, cbody):
+    """领取接口返回是否表示"今日已签"（2xx 空 body / 400+code10001 / msg 已签）。
+
+    401、网络错误等非 2xx 空响应绝不能算幂等：否则会写假 success 记录、
+    掩盖登录态失效（TASK-0159）。
+    """
+    if 200 <= code < 300 and cbody is None:
         return True
     if isinstance(cbody, dict):
         msg = cbody.get("msg") or ""
