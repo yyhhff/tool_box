@@ -189,6 +189,20 @@ def is_already_checked_in(code, cbody):
     return False
 
 
+def build_opener():
+    """构造 HTTP opener：代理只认显式环境变量，忽略 Windows 注册表代理。
+
+    系统代理软件关闭后注册表里常留下失效地址，urllib 默认会读它，导致所有
+    云端请求 ConnectionRefused、异常又被吞成 CODE_NO_NETWORK（TASK-0160）。
+    确需代理时在启动前显式设 HTTPS_PROXY 即可。
+    """
+    proxies = urllib.request.getproxies_environment()
+    return urllib.request.build_opener(
+        urllib.request.ProxyHandler(proxies),
+        urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+    )
+
+
 class WorkBuddyClient:
     """按凭据会话调用 WorkBuddy API。get/post 返回 (http_code, body_dict_or_None)。"""
 
@@ -211,9 +225,8 @@ class WorkBuddyClient:
         if payload is not None:
             data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         req = urllib.request.Request(url, data=data, headers=self.headers, method=method)
-        ctx = ssl.create_default_context()
         try:
-            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT, context=ctx) as resp:
+            with build_opener().open(req, timeout=REQUEST_TIMEOUT) as resp:
                 raw = resp.read()
                 try:
                     return resp.status, (json.loads(raw.decode("utf-8")) if raw else None)
@@ -225,7 +238,8 @@ class WorkBuddyClient:
             except Exception:
                 body = None
             return e.code, body
-        except (urllib.error.URLError, OSError, ssl.SSLError):
+        except (urllib.error.URLError, OSError, ssl.SSLError) as e:
+            print("[http] %s %s 请求失败：%s: %s" % (method, url, type(e).__name__, e))
             return CODE_NO_NETWORK, None
 
     def get(self, path):

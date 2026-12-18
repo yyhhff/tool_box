@@ -6,6 +6,7 @@
 import os
 import sys
 import unittest
+import urllib.error
 from unittest import mock
 
 _APP_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -83,6 +84,70 @@ class FindAuthFileTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"WORKBUDDY_CONFIG_DIR": "/other"}, clear=True), \
                 mock.patch.object(wc.os.path, "expanduser", return_value=HOME):
             self.assertEqual(wc.default_auth_file(), DEFAULT)
+
+
+class _FakeResponse:
+    status = 200
+
+    def read(self):
+        return b'{"code":0,"data":{"total_credits":2700}}'
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+class RequestProxyTest(unittest.TestCase):
+    """TASK-0160：请求只认显式环境变量代理，忽略失效的注册表代理。"""
+
+    def setUp(self):
+        self.client = wc.WorkBuddyClient({
+            "auth": {"accessToken": "fake", "endpoint": "https://copilot.tencent.com"}})
+        self.opener = mock.Mock()
+        self.opener.open.return_value = _FakeResponse()
+
+    def _patches(self, env_proxies):
+        return (mock.patch.object(wc.urllib.request, "getproxies_environment",
+                                  return_value=env_proxies),
+                mock.patch.object(wc.urllib.request, "getproxies_registry", create=True),
+                mock.patch.object(wc.urllib.request, "ProxyHandler", return_value="PH"),
+                mock.patch.object(wc.urllib.request, "HTTPSHandler", return_value="HH"),
+                mock.patch.object(wc.urllib.request, "build_opener",
+                                  return_value=self.opener))
+
+    def _run(self, env_proxies):
+        patches = self._patches(env_proxies)
+        with patches[0], patches[1] as getreg, patches[2] as ph, \
+                patches[3], patches[4] as build:
+            result = self.client.checkin_status()
+        return result, ph, getreg, build
+
+    def test_env_proxy_is_used(self):
+        proxies = {"https": "http://127.0.0.1:61417"}
+        result, ph, getreg, build = self._run(proxies)
+        self.assertEqual(result[0], 200)
+        ph.assert_called_once_with(proxies)
+        getreg.assert_not_called()
+        self.assertEqual(build.call_args[0][0], "PH")
+
+    def test_dead_registry_proxy_is_ignored(self):
+        """复现本次缺陷：无环境变量代理时注册表 7877 已死，必须直连。"""
+        result, ph, getreg, build = self._run({})
+        self.assertEqual(result[0], 200)
+        ph.assert_called_once_with({})
+        getreg.assert_not_called()
+
+    def test_network_error_is_logged(self):
+        self.opener.open.side_effect = urllib.error.URLError("refused")
+        patches = self._patches({})
+        with mock.patch("builtins.print") as printer, \
+                patches[0], patches[1], patches[2], patches[3], patches[4]:
+            code, body = self.client.checkin_status()
+        self.assertEqual(code, wc.CODE_NO_NETWORK)
+        self.assertIsNone(body)
+        self.assertIn("URLError", printer.call_args[0][0])
 
 
 if __name__ == "__main__":

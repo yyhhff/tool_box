@@ -404,6 +404,11 @@ MIT License
 
 ## 更新日志
 
+### v1.15.0 (2026-12-18)
+- ✅ 根治签到「网络不可达」（TASK-0160）：Windows 注册表代理残留失效地址 `127.0.0.1:7877`，`urllib` 默认读它 → `ConnectionRefusedError(10061)` → 静默吞异常返回 `CODE_NO_NETWORK=-1`，前端报「网络不可达」、账号全 `offline`。`_request` 改用显式 opener，代理只认 `getproxies_environment()`（有效环境变量），无则直连、忽略注册表代理；`HTTPSHandler(context=...)` 保持证书校验
+- ✅ 网络异常不再静默：`except` 打印 `[http] <method> <url> 请求失败：<异常>`，便于下次直接定位
+- ✅ 需走代理的网络环境在启动前显式设 `HTTPS_PROXY` 即可（也可加进 `start.bat`）；新增 3 例代理策略回归，全套 115/115 绿
+
 ### v1.14.0 (2026-12-15)
 - ✅ 根治「签到显示成功却无记录、积分不增」（TASK-0159）：`POST /api/checkin/start` 原先把 `ok=True`（仅表示流程跑完）当成功，无条件返回 `success:true`；现按 `daily_checkin.success` 判定，失败返回 422 + 真实原因（如"登录态失效，请重新 bind"），前端按结果显示、记录即时刷新
 - ✅ 收紧幂等判定：`is_already_checked_in` 带 HTTP code，401 / 网络错误且响应为空不再被当成"今日已签"而写 0 分假成功记录；2xx 空 body、400+code10001、msg 含"已签"仍幂等
