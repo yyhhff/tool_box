@@ -7,6 +7,7 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
+| TASK-0161 | ai-event-dashboard | 启元星赛事工作台：已提交作品 1246 录入 + 结果跟踪闭环（进度 5→6 节点加"待公示"态，作品状态徽标，结果区公示后录入）；看板内闭环，不建定时任务 | 中 | 进行中（UI 专家团 SOP 三阶段） | tasks/active/TASK-0161-contest-result-loop.md |
 | TASK-0157 | workbuddy-multi-account | 双开增强：修复会话归属污染（同步不再置空 user_id + 回滚 15 条）+ 凭据注入免扫码双开（面板按钮+API，快照注入第二实例 auth）。实测主 849f/第二 3773 已不同号，需求达成；写回改原地覆盖写+truncate+独占探测重试，加幂等短路；90/90 单测 + 真机 API no_change 验证通过 | 高 | 已完成（真机侧栏待用户目视） | tasks/active/TASK-0157-dual-instance-credential-inject.md |
 | TASK-0149 | french-learner | 云端补齐 8 表根治首页缺表报错 + 对话练习页可见区域布局对比方案 | 高 | 云端线开发完成✅/自测通过✅/真机⏳（8表+索引+RLS+种子全核验+烟测清零；真机缺表报错消失待登录态验证）；对话页 3 方案对比已交付✅待用户拍板实施 | tasks/active/TASK-0149-cloud-missing-tables-chat-layout.md |
 | TASK-0147 | french-learner | 五风格前端界面 + Chloé 角色图横向对比：10 组提示词(0 credits)+5 风格 html 对比界面+授权门留痕；生图须逐批确认 credits | 高 | 进行中（用户确认进入 5 风格对比阶段，方案沿用 SPEC v1.1） | tasks/active/TASK-0147-five-style-ui-char-comparison.md |
