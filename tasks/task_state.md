@@ -7,7 +7,6 @@
 
 | ID | 项目 | 任务 | 优先级 | 状态 | 任务文件 |
 |----|------|------|--------|------|----------|
-| TASK-0161 | ai-event-dashboard | 启元星赛事工作台：已提交作品 1246 录入 + 结果跟踪闭环（进度 5→6 节点加"待公示"态，作品状态徽标，结果区公示后录入）；看板内闭环，不建定时任务 | 中 | 进行中（UI 专家团 SOP 三阶段） | tasks/active/TASK-0161-contest-result-loop.md |
 | TASK-0157 | workbuddy-multi-account | 双开增强：修复会话归属污染（同步不再置空 user_id + 回滚 15 条）+ 凭据注入免扫码双开（面板按钮+API，快照注入第二实例 auth）。实测主 849f/第二 3773 已不同号，需求达成；写回改原地覆盖写+truncate+独占探测重试，加幂等短路；90/90 单测 + 真机 API no_change 验证通过 | 高 | 已完成（真机侧栏待用户目视） | tasks/active/TASK-0157-dual-instance-credential-inject.md |
 | TASK-0149 | french-learner | 云端补齐 8 表根治首页缺表报错 + 对话练习页可见区域布局对比方案 | 高 | 云端线开发完成✅/自测通过✅/真机⏳（8表+索引+RLS+种子全核验+烟测清零；真机缺表报错消失待登录态验证）；对话页 3 方案对比已交付✅待用户拍板实施 | tasks/active/TASK-0149-cloud-missing-tables-chat-layout.md |
 | TASK-0147 | french-learner | 五风格前端界面 + Chloé 角色图横向对比：10 组提示词(0 credits)+5 风格 html 对比界面+授权门留痕；生图须逐批确认 credits | 高 | 进行中（用户确认进入 5 风格对比阶段，方案沿用 SPEC v1.1） | tasks/active/TASK-0147-five-style-ui-char-comparison.md |
@@ -35,6 +34,7 @@
 
 | ID | 项目 | 任务 | 完成日期 | 归档位置 |
 |----|------|------|----------|----------|
+| TASK-0161 | ai-event-dashboard | 启元星赛事工作台结果闭环：进度 5→6 节点加"待公示"琥珀态、作品 1246 录入（我的作品+官方状态徽标）、结果抽屉双入口（获奖绿 done/未获奖中性 skipped 文案覆写）、localStorage v1→v2 迁移不覆盖用户状态 + seed1246 标记防重复；WORKSPACE 846 人/评审中；UI 专家团三阶段 + 浏览器真机双路径验收通过；本地提交 27362e0，线上未重发 | 2026-12-20 | tasks/archive/2026-12/TASK-0161-contest-result-loop.md |
 | TASK-0160 | workbuddy-multi-account | 修复签到「网络不可达」：注册表残留失效代理 127.0.0.1:7877 被 urllib 默认读取 → ConnectionRefused → 静默 CODE_NO_NETWORK；`_request` 改显式 opener 只认 `getproxies_environment()`，无则直连并忽略注册表代理，异常落日志；3 新测 + 全套 115/115 绿；用户重开 bat 后真机两账号 status=online、my-work 真签到 +100（2700→2800、4 条记录、连续 28 天） | 2026-12-18 | tasks/archive/2026-12/TASK-0160-checkin-dead-registry-proxy.md |
 | TASK-0159 | workbuddy-multi-account | 修复签到谎报成功：API 按 daily_checkin.success 返回 422 + 真实原因，is_already_checked_in 带 HTTP code（401/网络错误不算幂等）、前端与定时日志按真实结果、refresh uid 校验防刷错账号；14 新测 + 全套 112/112 绿；真机 my-second 刷新快照后 +100 到账（2400→2500，5 条记录），my-work 如实报 401/UID_MISMATCH，8010 新代码重启；定时日志真机触发待 9:00 | 2026-12-15 | tasks/archive/2026-12/TASK-0159-checkin-false-success.md |
 | TASK-0158 | workbuddy-multi-account | 修复 5.13.1 凭据路径迁移导致切号失效 / SAME_ACCOUNT：find_auth_file 改 configDir/auth 新布局优先 + 迁移标记禁用旧路径兜底，default_auth_file 固定 home 基准防双开 env 劫持，前端幂等态不报红；8 新测 + 全套 98/98 绿，8010 新代码重启，客户端未动；真机切号留用户 | 2026-12-14 | tasks/archive/2026-12/TASK-0158-auth-path-513-migration.md |
