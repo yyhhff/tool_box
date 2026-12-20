@@ -139,6 +139,7 @@
 |-----------|------|------|--------|--------|------|
 | 赛事/评分/来源/工作台数据 | `D:/WorkBuddy/2026-12-13-23-21-42/AI比赛报名看板.html` | 内联 JS 常量（DATA/DETAIL/SCORE/WORKSPACE/SOURCES） | 定期调研 + 人工维护（每周一 09:00 automation 刷新） | 看板渲染 | 入独立 git 仓库；无外部数据文件，改数据即改 HTML |
 | 工作台进度/作品/草稿 | 浏览器 localStorage `workbench:contest-1:*` | JSON（本机、不区分账号） | 用户在看板工作台填写 | 看板工作台回显 | 不入 git；换设备/清缓存即丢失，界面已明示 |
+| 赛事结果 + 迁移标记 | `workbench:contest-1:result` / `seed1246` / 全局 `workbench:schemaVersion`(='2') | JSON + 裸字符串标记 | 用户公示后录入结果（获奖/未获奖 TASK-0161）；系统写 seed 标记 | 结果节点/作品卡结果行/顶部状态三处联动 | 不入 git；result={award,prize,date,note,resultWorkId:'mine_1246'}；seed1246='1' 保证种子作品删除后不复现；schema v1→v2 迁移只补 result pending 不覆盖用户进度 |
 
 ## 数据流示意
 
